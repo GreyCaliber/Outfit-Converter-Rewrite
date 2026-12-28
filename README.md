@@ -1,5 +1,31 @@
 # Devourment 3BA garment inspection
 
+## Batch 2 · Shared fit and center straps
+
+Use this path for new projects. The earlier stages below are reference experiments. The batch pass uses one algorithm across all nine pilot projects. No project or piece names, mesh hashes or numbered vertex references select the fitting behavior. The previously tuned builds are separate benchmarks.
+
+```powershell
+python -B -m unittest discover -s tests
+python -B batch.py --transfer
+python -B batch.py
+python -B batch_review.py reports\<fit_run> reports\<transfer_run>
+```
+
+The first batch command is only needed for side-by-side viewers. The second creates the BodySlide mod, ZIP and scores on its own. Run the review command with only the fit folder for a compact searchable index without the large HTML mesh previews. Open `index.html` in the fit folder. The full viewer compares the transfer and the serialized fit using the same body, then shows the fitting without the body. You can substitute the previous fit folder for the transfer folder to compare two builds with matching sources and saved zaps. The index scores still compare against transfer. The saved projects have the **DV Batch 2 - Preview** group. Only build one version of a given outfit because earlier versions have the same game destinations.
+
+For a different list use `python -B batch.py path\to\manifest.json` and optionally add `--transfer` after the file name. Use an `outfits` array of objects with `osp` relative to the configured mods folder and the exact `slider_set` from the OSP, as in `pilot/inputs.json`. Reference, presets, groups and MO2 root still come from the pilot configuration. Split large lists into manageable batches with unique slider set names, OSP filenames and ShapeData folders. Each run is independent and uses the same preview namespace. Keep its named groups and outputs separate from other runs. The runner logs individual failures in `errors.json`, keeps processing other projects, and withholds the ZIP when errors remain.
+
+### What the pass does
+
+* Isolate the requested set inside a multi-project OSP. Resolve unique external OSD dependencies and embed referenced records locally. Invert translation-only skin offsets for fitting, retain the original NIF and work in displacement vectors. Rotated or scaled skin transforms and ambiguous external references fail explicitly.
+* Read saved zap selections, including linked hidden toggles. Original, Rewrite and earlier stages supply defaults in that order, followed by Batch 1 and finally Batch 2. Transfer shared body motion, handle coincident alternate bodies, and preserve hidden NIF utility shapes. Only pieces visible with those choices get the extra clearance pass. A different zap combination can expose transfer-only pieces.
+* Sample vertices, face centers and extra points on wide triangles. Fit a shared set of slider edits from the preset poses, taper changes far from the body and diffuse abrupt neighboring corrections. Check seam gaps and edge extension at 29 sampled poses. Reduce ordinary edits and growth edits separately if an edge exceeds its budget. The growth pass covers Giant Belly, Vore Prey Belly and left and right Breast Vore.
+* Look for narrow center sections with two attachment points on a visible mesh. The left and right Breast Vore reference fields locate the chest in the neutral mesh. Carry slider motion between the two ends, with extra curvature for long edges. Recheck seams and edge growth at all 29 poses. The pass skips uncertain shapes, including connectors without two supports in the same mesh.
+* In `fit` under each piece, `bridge.front_percent` records the percentage of projected center pixels visible against skin before and after the proposed change, at full gain and actor weight for each preset. This front view includes deep occlusion. Require a gain of at least five percentage points on one preset, positive mean improvement and no drop over two points. A `skipped` reason means the previous fit was retained. Check attachment, thickness and texture stretch visually. Other garment layers are excluded from this measurement.
+* Compare exported garments against uncorrected transfer on the same body from five angles. Each `review` array in `build.json` contains transfer near-occlusion, transfer visible area, fit near-occlusion and fit visible area, in percent. The preset set includes calibration poses and intermediate checks. Growth overrides are 40, 100 and 150 percent on full Plus. The loss group uses the two primary profiles. Scores treat materials as opaque. They can miss deep penetration, gaps, detached straps, layer conflicts and physics. Use the index to prioritize visual checks.
+
+The nine-project pilot is a preview. The source body must use the current supported naming and structure, with a single local OSD and compatible reference. Large production runs and in-game physics remain unverified.
+
 ## Stage 4b · Optional Imperial collar
 
 ```powershell

@@ -8,7 +8,9 @@ from scipy.sparse import coo_matrix
 from scipy.spatial import cKDTree
 
 from assets import ROOT, weights
+from bridge import anchors, repair
 from cassandra import pack
+from exterior import propose
 from geometry import edges, lengths
 from imperial import dense, encode, seams, skin_surface, correction
 from stage3 import GIANT, PREY, SIDES
@@ -56,16 +58,41 @@ def average(v,pairs):
     return A.multiply(1/A.sum(axis=1).A).tocsr()
 
 
+def panel_push(surface,v,faces):
+    """Sample the interiors of broad panels. Every supported corner shares
+    the strongest local push so a long edge can clear curved skin."""
+    corners = v[faces]
+    center = corners.mean(axis=1)
+    radius = np.linalg.norm(corners-center[:,None],axis=2).max(axis=1)
+    large = radius>3.
+    support = faces[large]
+    if not len(support):
+        return np.zeros_like(v)
+    xyz = corners[large]
+    mid = center[large]
+    points = np.concatenate([mid[:,None,:],(xyz+mid[:,None,:])*.5,
+                             (xyz+np.roll(xyz,1,axis=1))*.5],axis=1)
+    margin = np.repeat(.5+np.clip((radius[large]-3)*.065,0,.65),points.shape[1])
+    pushes = correction(surface,points.reshape(-1,3),margin).reshape(points.shape)
+    size = np.sum(pushes**2,axis=2)
+    carry = pushes[np.arange(len(xyz)),size.argmax(axis=1)]
+    maximum,minimum = np.zeros_like(v),np.zeros_like(v)
+    for col in support.T:
+        np.maximum.at(maximum,col,carry)
+        np.minimum.at(minimum,col,carry)
+    return clamp(maximum+minimum,1.2)
+
+
 def local_goal(m,w,surface,A,faces,near):
     p = m.pose(w)
     motion = p-m.vertices
     # Broaden isolated displacement jumps without smoothing the rest mesh.
     goal = p+clamp(A@motion-motion,2.)*.68
-    for _ in range(3):
-        push = correction(surface,goal,.32)
+    for _ in range(6):
+        push = correction(surface,goal,.56)
         corners = goal[faces]
         centers = corners.mean(axis=1)
-        need = correction(surface,centers,.32)
+        need = correction(surface,centers,.56)
         # A long face may cross the skin even with both endpoints outside.
         spread = np.zeros_like(p)
         count = np.zeros(len(p))
@@ -74,7 +101,32 @@ def local_goal(m,w,surface,A,faces,near):
             np.add.at(count,col,1.)
         step = .55*push+.65*spread/np.maximum(1,count[:,None])
         goal += .8*(A@step)+.2*step
-    return near*clamp(goal-p,3.)
+    for _ in range(5):
+        step = panel_push(surface,goal,faces)
+        if not np.any(step):
+            break
+        goal += .55*(A@step)+.45*step
+    delta = goal-p
+    return near*clamp(.6*delta+.4*(A@(A@delta)),7.5)
+
+
+def smooth_jumps(fields,pairs,coeff):
+    """Diffuse only edits that make neighboring vertices move far apart."""
+    # Find the edges that need work across the calibration set. Apply the same
+    # averaging to each driver's correction to keep the result linear in game.
+    for _ in range(4):
+        poses = (coeff@fields.reshape(len(fields),-1)).reshape(len(coeff),-1,3)
+        peak = np.maximum.reduce([lengths(d,pairs) for d in poses])
+        high = peak>1.8
+        if not high.any():
+            break
+        a,b = pairs[high].T
+        step = (fields[:,b]-fields[:,a])*(.5*(1-1.8/peak[high]))[None,:,None]
+        count = np.bincount(np.r_[a,b],minlength=fields.shape[1])
+        for x,delta in zip(fields,step):
+            np.add.at(x,a,delta/count[a,None])
+            np.add.at(x,b,-delta/count[b,None])
+    return fields
 
 
 def fit_piece(m,poses,surfaces,rest_tree,body_keys):
@@ -99,14 +151,19 @@ def fit_piece(m,poses,surfaces,rest_tree,body_keys):
     drivers = sorted((set().union(*poses)&body_keys&m.morphs.keys())-LOCKED)
     if drivers and near.any():
         coeff = np.array([[w.get(k,0.) for k in drivers] for w in poses])
-        solve = np.linalg.solve(coeff.T@coeff+.5*np.eye(len(drivers)),coeff.T)
+        solve = np.linalg.solve(coeff.T@coeff+.2*np.eye(len(drivers)),coeff.T)
         targets = np.array([local_goal(m,w,s,A,faces,near).ravel() for w,s in zip(poses,surfaces)])
-        residual = (solve@targets).reshape(len(drivers),-1,3)
-        for k,r in zip(drivers,residual):
-            field = dense(m,k)
-            # Do not recruit unrelated body motion to correct a remote contact.
-            support = np.clip(A@np.linalg.norm(field,axis=1)/.18,0,1)[:,None]
-            store(k,field+clamp(.75*r+.25*(A@r),.48)*support)
+        fields = np.array([dense(m,k) for k in drivers])
+        support = np.clip((A@np.linalg.norm(fields,axis=2).T).T/.12,0,1)[:,:,None]
+        changes = np.zeros_like(fields)
+        # Redistribute residuals only to drivers with motion at this location.
+        for _ in range(3):
+            missing = targets-coeff@changes.reshape(len(drivers),-1)
+            changes += (solve@missing).reshape(fields.shape)*support
+            changes = clamp(changes,.65)
+        changes = smooth_jumps(np.array([A@r for r in changes]),pairs,coeff)
+        for k,field,r in zip(drivers,fields,changes):
+            store(k,field+r)
 
     for k in GROWTH:
         if k not in m.morphs:
@@ -121,21 +178,52 @@ def fit_piece(m,poses,surfaces,rest_tree,body_keys):
 
 
 def guard(m,n,tests):
+    """Scale regular and growth edits separately. Edge length is convex in
+    the edit strength, so linear interpolation bounds the intermediate length.
+    """
     pairs = edges(m.faces[m.active])
     rest = lengths(m.vertices,pairs)
     split = np.array([(g[0],i) for g in seams(m.vertices) for i in g[1:]],int).reshape(-1,2)
+    posed = [(label,w,m.pose(w)) for label,w in tests]
+    accepted = replace(m,morphs=m.morphs.copy())
+    accepted.active = m.active.copy()
+    info = {}
+    for phase in ('regular','growth'):
+        changed = {k:r for k,r in n.morphs.items() if r is not m.morphs[k] and
+                   (k in GROWTH)==(phase=='growth')}
+        if not changed:
+            continue
+        strength = 1.
+        reason = None
+        trial = replace(accepted,morphs={**accepted.morphs,**changed})
+        for label,w,p in posed:
+            if not changed.keys() & w.keys():
+                continue
+            before = np.maximum(0,lengths(p,pairs)-2*rest)
+            cap = 2*rest+np.minimum(before+3.,before.max()*1.12+.5)
+            end = lengths(trial.pose(w),pairs)
+            over = end>cap
+            if over.any():
+                start = lengths(accepted.pose(w),pairs)
+                fraction = float(np.min((cap[over]-start[over])/(end[over]-start[over])))
+                if fraction<strength:
+                    strength,reason = max(0.,fraction*.995),label
+        for k in changed:
+            if strength>0:
+                a = dense(m,k)
+                accepted.morphs[k] = encode(a+strength*(dense(n,k)-a))
+        info[phase] = dict(strength=strength,limited_by=reason)
     peak,local = 0.,0.
-    reason = None
-    for label,w in tests:
-        p,q = m.pose(w),n.pose(w)
+    for label,w,p in posed:
+        q = accepted.pose(w)
         if not np.isfinite(q).all() or lengths(q,split).max(initial=0) > lengths(p,split).max(initial=0)+.0001:
             return m,dict(fallback='seam or nonfinite at '+label)
         before,after = [np.maximum(0,lengths(v,pairs)-2*rest) for v in (p,q)]
         peak = max(peak,float(after.max()-before.max()))
         local = max(local,float(np.max(after-before)))
-        if after.max()>before.max()*1.12+.5 or np.max(after-before)>3.0:
-            reason = reason or 'edge growth at '+label
-    return (m if reason else n),dict(fallback=reason,peak_increase=peak,local_increase=local)
+        if after.max()>before.max()*1.12+.5001 or np.max(after-before)>3.0001:
+            return m,dict(fallback='edge growth at '+label)
+    return accepted,dict(fallback=None,peak_increase=peak,local_increase=local,**info)
 
 
 def fit(cfg,baseline,visible):
@@ -144,6 +232,9 @@ def fit(cfg,baseline,visible):
     surfaces = [skin_surface(body,w) for w in poses]
     rest_tree = cKDTree(body.vertices)
     tests = list(checks(cfg))
+    frame = anchors(body,SIDES)
+    drivers = ((set().union(*poses)-LOCKED)|set(SIDES)) & body.morphs.keys()
+    posed = [tree.data for tree,_ in surfaces]
     output,log = [body],{}
     for m in baseline[1:]:
         if m.name not in visible:
@@ -151,6 +242,15 @@ def fit(cfg,baseline,visible):
             continue
         n = fit_piece(m,poses,surfaces,rest_tree,body.morphs.keys())
         selected,stats = guard(m,n,tests)
+        if not stats['fallback']:
+            selected,band = repair(body,selected,frame,drivers,SIDES,tests)
+            if band:
+                stats['bridge'] = band
+            A = average(m.vertices,edges(m.faces[m.active]))
+            candidate,contacts = propose(body,selected,poses,posed,drivers-set(SIDES),A)
+            if contacts:
+                selected,limit = guard(selected,candidate,tests)
+                stats['exterior'] = dict(contacts=contacts,guard=limit)
         output.append(selected)
         log[m.name] = stats
     return output,log
@@ -188,3 +288,33 @@ def review(cfg,baseline,output,item,path):
                 values.extend([100*sum(r[k] for r in entries)/max(1,area) for k in ('near','visible')])
             summary.setdefault(category,[]).append(values)
     return {k:np.mean(rows,axis=0).round(3).tolist() for k,rows in summary.items()}
+
+
+def flags(item,path):
+    """Triage only. Never treat low projected clipping as proof of a good fit."""
+    reasons = []
+    if any(item['shapes'][k]['alpha'] for k in item['visible']):
+        reasons.append('Texture transparency not scored')
+    if any(r.get('fallback') for r in item['fit'].values()):
+        reasons.append('Unfitted piece')
+    if any('skipped' in r.get('bridge',{}) for r in item['fit'].values()):
+        reasons.append('Inspect center strap')
+    if any(r.get('exterior',{}).get('guard',{}).get('fallback') for r in item['fit'].values()):
+        reasons.append('Exterior correction skipped')
+    if any(r.get('regular',{}).get('strength',1)<.5 for r in item['fit'].values()):
+        reasons.append('Limited ordinary fit')
+    for category,(old,coverage,new,visible) in item['review'].items():
+        if new>old+.1 or visible<coverage-.5:
+            reasons.append('Average regression on '+category)
+    worst = (0.,'')
+    for pose,row in json.loads(path.read_text()).items():
+        for view,variants in row.items():
+            def ratio(key,metric):
+                pieces = list(variants[key].values())
+                return 100*sum(v[metric] for v in pieces)/max(1,sum(v['area'] for v in pieces))
+            loss = max(ratio('transfer','visible')-ratio('fit','visible'),
+                       ratio('fit','near')-ratio('transfer','near'))
+            worst = max(worst,(loss,pose+' '+view))
+    if worst[0]>2:
+        reasons.append(f'Inspect {worst[1]} ({worst[0]:.1f} pp)')
+    return reasons

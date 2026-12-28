@@ -3,7 +3,6 @@ from datetime import datetime
 from dataclasses import replace
 import json
 from pathlib import Path
-import shutil
 import sys
 import time
 
@@ -15,7 +14,7 @@ from imperial import export
 from stage1 import audit, convert, files
 from stage3 import package
 
-PREFIX = 'DV Batch 1 - '
+PREFIX = 'DV Batch 3 - '
 
 
 def zap_state(node,selected):
@@ -33,12 +32,12 @@ def zap_state(node,selected):
     return result
 
 
-def prepare(cfg,mods,ref,defaults,choices,entry,hashes):
+def prepare(mods,ref,defaults,choices,entry,hashes):
     name = entry['slider_set']
     node,nif = files(mods,entry)
     selected = {}
     for prefix in ('','Rewrite - ','DV Stage 1 - ','DV Stage 2 - ','DV Stage 3 - ',
-                   'DV Stage 4 - ','DV Stage 4b - ',PREFIX):
+                   'DV Stage 4 - ','DV Stage 4b - ','DV Batch 1 - ','DV Batch 2 - ',PREFIX):
         selected.update(choices.get(prefix+name,{}))
     zaps = zap_state(node,selected)
     original,parts = project(entry,mods,hashes,choices=zaps,invalid_rows={})
@@ -83,7 +82,9 @@ def run(entries,out,transfer_only=False):
         work = out/str(number)
         print(number,name,flush=True)
         try:
-            baseline,item = prepare(cfg,mods,ref,defaults,choices,entry,hashes)
+            if name in projects:
+                raise ValueError('Duplicate slider set name')
+            baseline,item = prepare(mods,ref,defaults,choices,entry,hashes)
             meshes = baseline
             if not transfer_only:
                 from shared_fit import fit
@@ -92,14 +93,20 @@ def run(entries,out,transfer_only=False):
                                    zap_defaults=item['zaps'],defaults=item['defaults'])
             body,parts = audit(mods,entry,work,saved,item['zaps'],meshes)
             if not transfer_only:
-                from shared_fit import review
-                item['review'] = review(cfg,baseline,[body,*parts],item,out/('review'+str(number)))
+                from shared_fit import review, flags
+                item['review_file'] = f'review{number}.json'
+                item['review'] = review(cfg,baseline,[body,*parts],item,out/item['review_file'])
+                item['flags'] = flags(item,out/item['review_file'])
             # Publish a project only after its export passes readback. Never merge
             # colliding files from two sets with the same OSP or ShapeData folder.
             dest = out/'mod'
-            if any((dest/f.relative_to(work)).exists() for f in work.rglob('*') if f.is_file()):
+            paths = [(f,dest/f.relative_to(work)) for f in work.rglob('*') if f.is_file()]
+            if any(target.exists() for _,target in paths):
                 raise ValueError('Duplicate output file')
-            shutil.copytree(work,dest,dirs_exist_ok=True)
+            for _,target in paths:
+                target.parent.mkdir(parents=True,exist_ok=True)
+            for f,target in paths:
+                f.rename(target)
             item.update(output=saved,discarded_invalid_rows=repairs,seconds=round(time.monotonic()-start,2))
             projects[name] = item
             print('saved',len(item['visible']),item['seconds'],item.get('review',{}),flush=True)
@@ -109,7 +116,7 @@ def run(entries,out,transfer_only=False):
             errors[name] = repr(exc)
         (out/'errors.json').write_text(json.dumps(errors,indent=2))
         (out/'progress.json').write_text(json.dumps(projects,indent=2,allow_nan=False))
-    if projects:
+    if projects and not errors:
         package(out,PREFIX+'Preview',cfg,projects,hashes)
     if errors:
         raise RuntimeError(f'{len(errors)} projects failed, see errors.json')

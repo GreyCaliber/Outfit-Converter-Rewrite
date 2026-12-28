@@ -31,6 +31,20 @@ canvas{background:#112030} h1{letter-spacing:-.6px} #hint{margin:0 0 12px}
 const model=/*MODEL*/;
 const data=model.parts, ref=model.ref;
 const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s));
+if(model.batch){
+  $('phase').textContent='BATCH  /  EXTERIOR REVIEW';
+  $('outfits').innerHTML='<a href="index.html">All projects</a>';
+  $('zaps').hidden=true;
+  $('left').innerHTML='<strong>Transfer</strong><small>Shared reference body</small>';
+  $('middle').innerHTML='<strong>Shared fit</strong><small>Serialized preview</small>';
+  if(model.previous){
+    $('left').innerHTML='<strong>Earlier fit</strong><small>Saved comparison</small>';
+    $('middle').innerHTML='<strong>Current fit</strong><small>Serialized preview</small>';
+  }
+  if(model.strap){$('focus').value='Chest';$('profile').selectedIndex=3}
+  $('right').innerHTML='<strong>Garment only</strong><small>Check layers and silhouette</small>';
+  $('hint').textContent='Amber shows the body. All columns use saved zaps. '+model.batch;
+}
 if(model.bench){
   $('phase').textContent='STAGE 2  /  EXTERIOR REVIEW';
   $('outfits').hidden=$('zaps').hidden=true;
@@ -71,7 +85,7 @@ function scene(el,which,idx,t,cam){
   const [cx,cy,cz,size]=cam,scale=zoom*Math.min(W,H)/size;
   const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   for(const m of data){
-    if(!m.on)continue;
+    if(!m.on||(model.batch&&which===2&&m.name==='Body'))continue;
     const useRef=ref&&which===2&&m.name==='Body';
     const f=useRef?ref.f:($('zaps').selectedIndex?m.f:m.saved);
     if(!f.length)continue;
@@ -85,7 +99,7 @@ function scene(el,which,idx,t,cam){
       const x=at(i)-cx,y=at(i+1)-cy,z=at(i+2)-cz,d=x*s+y*c;
       p[i]=W*(.5+dx)+(x*c-y*s)*scale;p[i+1]=H*(.5+dy)-(z*cp-d*sp)*scale;p[i+2]=(d*cp+z*sp)*scale;
     }
-    const rgb=palette[m.name];
+    const rgb=palette[m.name]||m.rgb||[100,169,206];
     for(let i=0;i<f.length;i+=3){
       const j=f[i]*3,k=f[i+1]*3,l=f[i+2]*3,x=p[j],y=p[j+1],z=p[j+2];
       const left=Math.max(0,Math.ceil(Math.min(x,p[k],p[l]))),right=Math.min(W-1,Math.floor(Math.max(x,p[k],p[l])));
