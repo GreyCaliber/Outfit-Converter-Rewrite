@@ -1,5 +1,29 @@
 # Devourment 3BA garment inspection
 
+## Stage 4b · Optional Imperial collar
+
+```powershell
+python -B stage4.py reports\stage4_20261228_063354_884348 --collar
+python -B stage3_review.py reports\<collar_run>
+```
+
+The two Imperial cloaks have pointed trim in the rest mesh. This pass pulls the tips back slightly and lifts the fabric near the fold using only the Breasts and BreastsNewSH records of Cloak-main. It requires the matching Light or Medium topology. Stage 4 and Cassandra remain available. Both Imperial versions build to the same game paths, so select one version per armor.
+
+The review uses five close views of the collar. The score counts just the outermost cloak pixels in the crop and excludes parts covered by the gorget. Compare Stage 4 and 4b within the same run. These scores cover a different area than the full Stage 4 review.
+
+## Stage 4 · Detail fit
+
+```powershell
+python -B stage4.py reports\stage3_20261228_061510_509308
+python -B stage3_review.py reports\<stage4_run>
+```
+
+The independent **DV Stage 4 - Detail fit** group keeps the Stage 3 bodies, texture cutouts, preset compatibility and game output paths. Saved Stage 4 zaps take precedence, followed by Stage 3 and the earlier projects. Preview the versions side by side and build only one per outfit.
+
+The Imperial skirt has a finely divided waistband above two broad rear panels. The new pass blends the band's motion toward the adjacent panel edges, leaves a small overlap on the three large volume sliders and limits inward motion at the pleat. The left and right Breast Vore controls move two strap sections and their corresponding fittings on both Imperial projects. The center bridge stays unchanged. Medium normally hides the strap. Cassandra gets local clearance under the belly on Belly, BigBelly and SSBBW3 body. Its Breast Vore controls stay at Stage 3. The code checks the mesh signatures before applying any of these pilot-specific adjustments.
+
+The shared static review compares Stage 3 and Stage 4 on the same 191 cases as before and 24 extra Plus poses. The latter sample actor weight, gain, Giant Belly and Vore Prey Belly separately from 38 to 100 percent. Inspect the rear opening and tilted underside views directly. The area scores miss small gaps between pieces, including the belt showing through the skirt.
+
 ## Stage 3 · Optional Devourment fit
 
 ```powershell

@@ -1,4 +1,6 @@
 /reports/stage1_*/
 /reports/stage2_*/
 /reports/stage3_*/
+/reports/stage4_*/
+/reports/batch_*/
 __pycache__/

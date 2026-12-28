@@ -11,7 +11,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
-from assets import ROOT, NifFile, fixture, osd_records, project, weights
+from assets import ROOT, NifFile, fixture, osd_records, project, weights, external_osd
 from geometry import edges
 from bodyslide import read_choices, resolve_zaps, slider_groups
 
@@ -304,12 +304,36 @@ def sanitize(records, tree, sizes):
     return result
 
 
+def local_records(mods,node,src):
+    """Bundle only the referenced external records alongside the local OSD."""
+    data = node.findall('Slider/Data')
+    filename, = {d.text.split(chr(92))[0] for d in data if d.get('local')=='true'}
+    records = osd_records(src/filename)
+    folders = {s.get('target'):s.get('DataFolder') for s in node.findall('Shape')}
+    cache = {}
+    for d in data:
+        if d.get('local')=='true':
+            continue
+        file,key = d.text.rsplit(chr(92),1)
+        rel = Path('CalienteTools/BodySlide/ShapeData')/folders[d.get('target')]/file
+        if rel not in cache:
+            cache[rel] = osd_records(external_osd(mods,rel))
+        record = cache[rel][key]
+        if key in records and not np.array_equal(records[key],record):
+            raise ValueError(f'External OSD name conflict {key}')
+        records[key] = record
+        d.text = filename+chr(92)+key
+        d.set('local','true')
+    return filename,records
+
+
 def export(entry, mods, dest, meshes, *, prefix='Rewrite - ', zap_defaults=None, defaults=None):
     osp = mods/entry['osp']
     xml = ET.parse(osp)
-    node, = xml.getroot().findall('SliderSet')
-    if node.get('name') != entry['slider_set']:
-        raise ValueError('Unexpected SliderSet')
+    node, = [s for s in xml.getroot().findall('SliderSet') if s.get('name')==entry['slider_set']]
+    for other in xml.getroot().findall('SliderSet'):
+        if other is not node:
+            xml.getroot().remove(other)
     name = prefix + entry['slider_set']
     node.set('name',name)
     src = osp.parents[1]/'ShapeData'/node.findtext('DataFolder')
@@ -322,12 +346,8 @@ def export(entry, mods, dest, meshes, *, prefix='Rewrite - ', zap_defaults=None,
     shutil.copyfile(original,folder/original.name)
     with NifFile(str(original)) as nif:
         sizes = {sh.name:len(sh.verts) for sh in nif.shapes}
-    filename, = {d.text.split('\\')[0] for d in node.findall('Slider/Data')}
+    filename,records = local_records(mods,node,src)
     osd = src/filename
-    if any(d.get('local')!='true' or d.text.split('\\')[0]!=osd.name
-           for d in node.findall('Slider/Data')):
-        raise ValueError('Expected a single local OSD')
-    records = osd_records(osd)
     repairs = sanitize(records, node, sizes)
     sliders = {s.get('name'):s for s in node.findall('Slider')}
     for key, (small, big) in (defaults or {}).items():

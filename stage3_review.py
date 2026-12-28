@@ -12,6 +12,7 @@ from stage1 import files
 from stage3 import GIANT, PREY, SIDES
 
 VIEWS = dict(front=(0,0),side=(80,0),quarter=(-42,0),under=(25,-45),rear=(165,-12))
+COLLAR_VIEWS = dict(front=(0,30),left=(-57,9),right=(57,9),side=(76,7),opposite=(-76,7))
 
 
 def scenarios(cfg):
@@ -52,26 +53,44 @@ def review(out,label,item,cfg):
                                for m in before if m.active.any()])
     results = {}
     poses = list(scenarios(cfg))
+    versions = ('stage2','stage3')
+    detail = item['output']['slider_set'].startswith('DV Stage 4b - ')
+    views = COLLAR_VIEWS if detail else VIEWS
+    offset = np.array([0.,16.,22.]) if detail else 0.
+    if detail:
+        versions = ('stage4','stage4b')
+    if item['output']['slider_set'].startswith('DV Stage 4 - '):
+        versions = ('stage3','stage4')
+        plus = cfg['cases'][3]
+        for t in (.38,.5,.625,.75,.875,1):
+            base_pose = weights(plus,1,1)
+            poses.extend([(f'sweep/actor/{t}',weights(plus,t,1)),(f'sweep/gain/{t}',weights(plus,1,t)),
+                          (f'sweep/giant/{t}',{**base_pose,GIANT:t}),(f'sweep/prey/{t}',{**base_pose,PREY:t})])
     for start in range(0,len(poses),16):
         frames = {}
         for key,w in poses[start:start+16]:
             def posed(ms):
-                pieces = {m.name:pack(m.pose(w)) for m in ms if m.active.any()}
+                pieces = {m.name:pack(m.pose(w)-offset) for m in ms if m.active.any()}
                 return pieces['Robe'] if label=='Cassandra' else pieces
-            frames[key] = dict(body=pack(body.pose(w)),garments=dict(stage2=posed(before),stage3=posed(after)))
-        job = dict(body=pack(body.faces[body.active],'<u2'),frames=frames,size=512,span=236,views=VIEWS,**params)
+            frames[key] = dict(body=pack(body.pose(w)-offset),garments=dict(zip(versions,(posed(before),posed(after)))))
+        job = dict(body=pack(body.faces[body.active],'<u2'),frames=frames,size=512,
+                   span=44 if detail else 236,views=views,**params)
         raw = subprocess.check_output(['node',str(ROOT/'robe_visibility.cjs')],input=json.dumps(job).encode())
         results.update(json.loads(raw))
     (out/(label+'.json')).write_text(json.dumps(results))
     bins = {}
     for key,row in results.items():
         kind,_,t = key.split('/')[:3]
-        bucket = 'preset' if kind=='preset' else ('zero' if t=='0' else
+        bucket = kind if kind in ('preset','sweep') else ('zero' if t=='0' else
                  'stress' if t=='1.5' else kind if kind in ('giant','prey','left','right','both') else 'mixed')
-        for view,versions in row.items():
-            for version,parts in versions.items():
+        for view,variants in row.items():
+            for version,parts in variants.items():
+                if detail:
+                    parts = {'Cloak-main':parts['Cloak-main']}
                 values = [parts] if label=='Cassandra' else list(parts.values())
                 area = sum(p['area'] for p in values)
+                if not area:
+                    continue
                 bins.setdefault(bucket,{}).setdefault(version,[]).append(
                     [100*sum(p[k] for p in values)/area for k in ('near','visible')])
     summary = {k:{v:np.mean(rows,axis=0).round(4).tolist() for v,rows in versions.items()}
@@ -85,5 +104,6 @@ if __name__=='__main__':
     report = json.loads((out/'build.json').read_text())
     cfg = fixture('inputs.json')
     checks = {k:review(out,k,item,cfg) for k,item in report['projects'].items()}
-    (out/'comparison.json').write_text(json.dumps(dict(views=VIEWS,metrics=['near_pct','visible_pct'],
+    detail = any(v['output']['slider_set'].startswith('DV Stage 4b - ') for v in report['projects'].values())
+    (out/'comparison.json').write_text(json.dumps(dict(views=COLLAR_VIEWS if detail else VIEWS,metrics=['near_pct','visible_pct'],
                                                       checks=checks),indent=2))

@@ -10,7 +10,7 @@ import numpy as np
 
 from assets import ROOT, fixture, project, weights, osd_records, NifFile
 from bodyslide import read_choices, resolve_zaps, slider_groups
-from imperial import dense, encode, export, seams
+from imperial import dense, encode, export, seams, local_records
 from surface_map import bind
 
 PREFIX = 'DV Stage 1 - '
@@ -80,8 +80,8 @@ def audit(mods, entry, dest, saved, zaps, result):
         assert (old.findtext(tag),old.find(tag).attrib)==(node.findtext(tag),node.find(tag).attrib)
     with NifFile(str(nif)) as nf:
         sizes = {s.name:len(s.verts) for s in nf.shapes}
-    orig = osd_records(original.with_suffix('.osd'))
-    data = osd_records(nif.with_suffix('.osd'))
+    filename,orig = local_records(mods,old,original.parent)
+    data = osd_records(nif.parent/filename)
     assert list(data)[:len(orig)] == list(orig)
     for s in node.findall('Slider'):
         for d in s.findall('Data'):

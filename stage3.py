@@ -114,32 +114,43 @@ def build(cassandra,imperial,out):
         previous = report if label=='Cassandra' else report['projects'][label]
         zaps = {**previous.get('zaps',base['zaps']),**selections(choices,base),
                 **choices.get(PREFIX+base['source']['slider_set'],{})}
-        root,entry = source/'mod',previous['output']
-        body,cloth = project(entry,root,hashes,choices=zaps)
-        result = repair(cfg,body,{m.name:m for m in cloth})
-        meshes = [body,*result.values()]
-        saved,_ = export(base['source'],mods,dest,meshes,prefix=PREFIX,
-                         zap_defaults=zaps,defaults=base['defaults'])
-        _,garments = audit(mods,base['source'],dest,saved,zaps,meshes)
-        node,nif = files(dest,saved)
-        old = files(root,entry)[1]
-        assert old.read_bytes()==nif.read_bytes()
-        a,b = [osd_records(p.with_suffix('.osd')) for p in (old,nif)]
-        allowed = {d.text.rsplit(chr(92),1)[1] for s in node.findall('Slider')
-                   for d in s.findall('Data') if s.get('name') in ALLOWED.get(d.get('target'),())}
-        assert list(a)==list(b)
-        changed = {k for k in a if a[k].tobytes()!=b[k].tobytes()}
-        assert changed==allowed
-        checks = verify(cloth,garments)
-        projects[label] = dict(output=saved,source=source.name,baseline=entry,zaps=zaps,checks=checks)
-        print(label,len(changed),'changed records',flush=True)
-    group = slider_groups(GROUP,[p['output']['slider_set'] for p in projects.values()],
+        projects[label] = save_project(cfg,mods,dest,source,previous['output'],base,zaps,hashes,
+                                       PREFIX,ALLOWED,repair,verify)
+    package(out,GROUP,cfg,projects,hashes)
+
+
+def save_project(cfg,mods,dest,source,entry,base,zaps,hashes,prefix,controls,edit,check):
+    root = source/'mod'
+    body,cloth = project(entry,root,hashes,choices=zaps)
+    result = edit(cfg,body,{m.name:m for m in cloth})
+    meshes = [body,*result.values()]
+    saved,_ = export(base['source'],mods,dest,meshes,prefix=prefix,
+                     zap_defaults=zaps,defaults=base['defaults'])
+    _,garments = audit(mods,base['source'],dest,saved,zaps,meshes)
+    node,nif = files(dest,saved)
+    old = files(root,entry)[1]
+    assert old.read_bytes()==nif.read_bytes()
+    a,b = [osd_records(p.with_suffix('.osd')) for p in (old,nif)]
+    allowed = {d.text.rsplit(chr(92),1)[1] for s in node.findall('Slider')
+               for d in s.findall('Data') if s.get('name') in controls.get(d.get('target'),())}
+    assert list(a)==list(b)
+    changed = {k for k in a if a[k].tobytes()!=b[k].tobytes()}
+    assert changed==allowed
+    checks = check(cloth,garments)
+    item = dict(output=saved,source=source.name,baseline=entry,zaps=zaps,checks=checks)
+    print(saved['slider_set'],len(changed),'changed records',flush=True)
+    return item
+
+
+def package(out,name,cfg,projects,hashes):
+    dest = out/'mod'
+    group = slider_groups(name,[p['output']['slider_set'] for p in projects.values()],
                           cfg['preset_compat_groups'])
     folder = dest/'CalienteTools/BodySlide/SliderGroups'
     folder.mkdir()
-    group.write(folder/(GROUP+'.xml'),encoding='utf-8',xml_declaration=True)
+    group.write(folder/(name+'.xml'),encoding='utf-8',xml_declaration=True)
     (out/'build.json').write_text(json.dumps(dict(projects=projects,inputs=hashes),indent=2,allow_nan=False))
-    archive = shutil.make_archive(str(out/GROUP),'zip',dest)
+    archive = shutil.make_archive(str(out/name),'zip',dest)
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None
         for f in dest.rglob('*'):

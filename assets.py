@@ -93,6 +93,13 @@ class Mesh:
         self.zaps.append(name)
 
 
+def external_osd(mods,rel):
+    matches = [d / rel for d in mods.iterdir() if (d / rel).is_file()]
+    if len(matches) != 1:
+        raise ValueError(f'Expected one external OSD for {rel}, got {matches}')
+    return matches[0]
+
+
 def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None):
     """Apply saved toggles over OSP defaults without changing vertex indices."""
     choices = choices or {}
@@ -111,11 +118,16 @@ def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None):
         for k in targets:
             sh, = [sh for sh in nif.shapes if sh.name == shapes[k].text]
             x = sh.global_to_skin
-            if not (sh.has_global_to_skin and np.allclose(x.translation[:], 0, atol=1e-4)
+            if not (sh.has_global_to_skin and np.isfinite(x.translation[:]).all()
                     and np.allclose(np.asarray(x.rotation), np.eye(3), atol=1e-5)
                     and np.isclose(x.scale, 1)):
                 raise ValueError(f'Nonidentity skin transform on {k}')
-            meshes[k] = Mesh(k, np.array(sh.verts, dtype=float), np.array(sh.tris, dtype=np.int32))
+            # Translations cancel in morph vectors. Only rest points need the
+            # inverse global-to-skin translation. The original NIF stays intact.
+            vertices = np.array(sh.verts,dtype=float)
+            if not np.allclose(x.translation[:],0,atol=1e-4):
+                vertices -= x.translation[:]
+            meshes[k] = Mesh(k, vertices, np.array(sh.tris, dtype=np.int32))
     finally:
         nif.close()
     files = {}
@@ -134,10 +146,7 @@ def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None):
             else:
                 rel = Path('CalienteTools/BodySlide/ShapeData') / shapes[k].get('DataFolder') / file
                 if rel not in external:
-                    matches = [d / rel for d in mods.iterdir() if (d / rel).is_file()]
-                    if len(matches) != 1:
-                        raise ValueError(f'Expected one external OSD for {rel}, got {matches}')
-                    external[rel] = matches[0]
+                    external[rel] = external_osd(mods,rel)
                 path = external[rel]
             if path not in files:
                 files[path] = osd_records(path)
