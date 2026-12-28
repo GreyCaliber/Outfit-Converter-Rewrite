@@ -4,7 +4,7 @@ import numpy as np
 from scipy.sparse import eye
 
 from assets import Mesh
-from exterior import drape, drape_mask, hits, targets
+from exterior import drape, drape_mask, hits, straighten, targets
 
 
 class ExteriorTests(unittest.TestCase):
@@ -37,5 +37,9 @@ class ExteriorTests(unittest.TestCase):
         shift = drape(v,v,np.array([[5.,-25.,60.]]),drape_mask(m))
         self.assertTrue(np.all(shift[v[:,2]==60,1]<-13))
         np.testing.assert_array_equal(shift[v[:,2]==10],0)
+        fields = np.array([v*[-2,0,0],v*[-3,0,-.2]])
+        fitted = fields+straighten(v,fields,drape_mask(m))
+        np.testing.assert_allclose(fitted[:,v[:,2]==50,0],0.)
+        np.testing.assert_array_equal(fitted[:,v[:,2]==70],fields[:,v[:,2]==70])
         m.active[:] = False
         self.assertIsNone(drape_mask(m))
