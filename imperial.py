@@ -34,6 +34,8 @@ def write_osd(path, records):
         f.write(struct.pack('<4sII', b'\x00DSO', 1, len(records)))
         for k, r in records.items():
             name = k.encode('utf8')
+            if len(name) > 255:
+                raise ValueError(f'OSD record name too long: {k}')
             if r.dtype != DTYPE:
                 raise TypeError(k)
             f.write(struct.pack('B', len(name)) + name + struct.pack('<H', len(r)))
@@ -234,15 +236,17 @@ def seams(v):
     return [np.flatnonzero(labels==i) for i in np.unique(labels[pairs[:,0]])]
 
 
-def fit(m, samples, surfaces, body, fittings=None):
+def fit(m, samples, surfaces, body, fittings=None, *, drivers=None, adjust=None, ridge=.10):
     """One set of shared morphs per piece. Fit spatially coherent pose corrections."""
     allowed = sorted(set(m.morphs).intersection(set().union(*samples)) -
                      {'CBPC','AnkleSize','WristSize','NeckSeam'})
+    if drivers is not None:
+        allowed = [k for k in allowed if k in drivers]
     if not allowed:
         return
     coeff = np.array([[w.get(k, 0) for k in allowed] for w in samples])
     # Penalize cancellation between strongly correlated sliders.
-    pinv = np.linalg.solve(coeff.T @ coeff + .10*np.eye(len(allowed)), coeff.T)
+    pinv = np.linalg.solve(coeff.T @ coeff + ridge*np.eye(len(allowed)), coeff.T)
     radius = {'T1-nips':.38, 'T1-strap':.9, 'Cloak-main':1.1, 'Gorget':1.1,
               'Abs':.85,'Skirt':1.1}.get(m.name, .64)
     smooth = neighborhoods(m.vertices, radius)
@@ -272,6 +276,8 @@ def fit(m, samples, surfaces, body, fittings=None):
         if m.name in ('Cloak-main','Gorget','Cloak-upper'):
             depth = (m.vertices[:,2].max()-m.vertices[:,2])/np.ptp(m.vertices[:,2])
             goal = posed + (goal-posed)*np.clip(3*depth-.74,0,1)[:,None]
+        if adjust is not None:
+            goal = adjust(m,w,posed,goal)
         corrections.append((goal-posed).ravel())
     update = (pinv @ np.asarray(corrections)).reshape(len(allowed), -1, 3)
     for group in seams(m.vertices):
@@ -298,16 +304,16 @@ def sanitize(records, tree, sizes):
     return result
 
 
-def export(entry, mods, dest, meshes):
+def export(entry, mods, dest, meshes, *, prefix='Rewrite - ', zap_defaults=None, defaults=None):
     osp = mods/entry['osp']
     xml = ET.parse(osp)
     node, = xml.getroot().findall('SliderSet')
     if node.get('name') != entry['slider_set']:
         raise ValueError('Unexpected SliderSet')
-    name = 'Rewrite - ' + entry['slider_set']
+    name = prefix + entry['slider_set']
     node.set('name',name)
     src = osp.parents[1]/'ShapeData'/node.findtext('DataFolder')
-    stem = 'Rewrite - ' + src.name
+    stem = prefix + src.name
     node.find('DataFolder').text = stem
     original = src/node.findtext('SourceFile')
     target = dest/'CalienteTools/BodySlide'
@@ -316,13 +322,19 @@ def export(entry, mods, dest, meshes):
     shutil.copyfile(original,folder/original.name)
     with NifFile(str(original)) as nif:
         sizes = {sh.name:len(sh.verts) for sh in nif.shapes}
-    osd, = src.glob('*.osd')
+    filename, = {d.text.split('\\')[0] for d in node.findall('Slider/Data')}
+    osd = src/filename
     if any(d.get('local')!='true' or d.text.split('\\')[0]!=osd.name
            for d in node.findall('Slider/Data')):
         raise ValueError('Expected a single local OSD')
     records = osd_records(osd)
     repairs = sanitize(records, node, sizes)
     sliders = {s.get('name'):s for s in node.findall('Slider')}
+    for key, (small, big) in (defaults or {}).items():
+        sliders[key].attrib.update(small=small, big=big)
+    for key, enabled in (zap_defaults or {}).items():
+        if key in sliders and sliders[key].get('zap') == 'true':
+            sliders[key].attrib.update(small='100' if enabled else '0', big='100' if enabled else '0')
     for mesh in meshes:
         for k, r in mesh.morphs.items():
             if k not in sliders:
@@ -336,7 +348,7 @@ def export(entry, mods, dest, meshes):
                 d.text = osd.name+'\\'+key
             records[d.text.rsplit('\\',1)[1]] = r
     write_osd(folder/osd.name,records)
-    path = target/'SliderSets'/(stem+'.osp')
+    path = target/'SliderSets'/(prefix+osp.name)
     path.parent.mkdir(parents=True,exist_ok=True)
     ET.indent(xml,space='    ')
     xml.write(path,encoding='utf-8',xml_declaration=True)

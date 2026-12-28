@@ -1,5 +1,62 @@
 # Devourment 3BA garment inspection
 
+## Stage 3 · Optional Devourment fit
+
+```powershell
+python -B stage3.py reports\stage2_20261228_025553_013300 reports\stage2_imperial_20261228_043251_453559
+python -B stage3_review.py reports\<stage3_run>
+```
+
+The first command reads the saved Stage 2 outputs and creates one separate **DV Stage 3 - Devourment** mod. Saved Stage 3 zap choices win over the Stage 2 selection chain. Use the Stage 3 group to preview. Build just one version of each outfit because the projects share game output paths.
+
+The robe and skirts get extra room on Giant Belly and Vore Prey Belly. The robe and Imperial strap follow left and right Breast Vore separately. The robe also receives a small local allowance on the ordinary Belly slider for Plus. The band fit uses the existing topology check. Both Imperial variants receive it even if a zap hides the strap. Lift, struggle and all embedded body records stay unchanged. The build compares serialized records against Stage 2 and reports the largest difference in movement between adjacent vertices per edited slider. This measures stretch risk and cannot prove that a spike is visible.
+
+The optional Node.js review writes per-outfit scores and a comparison.json summary. It samples 51 ordinary presets and 140 additional cases, including repeats, from five angles. Overrides set the selected control to 0, 40, 70, 100 or 150 percent while retaining the other preset values. The main comparison averages 40, 70 and 100. Mixed tests pair 70 percent growth with 40 percent lift or one struggle control. The 150 percent tests are separate. The wider camera changes the sampling resolution compared with Stage 2. Compare both versions within this review. Each pair lists mean near-occlusion and mean visible area as percentages of projected garment area. Neither measure simulates character height scaling, in-game slider stacking or physics.
+
+## Stage 2 · TEWOBA Imperial Light and Medium
+
+```powershell
+python -B stage2_imperial.py reports\stage1_20261228_022709_292508
+python -B stage2_imperial_review.py reports\<stage2_imperial_run>
+```
+
+The converter starts with both saved Stage 1 outfits. It reuses the Imperial pilot's band path, sampled panels and joint fit, limits edits to upper or lower garment controls, and gives the front gorget room above the cloak. The cloak and skirt also sample the experimental PLUS endpoints. The skirt fit penalizes large slider changes more heavily. The band mapping still requires this specific TEWOBA topology. The hidden Abs panel retains its Stage 1 motion when zapped. Optional straps and bottom pieces receive the fit even if hidden.
+
+Saved zap precedence is Stage 2, Stage 1, Rewrite, then the original. The export records these choices as defaults in the new projects. Existing BodySlide settings stay intact. Both projects use the original armor output paths. Direct any test builds to a separate output mod.
+
+The optional review requires Node.js and the installed DV Rewrite Imperial pilot. Open Light.html or Medium.html to compare Stage 1, Stage 2 and DV Rewrite. The default uses each project's own body. Select **Stage 1 body for all** to compare garments alone. Turn on **All geometry** to inspect the hidden pieces.
+
+Each comparison samples 51 preset, actor and gain combinations at six angles, including repeated base poses. At each pixel the renderer compares the outermost armor layer with the visible skin. The near-occlusion percentage counts armor pixels behind the skin by at most two NIF units along the viewing direction, divided by projected armor area. It is sensitive to camera angle and misses deeper clipping, armor-on-armor overlap and floating pieces. Review the images alongside the measurements. No native BodySlide, skeleton motion or physics is simulated.
+
+## Stage 2 · Cassandra
+
+Use a local Stage 1 report as input. Conversion needs the original Cassandra project and its DXT5 diffuse texture. The optional comparison also needs DV Bench Preview and Node.js.
+
+```powershell
+python -B stage2.py reports\stage1_20261228_022709_292508
+python -B stage2_review.py reports\<stage2_run>
+```
+
+The first command exports **DV Stage 2 - Cassandra** and checks the saved records against Stage 1. Only ten positional robe records can change. The second command reads the previous robe for comparison and generates `Cassandra.html` plus `visibility.json`. The Stage 1 body is common to all panels. The ZIP uses the original game output path, so use a separate output mod for a native build.
+
+**Why these controls?** A diagnostic swap of just Breasts, BreastsNewSH and DoubleMelon from DV Bench recovered most front coverage on both primary full-gain profiles. Adding BigButt, ChubbyButt and Butt recovered most lost rear coverage. The exported candidate derives all movement from Stage 1. It also uses Belly, ChubbyLegs, AppleCheeks and BigTorso to cover nearby panels. No previous robe records feed the export.
+
+**How it works.** Sample opaque vertices, edge midpoints and triangle centers against the nearest body triangles across four calibration poses. Spread the contact mask over nearby connected vertices and shared seams. Add a small outward allowance where a selected slider already moves the fabric. Each unit of slider weight contributes at most 0.15 NIF units of additional motion. Stronger settings accumulate proportionally. The robe's rest shape, body, rig, texture coordinates and independent Devourment controls stay unchanged. This selection of drivers is specific to Cassandra.
+
+**How to read the comparison.** Each key is case index / actor fraction / gain fraction. The five camera views use the robe's cutout texture. `percent` is the share of the projected robe visible with the body present. `near` counts projected robe pixels hidden behind skin by up to two NIF units along the viewing ray. Divide by `area` for the near-occlusion fraction. A distant layer can obscure fabric by design, and expanded fabric can increase coverage while floating away from the body. Inspect the signed loss cases, lower rim and side views as well as the totals. The 51 pose selections include repeated endpoints across profiles.
+
+## Stage 1 · Transfer only
+
+Run `python -B stage1.py` and then `python -B stage1_view.py reports\<run>`. Each export creates a new local directory. The **DV Stage 1 - Transfer only** ZIP contains separate projects for Cassandra, Imperial Light and Imperial Medium. Their game output paths match the originals. Use a separate MO2 output mod for builds. The exporter leaves the live modlist and BodySlide settings alone.
+
+The source NIF bytes, partitions and rig are preserved. Each embedded main body samples Devourment motion on its own vertices. Matches within 0.001 NIF units snap to a reference vertex. Other vertices use barycentric coordinates on the nearest rest triangle. A garment point follows its authored motion plus the difference in body displacement sampled at its fixed anchor. New controls start with zero source displacement. Coincident seam vertices share anchors. There is no smoothing, clipping correction, strap reconstruction or pose fitting.
+
+The exported Imperial projects use the reference CBPC defaults. The new project defaults reflect the saved zaps, with Stage 1 choices taking precedence over the rewrite and then original outfit choices. Future changes to those defaults require a new export. Existing UV and auxiliary records are retained except for invalid indices. These are standalone transfers of the main body, not replacements of auxiliary parts. TEWOBA Medium's remaining upper cloak data may still have inaccurate source correspondence.
+
+The three offline HTML viewers compare the original, saved conversion and the same converted garment over the full reference body. The right panel is a diagnostic comparison only. Amber represents the body. Check the rear skirts with Baphomet Plus, and the Light strap from the side with Bustier XL. Cassandra has a texture cutout toggle. Missing preset keys use zero, independently of native build defaults. Physics, runtime refits and the game's materials are outside these previews.
+
+`build.json` records source fingerprints, active zaps, transfer distances and saved motion checks. `reference_check.json` samples displacement back at all 22,906 reference vertices for each full-gain case in manifest order. These errors measure reproduction of reference motion. They cannot establish garment clearance. Local Stage 1 reports are excluded from Git.
+
 ## Imperial rewrite pilot
 
 The [Imperial Light](reports/imperial_20261227_221352_784775/Light.html) and [Imperial Medium](reports/imperial_20261227_221352_784775/Medium.html) viewers compare the source, DV Bench and the saved rewrite on a shared camera. Start on Bustier XL at 100% gain. Switch to **Collar**, then toggle both cloak pieces off to isolate the gorget. Select **Waist** and **Back** to check the skirt. Drag, zoom and toggle pieces on all three versions together.
