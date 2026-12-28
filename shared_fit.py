@@ -11,7 +11,7 @@ from assets import ROOT, weights
 from bridge import anchors, repair
 from cassandra import pack
 from exterior import propose
-from layers import fit_layers
+from layers import fit_belts, fit_layers, fit_waist
 from geometry import edges, lengths
 from imperial import dense, encode, seams, skin_surface, correction
 from stage3 import GIANT, PREY, SIDES
@@ -259,6 +259,13 @@ def fit(cfg,baseline,visible):
                                 poses,drivers-set(SIDES),tests,average,guard)
     for name,info in details.items():
         log[name]['layers'] = info
+    layered,waist = fit_waist(body,layered,poses,drivers-set(SIDES),tests,average,guard)
+    for name,info in waist.items():
+        log[name]['rear_waist'] = info
+    sweep = [weights(c,a,1) for c in cfg['cases'][:4] for a in (.25,.5,.75)]
+    layered,belts = fit_belts(body,layered,poses,drivers-set(SIDES),tests,guard,sweep)
+    for name,info in belts.items():
+        log[name]['rear_belt'] = info
     return [body]+[layered.get(m.name,m) for m in output[1:]],log
 
 

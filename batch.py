@@ -14,7 +14,7 @@ from imperial import export
 from stage1 import audit, convert, files
 from stage3 import package
 
-PREFIX = 'DV Batch 4 - '
+PREFIX = 'DV Batch 6 - '
 
 
 def zap_state(node,selected):
@@ -38,7 +38,7 @@ def prepare(mods,ref,defaults,choices,entry,hashes):
     selected = {}
     for prefix in ('','Rewrite - ','DV Stage 1 - ','DV Stage 2 - ','DV Stage 3 - ',
                    'DV Stage 4 - ','DV Stage 4b - ','DV Batch 1 - ','DV Batch 2 - ',
-                   'DV Batch 3 - ',PREFIX):
+                   'DV Batch 3 - ','DV Batch 4 - ','DV Batch 5 - ',PREFIX):
         selected.update(choices.get(prefix+name,{}))
     zaps = zap_state(node,selected)
     original,parts = project(entry,mods,hashes,choices=zaps,invalid_rows={})

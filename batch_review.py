@@ -23,6 +23,10 @@ def worst_case(path):
 def inspection(item):
     views = set()
     for entry in item['fit'].values():
+        if 'rear_waist' in entry:
+            views.add('Waistband from above and behind')
+        if 'rear_belt' in entry:
+            views.add('Stacked waist straps at low and high weight')
         for axis,trial in entry.get('layers',{}).items():
             if trial['accepted']:
                 views.add('Collar from above' if axis=='3' else 'Hip layers from the side')
