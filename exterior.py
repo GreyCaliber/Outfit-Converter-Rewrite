@@ -110,18 +110,53 @@ def drape_mask(m):
     return rear*np.clip((-y-7)/4,0,1)*np.clip((76-z)/7,0,1)
 
 
+def side_band(m):
+    """Look for a thin, nearly horizontal strap wrapping the side of the chest."""
+    x,y,z = m.vertices.T
+    used = np.zeros(len(z),bool)
+    used[m.faces[m.active]] = True
+    side = used & (abs(x)>8)&(z>89)&(z<99)
+    core = side & (y>.8)&(y<4.8)
+    if not core.any() or np.ptp(z[core])>.9 or np.ptp(y[core])<2:
+        return
+    # Taper beyond the band into its attachment at the cup.
+    roll = np.clip((y-1.6)/1.8,0,1)*np.clip((6.7-y)/1.5,0,1)
+    return side*roll*np.clip(2-abs(z-z[core].mean()),0,1)
+
+
+def side_clearance(body,q,p,mask):
+    """Sample through the actual strap as a thin strip can lie entirely
+    between rows of body vertices. Carry each section outward as a unit."""
+    move = np.zeros(len(p))
+    f = body.faces[body.active]
+    x,_,z = body.vertices[f].mean(1).T
+    for sign in (-1,1):
+        ix = np.flatnonzero((mask>.8)&(sign*p[:,0]>0))
+        skin = f[(sign*x>2)&(sign*x<12)&(z>85)]
+        if not len(ix) or not len(skin):
+            continue
+        _,_,gap = hits(q[skin],p[ix],sign)
+        depth = -gap
+        buried = depth[(depth>.08)&(depth<1.8)]
+        if len(buried)>=3:
+            side = sign*p[:,0]>0
+            move[side] = sign*mask[side]*(np.percentile(buried,95)+.35)
+    return move
+
+
 def drape(v,p,q,mask):
-    # Carry the seat's rear envelope down the cloth, easing back toward
-    # the original hem rather than wrapping the sheet between the legs.
+    # The free hem hangs under the seat. Carry most of the seat expansion
+    # down the panel so large poses do not pull it back toward the calves.
     z = v[:,2]
     seat = q[(q[:,2]>44)&(q[:,2]<82)&(abs(q[:,0])<25)]
     if not len(seat):
         return np.zeros_like(v)
     depth = -seat[:,1].min()
-    t = np.clip((z-17)/41,0,1)
-    fall = t*t*(3-2*t)
+    t = np.clip((58-z)/54,0,1)
+    fall = 1-.12*t*t*(3-2*t)
     result = np.zeros_like(v)
-    result[:,1] = np.minimum(0,-depth-1.6-p[:,1]+.6*(v[:,1]+12))*fall
+    result[:,1] = np.minimum(0,-depth-1.6-p[:,1]+.6*(v[:,1]+12))
+    result[:,1] += (v[:,1]-p[:,1]-result[:,1])*(1-fall)
     return mask[:,None]*result
 
 
@@ -153,6 +188,7 @@ def propose(body,m,poses,posed,drivers,A):
     if not selection:
         return m,{}
     tail = drape_mask(m)
+    band = side_band(m)
     drivers = sorted(drivers & m.morphs.keys())
     if not drivers:
         return m,{}
@@ -165,6 +201,12 @@ def propose(body,m,poses,posed,drivers,A):
             p += shift
             hang.append(shift)
         target,stats = targets(p,q,selection,A)
+        if band is not None:
+            push = side_clearance(body,q,p,band)
+            if np.any(push):
+                use = abs(push)>abs(target[:,0])
+                target[use,0] = push[use]
+                stats['side_band'] = int(use.sum())
         local.append(target)
         for key,num in stats.items():
             counts[key] = max(num,counts.get(key,0))

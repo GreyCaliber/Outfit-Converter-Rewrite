@@ -11,6 +11,7 @@ from assets import ROOT, weights
 from bridge import anchors, repair
 from cassandra import pack
 from exterior import propose
+from layers import fit_layers
 from geometry import edges, lengths
 from imperial import dense, encode, seams, skin_surface, correction
 from stage3 import GIANT, PREY, SIDES
@@ -253,7 +254,12 @@ def fit(cfg,baseline,visible):
                 stats['exterior'] = dict(contacts=contacts,guard=limit)
         output.append(selected)
         log[m.name] = stats
-    return output,log
+    layered,details = fit_layers(body,{m.name:m for m in output[1:] if m.name in visible
+                                      and not log[m.name]['fallback']},
+                                poses,drivers-set(SIDES),tests,average,guard)
+    for name,info in details.items():
+        log[name]['layers'] = info
+    return [body]+[layered.get(m.name,m) for m in output[1:]],log
 
 
 def review(cfg,baseline,output,item,path):

@@ -4,7 +4,7 @@ import numpy as np
 from scipy.sparse import eye
 
 from assets import Mesh
-from exterior import drape, drape_mask, hits, straighten, targets
+from exterior import drape, drape_mask, hits, side_band, side_clearance, straighten, targets
 
 
 class ExteriorTests(unittest.TestCase):
@@ -30,16 +30,33 @@ class ExteriorTests(unittest.TestCase):
         np.testing.assert_array_equal(delta[:,[0,2]],0)
         self.assertFalse(targets(self.panel,q+10,zone,eye(3))[1])
 
-    def test_hanging_panel_uses_active_faces_and_keeps_hem(self):
+    def test_hanging_panel_uses_active_faces_and_carries_hem(self):
         v = np.array([[x,-12.,z] for z in range(10,76,5) for x in (-3.,3.)])
         f = np.array([[i,i+1,i+2] for i in range(len(v)-2)])
         m = Mesh('cloth',v,f)
         shift = drape(v,v,np.array([[5.,-25.,60.]]),drape_mask(m))
         self.assertTrue(np.all(shift[v[:,2]==60,1]<-13))
-        np.testing.assert_array_equal(shift[v[:,2]==10],0)
+        hem = shift[v[:,2]==10,1]
+        self.assertTrue(np.all((hem<-12)&(hem>shift[v[:,2]==60,1])))
+        # The top attachment fades into the fitted waist above the free panel.
+        free = shift[v[:,2]<=65,1]
+        self.assertLess(np.max(abs(np.diff(free))),.5)
+        np.testing.assert_array_equal(shift[:,[0,2]],0)
         fields = np.array([v*[-2,0,0],v*[-3,0,-.2]])
         fitted = fields+straighten(v,fields,drape_mask(m))
         np.testing.assert_allclose(fitted[:,v[:,2]==50,0],0.)
         np.testing.assert_array_equal(fitted[:,v[:,2]==70],fields[:,v[:,2]==70])
         m.active[:] = False
         self.assertIsNone(drape_mask(m))
+
+    def test_band_samples_skin_between_vertices_and_ignores_broad_panel(self):
+        v = np.array([[9.,y,z] for y in (1.,3.6,4.6) for z in (94.,94.3)])
+        m = Mesh('strap',v,np.array([[0,1,2],[1,2,3],[2,3,4],[3,4,5]]))
+        skin = np.array([[9.4,0.,90.],[9.4,12.,90.],[9.4,3.,102.]])
+        body = Mesh('body',skin,self.faces)
+        mask = side_band(m)
+        delta = side_clearance(body,skin,v,mask)
+        np.testing.assert_allclose(delta[2:],.75)
+        self.assertFalse(delta[:2].any())
+        v[0,2] += 3
+        self.assertIsNone(side_band(m))

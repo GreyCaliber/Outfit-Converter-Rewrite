@@ -20,6 +20,20 @@ def worst_case(path):
     return highest
 
 
+def inspection(item):
+    views = set()
+    for entry in item['fit'].values():
+        for axis,trial in entry.get('layers',{}).items():
+            if trial['accepted']:
+                views.add('Collar from above' if axis=='3' else 'Hip layers from the side')
+        contacts = entry.get('exterior',{}).get('contacts',{})
+        if 'side_band' in contacts:
+            views.add('Side strap')
+        if 'drape' in contacts:
+            views.add('Hem from the side')
+    return sorted(views)
+
+
 def viewer(out,source,item,baseline,file):
     if item['source']!=baseline['source']:
         raise ValueError('Transfer inputs differ')
@@ -48,7 +62,7 @@ def viewer(out,source,item,baseline,file):
                           zaps=m.zaps,double=item['shapes'][name]['double']))
     template = (ROOT/'stage1_view.html').read_text(encoding='utf8')
     template = template.replace('Cassandra uses a binary texture cutout.','Texture transparency is omitted.')
-    data = dict(parts=parts,batch=' · '.join(item['flags']) or 'Check coverage from multiple angles.',
+    data = dict(parts=parts,batch=' · '.join(inspection(item)+item['flags']) or 'Check coverage from multiple angles.',
                 previous='fit' in baseline,strap=any('bridge' in r for r in item['fit'].values()))
     if changed:
         data['batch'] = 'Previous zap selections differed. Both views use the current choices. '+data['batch']
@@ -76,7 +90,7 @@ def build(out,source=None):
         else:
             link = escape(name)
         metrics = item['review']
-        flags = list(item['flags'])
+        flags = inspection(item)+item['flags']
         for r in item['fit'].values():
             band = r.get('bridge',{})
             if band and 'skipped' not in band:
