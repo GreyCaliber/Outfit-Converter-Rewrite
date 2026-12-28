@@ -1,5 +1,7 @@
 # Devourment 3BA outfit conversion plan
 
+> **Historical design notes.** See [HANDOFF.md](HANDOFF.md) for the current baseline and [README.md](README.md#large-packs) for the batch workflow. The initial milestones below describe the original investigation. The nine-outfit preview and targeted reruns are already implemented. Runtime and large-pack validation remain open.
+
 Build one editable BodySlide project per source outfit that can follow changing OBody presets, Winterweight and Devourment morphs. Keep authored garment details, minimize visible skin breakthroughs, and reject sharp distortions even when they clear the skin. Start with offline conversion and existing runtime morph names. No new game plugin is assumed.
 
 This rewrite stands alone. Its inputs are original CBBE or 3BA outfits, the target body project, runtime configuration and presets. Use the bundled `io_scene_nifly` where it passes round-trip tests. Build fresh fixtures and measurements from original assets. Keep originals read-only and stage each result separately.
@@ -122,7 +124,7 @@ Compare the simple baseline and the joint repair on identical inputs. Keep the s
 
 **Exterior visibility is the deciding criterion.** Body self-contact, including breast-to-torso overlap, is outside the repair objective. Keep raw intersections and stretch measurements for diagnosis only. Check the built outfit's embedded body, active zaps, texture cutouts and frontmost opaque surface from multiple angles. Compare designed openings against rest. Prioritize visible breakthroughs, floating seams and silhouette spikes. A hidden vertex can still move visible neighbors, so evaluate the surrounding patch before editing it.
 
-Use the [Cassandra exterior comparison](reports/cassandra/index.html) as a control. Edge 1966–3490 is a known transparent false positive. Verify the small lower-cup patch separately at full gain from below. Require in-game confirmation before treating marginal static contacts as player-visible failures.
+Use the [Cassandra exterior comparison](archive/reports/cassandra/index.html) as a control. Edge 1966–3490 is a known transparent false positive. Verify the small lower-cup patch separately at full gain from below. Require in-game confirmation before treating marginal static contacts as player-visible failures.
 
 | Failure | Measure and inspect |
 | --- | --- |

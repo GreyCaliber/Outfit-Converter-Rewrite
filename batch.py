@@ -14,7 +14,7 @@ from imperial import export
 from stage1 import audit, convert, files
 from stage3 import package
 
-PREFIX = 'DV Batch 6 - '
+PREFIX = 'DV Batch 7 - '
 
 
 def zap_state(node,selected):
@@ -38,7 +38,7 @@ def prepare(mods,ref,defaults,choices,entry,hashes):
     selected = {}
     for prefix in ('','Rewrite - ','DV Stage 1 - ','DV Stage 2 - ','DV Stage 3 - ',
                    'DV Stage 4 - ','DV Stage 4b - ','DV Batch 1 - ','DV Batch 2 - ',
-                   'DV Batch 3 - ','DV Batch 4 - ','DV Batch 5 - ',PREFIX):
+                   'DV Batch 3 - ','DV Batch 4 - ','DV Batch 5 - ','DV Batch 6 - ',PREFIX):
         selected.update(choices.get(prefix+name,{}))
     zaps = zap_state(node,selected)
     original,parts = project(entry,mods,hashes,choices=zaps,invalid_rows={})
@@ -68,7 +68,7 @@ def prepare(mods,ref,defaults,choices,entry,hashes):
                          alternate_bodies=sorted(copies),transfer=stats)
 
 
-def run(entries,out,transfer_only=False):
+def run(entries,out,transfer_only=False,brief=False):
     cfg = fixture('inputs.json')
     mods = Path(cfg['mods_root'])
     hashes,projects,errors = {},{},{}
@@ -81,7 +81,8 @@ def run(entries,out,transfer_only=False):
         start = time.monotonic()
         name = entry['slider_set']
         work = out/str(number)
-        print(number,name,flush=True)
+        if not brief:
+            print(number,name,flush=True)
         try:
             if name in projects:
                 raise ValueError('Duplicate slider set name')
@@ -110,15 +111,22 @@ def run(entries,out,transfer_only=False):
                 f.rename(target)
             item.update(output=saved,discarded_invalid_rows=repairs,seconds=round(time.monotonic()-start,2))
             projects[name] = item
-            print('saved',len(item['visible']),item['seconds'],item.get('review',{}),flush=True)
+            if not brief:
+                print('saved',len(item['visible']),item['seconds'],item.get('review',{}),flush=True)
         except Exception as exc:
             import traceback
-            traceback.print_exc()
+            if brief:
+                (out/f'error{number}.txt').write_text(traceback.format_exc(),encoding='utf8')
+            else:
+                traceback.print_exc()
             errors[name] = repr(exc)
         (out/'errors.json').write_text(json.dumps(errors,indent=2))
         (out/'progress.json').write_text(json.dumps(projects,indent=2,allow_nan=False))
     if projects and not errors:
         package(out,PREFIX+'Preview',cfg,projects,hashes)
+    if brief and not transfer_only and entries:
+        from batch_review import brief as summarize
+        summarize(out)
     if errors:
         raise RuntimeError(f'{len(errors)} projects failed, see errors.json')
 
@@ -129,4 +137,4 @@ if __name__=='__main__':
     entries = fixture('inputs.json')['outfits']
     if len(sys.argv)>1 and not sys.argv[1].startswith('--'):
         entries = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8-sig'))['outfits']
-    run(entries,out,'--transfer' in sys.argv)
+    run(entries,out,'--transfer' in sys.argv,'--brief' in sys.argv)

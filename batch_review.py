@@ -1,28 +1,40 @@
 """Local triage list and optional interactive comparisons of two completed runs."""
+import argparse
+from collections import Counter
 from html import escape
 import json
 from pathlib import Path
-import sys
 from assets import ROOT, fixture, project, weights
 from cassandra import pack
 from stage1 import files
 
 
-def worst_case(path):
-    highest = (0.,'')
+def peaks(path):
+    """One pass over the saved views. Keep stress peaks separate."""
+    highest = [(0.,'',''),(0.,'','')]
     for pose,views in json.loads(path.read_text()).items():
+        stress = int(pose.startswith('growth/') and float(pose.rsplit('/',1)[1])>1)
         for angle,versions in views.items():
             parts = list(versions['fit'].values())
             area = sum(p['area'] for p in parts)
             percent = 100*sum(p['near'] for p in parts)/max(1,area)
-            if percent>highest[0]:
-                highest = percent,pose+' · '+angle
+            if percent>highest[stress][0]:
+                piece = max(versions['fit'],key=lambda k:versions['fit'][k]['near'])
+                highest[stress] = percent,pose+' · '+angle,piece
     return highest
+
+
+def worst_case(path):
+    return max(peaks(path))[:2]
 
 
 def inspection(item):
     views = set()
     for entry in item['fit'].values():
+        if 'upper_bands' in entry:
+            views.add('Upper strap from above')
+        if 'overhang' in entry:
+            views.add('Waist panel from below')
         if 'rear_waist' in entry:
             views.add('Waistband from above and behind')
         if 'rear_belt' in entry:
@@ -131,5 +143,89 @@ p{max-width:84ch}input{padding:9px;width:24em;border:1px solid #bccfda;border-ra
     (out/'index.html').write_text(html+'</tbody></table></html>',encoding='utf8')
 
 
+def triage(item,path):
+    """Rank actionable signals separately from visual reminders."""
+    reasons = [s for s in item['flags'] if s!='Texture transparency not scored']
+    fixes = []
+    for name,detail in item['fit'].items():
+        for kind,events in [('upper strap',detail.get('upper_bands',[])),
+                            ('overhang',[detail['overhang']] if 'overhang' in detail else [])]:
+            for event in events:
+                if event['accepted']:
+                    fixes.append(kind)
+                else:
+                    reasons.append(f'{kind} retained ({name})')
+    for category,limit in [('preset',1),('growth',5)]:
+        value = item['review'][category][2]
+        if value>limit:
+            reasons.append(f'{category} {value:.1f}%')
+    (peak,pose,piece),(extreme,stress,stress_piece) = peaks(path)
+    if peak>5:
+        reasons.append(f'{pose.replace(" · "," ")} {peak:.1f}% ({piece})')
+    extra = f'{stress} {extreme:.1f}% ({stress_piece})' if extreme>5 else None
+    return reasons,fixes,peak,extra
+
+
+def reason_group(reason):
+    if reason.startswith('growth/'):
+        return reason.split('/')[1]
+    if reason.startswith(('preset/','loss/')):
+        return reason.split('/')[0]
+    if reason.startswith(('Inspect ','preset ','growth ')):
+        return reason.split()[0]
+    return reason.split(' (')[0]
+
+
+def brief(out,limit=5,select=None):
+    """Keep the console bounded and the full review queue on disk."""
+    path = out/'build.json'
+    projects = (json.loads(path.read_text())['projects'] if path.exists()
+                else json.loads((out/'progress.json').read_text()))
+    errors = json.loads((out/'errors.json').read_text())
+    rows,fixes,groups = [],Counter(),Counter()
+    alpha = 0
+    for i,(name,item) in enumerate(projects.items(),1):
+        if 'review' not in item:
+            raise ValueError('Brief review requires a fitted run')
+        reasons,edits,peak,stress = triage(item,out/item['review_file'])
+        alpha += 'Texture transparency not scored' in item['flags']
+        fixes.update(edits)
+        groups.update(sorted({reason_group(r) for r in reasons}))
+        rows.append(dict(id=i,name=name,reasons=reasons,repairs=edits,peak=round(peak,3),
+                         stress=stress,alpha='Texture transparency not scored' in item['flags']))
+    queue = sorted((r for r in rows if r['reasons']),key=lambda r:-r['peak'])
+    (out/'triage.json').write_text(json.dumps(dict(errors=errors,projects=rows),indent=2))
+    selected = [r['id'] for r in queue] if select is None else list(dict.fromkeys(select))
+    if any(i<1 or i>len(rows) for i in selected):
+        raise ValueError('Unknown project number')
+    manifest = out/('review_queue.json' if select is None else 'selected.json')
+    entries = [projects[rows[i-1]['name']]['source'] for i in selected]
+    manifest.write_text(json.dumps(dict(outfits=entries),indent=2))
+    stress_only = sum(bool(r['stress']) and not r['reasons'] for r in rows)
+    print(f'{len(rows)} fitted | {len(errors)} errors | {len(queue)} review | {stress_only} stress only | {alpha} with unscored alpha')
+    if fixes:
+        print('Local repairs  '+', '.join(f'{k} {n}' for k,n in fixes.most_common()))
+    if groups:
+        print('Review groups  '+', '.join(f'{k} {n}' for k,n in groups.most_common(6)))
+    for name,err in list(errors.items())[:limit]:
+        print(f'ERROR {name[:80]}  {err[:120]}')
+    for r in queue[:max(0,limit-len(errors))]:
+        print(f"#{r['id']} {r['name'][:80]}  {' | '.join(r['reasons'][:3])[:150]}")
+    if select is not None:
+        print(f'{len(entries)} selected in {manifest.name}')
+
+
 if __name__=='__main__':
-    build(Path(sys.argv[1]),Path(sys.argv[2]) if len(sys.argv)>2 else None)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('out',type=Path)
+    parser.add_argument('source',type=Path,nargs='?')
+    parser.add_argument('--brief',action='store_true')
+    parser.add_argument('--limit',type=int,default=5)
+    parser.add_argument('--select',type=int,nargs='+')
+    args = parser.parse_args()
+    if args.brief or args.select:
+        if args.limit<0 or args.source:
+            parser.error('Brief mode requires a nonnegative limit and only one run')
+        brief(args.out,args.limit,args.select)
+    else:
+        build(args.out,args.source)

@@ -27,6 +27,12 @@ def anchors(body,sides):
         return (right[0]-left[0])/2,*(.5*(left+right))[1:]
 
 
+def islands(v,faces,active):
+    pairs = np.vstack((edges(faces),active[cKDTree(v[active]).query_pairs(.002,output_type='ndarray')]))
+    graph = coo_matrix((np.ones(len(pairs)),pairs.T),shape=(len(v),len(v)))
+    return connected_components(graph,directed=False)[1]
+
+
 def detect(m,frame):
     """Find a narrow central band with support on both sides of the chest.
 
@@ -49,9 +55,7 @@ def detect(m,frame):
     if abs(mid-h)>.48*r or np.ptp(z[center])>.53*r or y[center].min()<.89*depth:
         return
     active = np.flatnonzero(used)
-    pairs = np.vstack((edges(faces),active[cKDTree(v[active]).query_pairs(.002,output_type='ndarray')]))
-    graph = coo_matrix((np.ones(len(pairs)),pairs.T),shape=(len(v),len(v)))
-    _,label = connected_components(graph,directed=False)
+    label = islands(v,faces,active)
     island = np.isin(label,np.unique(label[center]))
     if min(-x[island].min(),x[island].max())<.5*r:
         return

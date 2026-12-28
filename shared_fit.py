@@ -12,6 +12,7 @@ from bridge import anchors, repair
 from cassandra import pack
 from exterior import propose
 from layers import fit_belts, fit_layers, fit_waist
+from local_fit import straighten, tuck
 from geometry import edges, lengths
 from imperial import dense, encode, seams, skin_surface, correction
 from stage3 import GIANT, PREY, SIDES
@@ -266,6 +267,14 @@ def fit(cfg,baseline,visible):
     layered,belts = fit_belts(body,layered,poses,drivers-set(SIDES),tests,guard,sweep)
     for name,info in belts.items():
         log[name]['rear_belt'] = info
+    primary = [(f'preset/{i}/1/1',weights(c,1,1)) for i,c in enumerate(cfg['cases'][:4])]
+    for name,m in layered.items():
+        layered[name],bands = straighten(body,m,frame,drivers-set(SIDES),tests,primary)
+        if bands:
+            log[name]['upper_bands'] = bands
+    layered,spots = tuck(body,layered,poses,drivers-set(SIDES),tests,guard,average)
+    for name,info in spots.items():
+        log[name]['overhang'] = info
     return [body]+[layered.get(m.name,m) for m in output[1:]],log
 
 
