@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imperial ARMOR · Exterior review</title>
+<style>
+body{margin:0;background:#eef2f5;color:#162b40;font:14px/1.5 'Segoe UI',sans-serif}main{max-width:1780px;margin:auto;padding:22px 2.5%}
+header,nav,.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{font-size:27px;margin:0}nav,article,.row{background:white;border:1px solid #d5dfe7;border-radius:10px;overflow:hidden}
+nav,.row{padding:10px 14px;margin:14px 0}small{color:#4e687b;font-size:13px}
+button,select,a{color:inherit;font:inherit;border:1px solid #bccfda;background:white;border-radius:6px;padding:6px 10px;cursor:pointer;text-decoration:none}
+button:hover,button.on,a:hover{background:#13687b;color:white}label{display:grid;gap:3px;font-size:13px;font-weight:600}
+input{accent-color:#117284;width:100%}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+article div{padding:10px 14px}strong{display:block;font-size:16px}canvas{display:block;width:100%;height:clamp(360px,56vh,660px);cursor:grab;touch-action:none}
+.row{justify-content:flex-start;gap:6px}.row button{font-size:12px}
+@media(max-width:900px){section{grid-template-columns:1fr}}
+</style>
+<main><header><div><small>TEWOBA &nbsp; / &nbsp; STATIC EXTERIOR REVIEW</small><h1>Imperial ARMOR</h1></div>
+<div><a href="Light.html">Light</a> <a href="Medium.html">Medium</a></div></header>
+<nav><label>Profile<select id="profile"><option>Bustier XL · WGXXL 1.1</option><option>Baphomet Plus · WGXXL 1.1</option><option>WinterOnBustier · 1.2</option><option>PlusOnBaphomet · PLUS XL</option><option>Baphomet · experimental PLUS</option><option>Unposed</option></select></label>
+<label>Actor weight<select id="actor"><option>0</option><option>50</option><option selected>100</option></select></label>
+<label style="flex:1"><span id="level"></span><input id="gain" type="range" min="0" max="100" value="100"></label>
+<label>Focus<select id="focus"><option>All</option><option>Collar</option><option>Strap</option><option>Waist</option></select></label>
+<div><button data-a="0">Front</button> <button data-a="45">¾</button> <button data-a="90">Side</button> <button data-a="180">Back</button> <button id="reset">Reset</button></div></nav>
+<section><article><div><strong>Original</strong><small>TEWOBA 3BA</small></div><canvas></canvas></article>
+<article><div><strong>DV Bench</strong><small>Prior conversion · December 24</small></div><canvas></canvas></article>
+<article><div><strong>Rewrite</strong><small>Saved BodySlide project</small></div><canvas></canvas></article></section>
+<div class="row" id="parts"><select id="zaps" aria-label="Zap visibility"><option>Saved zaps</option><option>All geometry</option></select></div>
+<small>Drag to rotate · Wheel to zoom · Shift + drag to pan · Toggle pieces individually. All views share one camera. Amber shows the embedded body. Saved zaps use the rewrite, then the original, then project defaults. Choose All geometry to inspect hidden parts. Static review without physics or runtime refit.</small></main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s));
+function unpack(s,T=Float32Array){let a=atob(s),b=new Uint8Array(a.length);for(let i=0;i<a.length;i++)b[i]=a.charCodeAt(i);return new T(b.buffer)}
+const palette={ '3BBB':[238,180,132],Abs:[104,186,191],'B1-belt':[201,163,92],'B1-crotch':[93,161,196],
+'Cloak-main':[117,154,214],'Cloak-upper':[133,185,216],Gorget:[78,191,175],Skirt:[115,142,205],'T1-nips':[93,169,219],'T1-strap':[243,197,82] };
+let yaw=0,pitch=0,zoom=1,dx=0,dy=0,queued=false;
+for(const m of data){
+  m.f=unpack(m.faces,Uint16Array);m.v=unpack(m.rest);m.p=m.frames.map(x=>x.map(s=>unpack(s)));delete m.frames;
+  m.saved=m.active===null?m.f:unpack(m.active,Uint16Array);
+  const b=document.createElement('button');b.textContent=m.name==='3BBB'?'Body':m.name;m.b=b;m.on=true;
+  b.title=m.zaps.join(', ');
+  b.onclick=()=>{m.on=!m.on;queue()};$('parts').append(b);
+}
+function queue(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}}
+function scene(el,which,idx,t,cam){
+  const W=el.width,H=el.height,ctx=el.getContext('2d'),image=ctx.createImageData(W,H);
+  const pixels=new Uint32Array(image.data.buffer),depth=new Float32Array(W*H).fill(-1e6);pixels.fill(0xff302011);
+  const [cx,cy,cz,size]=cam,scale=zoom*Math.min(W,H)/size;
+  const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  for(const m of data){
+    if(!m.on)continue;
+    const f=$('zaps').selectedIndex?m.f:m.saved;
+    if(!f.length)continue;
+    const weight=+$('actor').value/100,poses=m.p[which],p=new Float32Array(m.v.length);
+    const a=idx===5?m.v:poses[idx*4],b=idx===5?m.v:poses[idx*4+1];
+    const high=idx===5?m.v:poses[idx*4+2],end=idx===5?m.v:poses[idx*4+3];
+    const at=i=>(1-weight)*(a[i]+(b[i]-a[i])*t)+weight*(high[i]+(end[i]-high[i])*t);
+    for(let i=0;i<a.length;i+=3){
+      const x=at(i)-cx,y=at(i+1)-cy,z=at(i+2)-cz,d=x*s+y*c;
+      p[i]=W*(.5+dx)+(x*c-y*s)*scale;p[i+1]=H*(.5+dy)-(z*cp-d*sp)*scale;p[i+2]=(d*cp+z*sp)*scale;
+    }
+    const rgb=palette[m.name];
+    for(let i=0;i<f.length;i+=3){
+      const j=f[i]*3,k=f[i+1]*3,l=f[i+2]*3,x=p[j],y=p[j+1],z=p[j+2];
+      const left=Math.max(0,Math.ceil(Math.min(x,p[k],p[l]))),right=Math.min(W-1,Math.floor(Math.max(x,p[k],p[l])));
+      const top=Math.max(0,Math.ceil(Math.min(y,p[k+1],p[l+1]))),bottom=Math.min(H-1,Math.floor(Math.max(y,p[k+1],p[l+1])));
+      if(left>right||top>bottom)continue;
+      const ex=p[k]-x,ey=p[k+1]-y,ez=p[k+2]-z,fx=p[l]-x,fy=p[l+1]-y,fz=p[l+2]-z,nz=ex*fy-ey*fx;
+      if(Math.abs(nz)<1e-7||(m.name==='3BBB'&&nz<0))continue;
+      const nx=ey*fz-ez*fy,ny=ez*fx-ex*fz;
+      const g=Math.min(1,.4+.64*Math.max(0,Math.sign(nz)*(-.38*nx-.52*ny+.76*nz)/Math.hypot(nx,ny,nz)));
+      const color=0xff000000|((rgb[2]*g)<<16)|((rgb[1]*g)<<8)|(rgb[0]*g);
+      for(let r=top;r<=bottom;r++)for(let col=left;col<=right;col++){
+        const u=((col-x)*fy-(r-y)*fx)/nz,v=((r-y)*ex-(col-x)*ey)/nz;
+        if(u<0||v<0||u+v>1)continue;
+        const h=z+u*ez+v*fz,n=r*W+col;if(h>depth[n]){pixels[n]=color;depth[n]=h}
+      }
+    }
+  }
+  ctx.putImageData(image,0,0);
+}
+function draw(){
+  const idx=$('profile').selectedIndex,t=$('gain').value/100;
+  $('actor').disabled=$('gain').disabled=idx===5;$('level').textContent=idx===5?'Rest':'Gain  '+$('gain').value+'%';
+  const canvases=all('canvas'),W=canvases[0].clientWidth*2,H=canvases[0].clientHeight*2;
+  for(const m of data){
+    m.b.disabled=!$('zaps').selectedIndex&&!m.saved.length;
+    m.b.classList.toggle('on',m.on&&!m.b.disabled);
+  }
+  const v=idx===5?0:(.33+.67*t),cams={All:[0,4,85,Math.max(70,52+58*v)],Collar:[0,5,104,40+15*v],
+    Strap:[0,15*v,94-10*v,38+73*v],Waist:[0,-5*v,72,46+(idx===3?74:50)*v]};
+  canvases.forEach((el,i)=>{el.width=W;el.height=H;scene(el,i,idx,t,cams[$('focus').value])});
+}
+function reset(){zoom=1;dx=dy=pitch=yaw=0;queue()}
+function focusParts(){
+  const mode=$('focus').value;
+  for(const m of data)m.on=mode==='All'||m.name==='3BBB'||({Collar:/Cloak|Gorget/,Strap:/^T1/,Waist:/Abs|Skirt|^B1/})[mode].test(m.name);
+  reset();
+}
+$('zaps').onchange=queue;$('focus').onchange=focusParts;$('profile').onchange=reset;$('actor').onchange=queue;$('gain').oninput=queue;$('reset').onclick=focusParts;
+all('[data-a]').forEach(b=>b.onclick=()=>{yaw=+b.dataset.a*Math.PI/180;pitch=0;queue()});
+for(const el of all('canvas')){
+  el.onpointerdown=e=>el.setPointerCapture(e.pointerId);
+  el.onpointermove=e=>{if(!el.hasPointerCapture(e.pointerId))return;
+    if(e.shiftKey){dx+=e.movementX/el.clientWidth;dy+=e.movementY/el.clientHeight}
+    else{yaw+=e.movementX*.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+e.movementY*.01))}queue()};
+  el.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(12,zoom*Math.exp(-e.deltaY*.001)));queue()};
+}
+window.onresize=queue;draw();
+</script></html>

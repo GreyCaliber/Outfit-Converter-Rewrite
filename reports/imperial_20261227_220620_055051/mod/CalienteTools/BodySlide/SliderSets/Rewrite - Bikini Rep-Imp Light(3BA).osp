@@ -1,0 +1,1345 @@
+<?xml version='1.0' encoding='utf-8'?>
+<SliderSetInfo version="1">
+    <SliderSet name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Light Armor (3BA)">
+        <DataFolder>Rewrite - Bikini Rep-Imp Light(3BA)</DataFolder>
+        <SourceFile>Bikini Rep-Imp Light(3BA).nif</SourceFile>
+        <OutputPath>meshes\armor\imperial\f</OutputPath>
+        <OutputFile GenWeights="true">cuirasslight</OutputFile>
+        <Shape target="3BA_Anus">3BA_Anus</Shape>
+        <Shape target="3BBB" DataFolder="SE 3BBB Amazing">3BBB</Shape>
+        <Shape target="3BBB_Vagina">3BBB_Vagina</Shape>
+        <Shape target="Abs">Abs</Shape>
+        <Shape target="B1-belt">B1-belt</Shape>
+        <Shape target="B1-crotch">B1-crotch</Shape>
+        <Shape target="Cloak-main">Cloak-main</Shape>
+        <Shape target="Cloak-upper">Cloak-upper</Shape>
+        <Shape target="Gorget">Gorget</Shape>
+        <Shape target="Skirt">Skirt</Shape>
+        <Shape target="T1-nips">T1-nips</Shape>
+        <Shape target="T1-strap">T1-strap</Shape>
+        <Slider name="AnkleSize" invert="false" small="100" big="0">
+            <Data name="3BBBAnkleSize" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBAnkleSize</Data>
+        </Slider>
+        <Slider name="AppleCheeks" invert="false" small="0" big="0">
+            <Data name="3BBBAppleCheeks" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBAppleCheeks</Data>
+            <Data name="T1-strapAppleCheeks" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapAppleCheeks</Data>
+            <Data name="B1-beltAppleCheeks" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltAppleCheeks</Data>
+            <Data name="B1-crotchAppleCheeks" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchAppleCheeks</Data>
+            <Data name="AbsAppleCheeks" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsAppleCheeks</Data>
+            <Data name="SkirtAppleCheeks" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtAppleCheeks</Data>
+            <Data name="3BBB_VaginaAppleCheeks" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaAppleCheeks</Data>
+            <Data name="3BA_AnusAppleCheeks" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusAppleCheeks</Data>
+        </Slider>
+        <Slider name="AreolaSize" invert="false" small="0" big="0" uv="true">
+            <Data name="3BBBAreolaSize" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBAreolaSize</Data>
+        </Slider>
+        <Slider name="Arms" invert="false" small="0" big="0">
+            <Data name="3BBBArms" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBArms</Data>
+            <Data name="T1-strapArms" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapArms</Data>
+            <Data name="Cloak-mainArms" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainArms</Data>
+            <Data name="Cloak-upperArms" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperArms</Data>
+            <Data name="GorgetArms" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetArms</Data>
+        </Slider>
+        <Slider name="Back" invert="false" small="0" big="0">
+            <Data name="3BBBBack" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBack</Data>
+            <Data name="T1-strapBack" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBack</Data>
+            <Data name="B1-beltBack" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBack</Data>
+            <Data name="B1-crotchBack" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBack</Data>
+            <Data name="AbsBack" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBack</Data>
+            <Data name="Cloak-mainBack" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBack</Data>
+            <Data name="Cloak-upperBack" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBack</Data>
+            <Data name="GorgetBack" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBack</Data>
+            <Data name="SkirtBack" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBack</Data>
+        </Slider>
+        <Slider name="BackArch" invert="false" small="0" big="0">
+            <Data name="3BBBBackArch" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBackArch</Data>
+            <Data name="T1-strapBackArch" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBackArch</Data>
+            <Data name="B1-beltBackArch" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBackArch</Data>
+            <Data name="B1-crotchBackArch" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBackArch</Data>
+            <Data name="AbsBackArch" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBackArch</Data>
+            <Data name="SkirtBackArch" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBackArch</Data>
+        </Slider>
+        <Slider name="Belly" invert="false" small="0" big="0">
+            <Data name="3BBBBelly" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBelly</Data>
+            <Data name="B1-beltBelly" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBelly</Data>
+            <Data name="B1-crotchBelly" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBelly</Data>
+            <Data name="AbsBelly" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBelly</Data>
+            <Data name="SkirtBelly" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBelly</Data>
+        </Slider>
+        <Slider name="BigBelly" invert="false" small="0" big="0">
+            <Data name="3BBBBigBelly" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBigBelly</Data>
+            <Data name="B1-beltBigBelly" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBigBelly</Data>
+            <Data name="B1-crotchBigBelly" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBigBelly</Data>
+            <Data name="AbsBigBelly" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBigBelly</Data>
+            <Data name="SkirtBigBelly" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBigBelly</Data>
+            <Data name="3BBB_VaginaBigBelly" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaBigBelly</Data>
+        </Slider>
+        <Slider name="BigButt" invert="false" small="0" big="0">
+            <Data name="3BBBBigButt" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBigButt</Data>
+            <Data name="B1-beltBigButt" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBigButt</Data>
+            <Data name="B1-crotchBigButt" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBigButt</Data>
+            <Data name="AbsBigButt" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBigButt</Data>
+            <Data name="SkirtBigButt" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBigButt</Data>
+            <Data name="3BBB_VaginaBigButt" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaBigButt</Data>
+            <Data name="3BA_AnusBigButt" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusBigButt</Data>
+        </Slider>
+        <Slider name="BigTorso" invert="false" small="0" big="0">
+            <Data name="3BBBBigTorso" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBigTorso</Data>
+            <Data name="T1-nipsBigTorso" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBigTorso</Data>
+            <Data name="T1-strapBigTorso" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBigTorso</Data>
+            <Data name="B1-beltBigTorso" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBigTorso</Data>
+            <Data name="B1-crotchBigTorso" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBigTorso</Data>
+            <Data name="AbsBigTorso" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBigTorso</Data>
+            <Data name="Cloak-mainBigTorso" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBigTorso</Data>
+            <Data name="Cloak-upperBigTorso" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBigTorso</Data>
+            <Data name="GorgetBigTorso" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBigTorso</Data>
+            <Data name="SkirtBigTorso" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBigTorso</Data>
+        </Slider>
+        <Slider name="BreastCenter" invert="false" small="0" big="0">
+            <Data name="3BBBBreastCenter" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastCenter</Data>
+            <Data name="T1-nipsBreastCenter" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastCenter</Data>
+            <Data name="T1-strapBreastCenter" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastCenter</Data>
+            <Data name="AbsBreastCenter" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastCenter</Data>
+            <Data name="Cloak-mainBreastCenter" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastCenter</Data>
+            <Data name="Cloak-upperBreastCenter" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastCenter</Data>
+            <Data name="GorgetBreastCenter" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastCenter</Data>
+        </Slider>
+        <Slider name="BreastCenterBig" invert="false" small="0" big="0">
+            <Data name="3BBBBreastCenterBig" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastCenterBig</Data>
+            <Data name="T1-strapBreastCenterBig" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastCenterBig</Data>
+            <Data name="AbsBreastCenterBig" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastCenterBig</Data>
+            <Data name="Cloak-mainBreastCenterBig" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastCenterBig</Data>
+            <Data name="GorgetBreastCenterBig" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastCenterBig</Data>
+        </Slider>
+        <Slider name="BreastCleavage" invert="false" small="0" big="0">
+            <Data name="3BBBBreastCleavage" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastCleavage</Data>
+            <Data name="T1-nipsBreastCleavage" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastCleavage</Data>
+            <Data name="T1-strapBreastCleavage" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastCleavage</Data>
+            <Data name="B1-crotchBreastCleavage" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBreastCleavage</Data>
+            <Data name="AbsBreastCleavage" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastCleavage</Data>
+            <Data name="Cloak-mainBreastCleavage" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastCleavage</Data>
+            <Data name="Cloak-upperBreastCleavage" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastCleavage</Data>
+            <Data name="GorgetBreastCleavage" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastCleavage</Data>
+        </Slider>
+        <Slider name="BreastFlatness2" invert="false" small="0" big="0">
+            <Data name="3BBBBreastFlatness2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastFlatness2</Data>
+            <Data name="T1-nipsBreastFlatness2" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastFlatness2</Data>
+            <Data name="T1-strapBreastFlatness2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastFlatness2</Data>
+            <Data name="AbsBreastFlatness2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastFlatness2</Data>
+            <Data name="Cloak-mainBreastFlatness2" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastFlatness2</Data>
+            <Data name="Cloak-upperBreastFlatness2" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastFlatness2</Data>
+            <Data name="GorgetBreastFlatness2" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastFlatness2</Data>
+        </Slider>
+        <Slider name="BreastFlatness" invert="false" small="0" big="0">
+            <Data name="3BBBBreastFlatness" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastFlatness</Data>
+            <Data name="T1-nipsBreastFlatness" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastFlatness</Data>
+            <Data name="T1-strapBreastFlatness" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastFlatness</Data>
+            <Data name="AbsBreastFlatness" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastFlatness</Data>
+            <Data name="Cloak-mainBreastFlatness" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastFlatness</Data>
+            <Data name="Cloak-upperBreastFlatness" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastFlatness</Data>
+            <Data name="GorgetBreastFlatness" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastFlatness</Data>
+        </Slider>
+        <Slider name="BreastGravity2" invert="false" small="0" big="0">
+            <Data name="3BBBBreastGravity2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastGravity2</Data>
+            <Data name="T1-nipsBreastGravity2" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastGravity2</Data>
+            <Data name="T1-strapBreastGravity2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastGravity2</Data>
+            <Data name="AbsBreastGravity2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastGravity2</Data>
+            <Data name="Cloak-mainBreastGravity2" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastGravity2</Data>
+            <Data name="Cloak-upperBreastGravity2" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastGravity2</Data>
+            <Data name="GorgetBreastGravity2" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastGravity2</Data>
+        </Slider>
+        <Slider name="BreastHeight" invert="false" small="0" big="0">
+            <Data name="3BBBBreastHeight" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastHeight</Data>
+            <Data name="T1-nipsBreastHeight" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastHeight</Data>
+            <Data name="T1-strapBreastHeight" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastHeight</Data>
+            <Data name="AbsBreastHeight" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastHeight</Data>
+            <Data name="Cloak-mainBreastHeight" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastHeight</Data>
+            <Data name="Cloak-upperBreastHeight" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastHeight</Data>
+            <Data name="GorgetBreastHeight" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastHeight</Data>
+        </Slider>
+        <Slider name="BreastPerkiness" invert="false" small="0" big="0">
+            <Data name="3BBBBreastPerkiness" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastPerkiness</Data>
+            <Data name="T1-nipsBreastPerkiness" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastPerkiness</Data>
+            <Data name="T1-strapBreastPerkiness" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastPerkiness</Data>
+            <Data name="AbsBreastPerkiness" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastPerkiness</Data>
+            <Data name="Cloak-mainBreastPerkiness" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastPerkiness</Data>
+            <Data name="Cloak-upperBreastPerkiness" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastPerkiness</Data>
+            <Data name="GorgetBreastPerkiness" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastPerkiness</Data>
+        </Slider>
+        <Slider name="Breasts" invert="false" small="0" big="0">
+            <Data name="3BBBBreasts" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreasts</Data>
+            <Data name="T1-nipsBreasts" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreasts</Data>
+            <Data name="T1-strapBreasts" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreasts</Data>
+            <Data name="AbsBreasts" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreasts</Data>
+            <Data name="Cloak-mainBreasts" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreasts</Data>
+            <Data name="Cloak-upperBreasts" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreasts</Data>
+            <Data name="GorgetBreasts" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreasts</Data>
+        </Slider>
+        <Slider name="BreastsFantasy" invert="false" small="0" big="0">
+            <Data name="3BBBBreastsFantasy" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastsFantasy</Data>
+            <Data name="T1-nipsBreastsFantasy" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastsFantasy</Data>
+            <Data name="T1-strapBreastsFantasy" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastsFantasy</Data>
+            <Data name="AbsBreastsFantasy" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastsFantasy</Data>
+            <Data name="Cloak-mainBreastsFantasy" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastsFantasy</Data>
+            <Data name="Cloak-upperBreastsFantasy" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastsFantasy</Data>
+            <Data name="GorgetBreastsFantasy" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastsFantasy</Data>
+        </Slider>
+        <Slider name="BreastsGone" invert="false" small="0" big="0">
+            <Data name="3BBBBreastsGone" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastsGone</Data>
+            <Data name="T1-nipsBreastsGone" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastsGone</Data>
+            <Data name="T1-strapBreastsGone" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastsGone</Data>
+            <Data name="AbsBreastsGone" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastsGone</Data>
+            <Data name="Cloak-mainBreastsGone" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastsGone</Data>
+            <Data name="Cloak-upperBreastsGone" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastsGone</Data>
+            <Data name="GorgetBreastsGone" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastsGone</Data>
+        </Slider>
+        <Slider name="BreastsNewSH" invert="false" small="0" big="0">
+            <Data name="3BBBBreastsNewSH" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastsNewSH</Data>
+            <Data name="T1-nipsBreastsNewSH" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastsNewSH</Data>
+            <Data name="T1-strapBreastsNewSH" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastsNewSH</Data>
+            <Data name="AbsBreastsNewSH" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastsNewSH</Data>
+            <Data name="Cloak-mainBreastsNewSH" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastsNewSH</Data>
+            <Data name="Cloak-upperBreastsNewSH" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastsNewSH</Data>
+            <Data name="GorgetBreastsNewSH" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastsNewSH</Data>
+        </Slider>
+        <Slider name="BreastsNewSHSymmetry" invert="false" small="0" big="0">
+            <Data name="3BBBBreastsNewSHSymmetry" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastsNewSHSymmetry</Data>
+            <Data name="T1-nipsBreastsNewSHSymmetry" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastsNewSHSymmetry</Data>
+            <Data name="T1-strapBreastsNewSHSymmetry" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastsNewSHSymmetry</Data>
+            <Data name="AbsBreastsNewSHSymmetry" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastsNewSHSymmetry</Data>
+            <Data name="Cloak-mainBreastsNewSHSymmetry" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastsNewSHSymmetry</Data>
+            <Data name="Cloak-upperBreastsNewSHSymmetry" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastsNewSHSymmetry</Data>
+            <Data name="GorgetBreastsNewSHSymmetry" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastsNewSHSymmetry</Data>
+        </Slider>
+        <Slider name="BreastsSmall" invert="false" small="0" big="0">
+            <Data name="3BBBBreastsSmall" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastsSmall</Data>
+            <Data name="T1-nipsBreastsSmall" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastsSmall</Data>
+            <Data name="T1-strapBreastsSmall" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastsSmall</Data>
+            <Data name="B1-beltBreastsSmall" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBreastsSmall</Data>
+            <Data name="B1-crotchBreastsSmall" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBreastsSmall</Data>
+            <Data name="AbsBreastsSmall" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastsSmall</Data>
+            <Data name="Cloak-mainBreastsSmall" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastsSmall</Data>
+            <Data name="Cloak-upperBreastsSmall" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastsSmall</Data>
+            <Data name="GorgetBreastsSmall" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastsSmall</Data>
+            <Data name="SkirtBreastsSmall" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBreastsSmall</Data>
+        </Slider>
+        <Slider name="BreastsSmall2" invert="false" small="0" big="0">
+            <Data name="3BBBBreastsSmall2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastsSmall2</Data>
+            <Data name="T1-nipsBreastsSmall2" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastsSmall2</Data>
+            <Data name="T1-strapBreastsSmall2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastsSmall2</Data>
+            <Data name="B1-beltBreastsSmall2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBreastsSmall2</Data>
+            <Data name="B1-crotchBreastsSmall2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBreastsSmall2</Data>
+            <Data name="AbsBreastsSmall2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastsSmall2</Data>
+            <Data name="Cloak-mainBreastsSmall2" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastsSmall2</Data>
+            <Data name="Cloak-upperBreastsSmall2" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastsSmall2</Data>
+            <Data name="GorgetBreastsSmall2" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastsSmall2</Data>
+            <Data name="SkirtBreastsSmall2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBreastsSmall2</Data>
+        </Slider>
+        <Slider name="BreastsTogether" invert="false" small="0" big="0">
+            <Data name="3BBBBreastsTogether" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastsTogether</Data>
+            <Data name="T1-nipsBreastsTogether" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastsTogether</Data>
+            <Data name="T1-strapBreastsTogether" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastsTogether</Data>
+            <Data name="AbsBreastsTogether" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastsTogether</Data>
+            <Data name="Cloak-mainBreastsTogether" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastsTogether</Data>
+            <Data name="Cloak-upperBreastsTogether" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastsTogether</Data>
+            <Data name="GorgetBreastsTogether" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastsTogether</Data>
+        </Slider>
+        <Slider name="BreastTopSlope" invert="false" small="0" big="0">
+            <Data name="3BBBBreastTopSlope" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastTopSlope</Data>
+            <Data name="T1-nipsBreastTopSlope" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastTopSlope</Data>
+            <Data name="T1-strapBreastTopSlope" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastTopSlope</Data>
+            <Data name="AbsBreastTopSlope" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastTopSlope</Data>
+            <Data name="Cloak-mainBreastTopSlope" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastTopSlope</Data>
+            <Data name="Cloak-upperBreastTopSlope" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastTopSlope</Data>
+            <Data name="GorgetBreastTopSlope" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastTopSlope</Data>
+        </Slider>
+        <Slider name="BreastWidth" invert="false" small="0" big="0">
+            <Data name="3BBBBreastWidth" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastWidth</Data>
+            <Data name="T1-nipsBreastWidth" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastWidth</Data>
+            <Data name="T1-strapBreastWidth" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastWidth</Data>
+            <Data name="AbsBreastWidth" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastWidth</Data>
+            <Data name="Cloak-mainBreastWidth" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastWidth</Data>
+            <Data name="Cloak-upperBreastWidth" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastWidth</Data>
+            <Data name="GorgetBreastWidth" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastWidth</Data>
+        </Slider>
+        <Slider name="Butt" invert="false" small="0" big="0">
+            <Data name="3BBBButt" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBButt</Data>
+            <Data name="B1-beltButt" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltButt</Data>
+            <Data name="B1-crotchButt" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchButt</Data>
+            <Data name="AbsButt" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsButt</Data>
+            <Data name="SkirtButt" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtButt</Data>
+            <Data name="3BBB_VaginaButt" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaButt</Data>
+            <Data name="3BA_AnusButt" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusButt</Data>
+        </Slider>
+        <Slider name="ButtClassic" invert="false" small="0" big="0">
+            <Data name="3BBBButtClassic" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBButtClassic</Data>
+            <Data name="T1-strapButtClassic" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapButtClassic</Data>
+            <Data name="B1-beltButtClassic" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltButtClassic</Data>
+            <Data name="B1-crotchButtClassic" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchButtClassic</Data>
+            <Data name="AbsButtClassic" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsButtClassic</Data>
+            <Data name="SkirtButtClassic" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtButtClassic</Data>
+            <Data name="3BBB_VaginaButtClassic" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaButtClassic</Data>
+            <Data name="3BA_AnusButtClassic" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusButtClassic</Data>
+        </Slider>
+        <Slider name="ButtCrack" invert="false" small="0" big="0">
+            <Data name="3BBBButtCrack" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBButtCrack</Data>
+            <Data name="B1-beltButtCrack" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltButtCrack</Data>
+            <Data name="B1-crotchButtCrack" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchButtCrack</Data>
+            <Data name="AbsButtCrack" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsButtCrack</Data>
+            <Data name="SkirtButtCrack" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtButtCrack</Data>
+            <Data name="3BBB_VaginaButtCrack" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaButtCrack</Data>
+            <Data name="3BA_AnusButtCrack" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusButtCrack</Data>
+        </Slider>
+        <Slider name="ButtShape2" invert="false" small="0" big="0">
+            <Data name="3BBBButtShape2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBButtShape2</Data>
+            <Data name="T1-strapButtShape2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapButtShape2</Data>
+            <Data name="B1-beltButtShape2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltButtShape2</Data>
+            <Data name="B1-crotchButtShape2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchButtShape2</Data>
+            <Data name="AbsButtShape2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsButtShape2</Data>
+            <Data name="SkirtButtShape2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtButtShape2</Data>
+            <Data name="3BBB_VaginaButtShape2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaButtShape2</Data>
+            <Data name="3BA_AnusButtShape2" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusButtShape2</Data>
+        </Slider>
+        <Slider name="ButtSmall" invert="false" small="0" big="0">
+            <Data name="3BBBButtSmall" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBButtSmall</Data>
+            <Data name="B1-beltButtSmall" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltButtSmall</Data>
+            <Data name="B1-crotchButtSmall" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchButtSmall</Data>
+            <Data name="AbsButtSmall" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsButtSmall</Data>
+            <Data name="SkirtButtSmall" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtButtSmall</Data>
+            <Data name="3BBB_VaginaButtSmall" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaButtSmall</Data>
+            <Data name="3BA_AnusButtSmall" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusButtSmall</Data>
+        </Slider>
+        <Slider name="CalfSize" invert="false" small="0" big="0">
+            <Data name="3BBBCalfSize" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBCalfSize</Data>
+        </Slider>
+        <Slider name="CalfSmooth" invert="false" small="0" big="0">
+            <Data name="3BBBCalfSmooth" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBCalfSmooth</Data>
+        </Slider>
+        <Slider name="ChestDepth" invert="false" small="0" big="0">
+            <Data name="3BBBChestDepth" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBChestDepth</Data>
+            <Data name="T1-nipsChestDepth" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsChestDepth</Data>
+            <Data name="T1-strapChestDepth" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapChestDepth</Data>
+            <Data name="B1-beltChestDepth" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltChestDepth</Data>
+            <Data name="B1-crotchChestDepth" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchChestDepth</Data>
+            <Data name="AbsChestDepth" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsChestDepth</Data>
+            <Data name="Cloak-mainChestDepth" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainChestDepth</Data>
+            <Data name="Cloak-upperChestDepth" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperChestDepth</Data>
+            <Data name="GorgetChestDepth" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetChestDepth</Data>
+            <Data name="SkirtChestDepth" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtChestDepth</Data>
+        </Slider>
+        <Slider name="ChestWidth" invert="false" small="0" big="0">
+            <Data name="3BBBChestWidth" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBChestWidth</Data>
+            <Data name="T1-nipsChestWidth" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsChestWidth</Data>
+            <Data name="T1-strapChestWidth" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapChestWidth</Data>
+            <Data name="B1-beltChestWidth" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltChestWidth</Data>
+            <Data name="B1-crotchChestWidth" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchChestWidth</Data>
+            <Data name="AbsChestWidth" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsChestWidth</Data>
+            <Data name="Cloak-mainChestWidth" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainChestWidth</Data>
+            <Data name="Cloak-upperChestWidth" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperChestWidth</Data>
+            <Data name="GorgetChestWidth" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetChestWidth</Data>
+            <Data name="SkirtChestWidth" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtChestWidth</Data>
+        </Slider>
+        <Slider name="ChubbyArms" invert="false" small="0" big="0">
+            <Data name="3BBBChubbyArms" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBChubbyArms</Data>
+            <Data name="T1-strapChubbyArms" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapChubbyArms</Data>
+            <Data name="AbsChubbyArms" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsChubbyArms</Data>
+            <Data name="Cloak-mainChubbyArms" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainChubbyArms</Data>
+            <Data name="Cloak-upperChubbyArms" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperChubbyArms</Data>
+            <Data name="GorgetChubbyArms" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetChubbyArms</Data>
+        </Slider>
+        <Slider name="ChubbyButt" invert="false" small="0" big="0">
+            <Data name="3BBBChubbyButt" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBChubbyButt</Data>
+            <Data name="T1-strapChubbyButt" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapChubbyButt</Data>
+            <Data name="B1-beltChubbyButt" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltChubbyButt</Data>
+            <Data name="B1-crotchChubbyButt" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchChubbyButt</Data>
+            <Data name="AbsChubbyButt" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsChubbyButt</Data>
+            <Data name="SkirtChubbyButt" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtChubbyButt</Data>
+            <Data name="3BBB_VaginaChubbyButt" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaChubbyButt</Data>
+            <Data name="3BA_AnusChubbyButt" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusChubbyButt</Data>
+        </Slider>
+        <Slider name="ChubbyLegs" invert="false" small="0" big="0">
+            <Data name="3BBBChubbyLegs" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBChubbyLegs</Data>
+            <Data name="B1-beltChubbyLegs" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltChubbyLegs</Data>
+            <Data name="B1-crotchChubbyLegs" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchChubbyLegs</Data>
+            <Data name="AbsChubbyLegs" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsChubbyLegs</Data>
+            <Data name="SkirtChubbyLegs" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtChubbyLegs</Data>
+            <Data name="3BBB_VaginaChubbyLegs" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaChubbyLegs</Data>
+            <Data name="3BA_AnusChubbyLegs" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusChubbyLegs</Data>
+        </Slider>
+        <Slider name="ChubbyWaist" invert="false" small="0" big="0">
+            <Data name="3BBBChubbyWaist" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBChubbyWaist</Data>
+            <Data name="T1-strapChubbyWaist" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapChubbyWaist</Data>
+            <Data name="B1-beltChubbyWaist" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltChubbyWaist</Data>
+            <Data name="B1-crotchChubbyWaist" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchChubbyWaist</Data>
+            <Data name="AbsChubbyWaist" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsChubbyWaist</Data>
+            <Data name="Cloak-mainChubbyWaist" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainChubbyWaist</Data>
+            <Data name="GorgetChubbyWaist" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetChubbyWaist</Data>
+            <Data name="SkirtChubbyWaist" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtChubbyWaist</Data>
+            <Data name="3BBB_VaginaChubbyWaist" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaChubbyWaist</Data>
+            <Data name="3BA_AnusChubbyWaist" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusChubbyWaist</Data>
+        </Slider>
+        <Slider name="CrotchBack" invert="false" small="0" big="0">
+            <Data name="3BBBCrotchBack" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBCrotchBack</Data>
+            <Data name="B1-beltCrotchBack" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltCrotchBack</Data>
+            <Data name="B1-crotchCrotchBack" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchCrotchBack</Data>
+            <Data name="AbsCrotchBack" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsCrotchBack</Data>
+            <Data name="SkirtCrotchBack" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtCrotchBack</Data>
+            <Data name="3BBB_VaginaCrotchBack" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaCrotchBack</Data>
+            <Data name="3BA_AnusCrotchBack" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusCrotchBack</Data>
+        </Slider>
+        <Slider name="DoubleMelon" invert="false" small="0" big="0">
+            <Data name="3BBBDoubleMelon" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBDoubleMelon</Data>
+            <Data name="T1-nipsDoubleMelon" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsDoubleMelon</Data>
+            <Data name="T1-strapDoubleMelon" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapDoubleMelon</Data>
+            <Data name="AbsDoubleMelon" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsDoubleMelon</Data>
+            <Data name="Cloak-mainDoubleMelon" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainDoubleMelon</Data>
+            <Data name="Cloak-upperDoubleMelon" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperDoubleMelon</Data>
+            <Data name="GorgetDoubleMelon" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetDoubleMelon</Data>
+        </Slider>
+        <Slider name="ForearmSize" invert="false" small="0" big="0">
+            <Data name="3BBBForearmSize" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBForearmSize</Data>
+        </Slider>
+        <Slider name="Groin" invert="false" small="0" big="0">
+            <Data name="3BBBGroin" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBGroin</Data>
+            <Data name="B1-beltGroin" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltGroin</Data>
+            <Data name="B1-crotchGroin" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchGroin</Data>
+            <Data name="SkirtGroin" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtGroin</Data>
+            <Data name="3BBB_VaginaGroin" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaGroin</Data>
+            <Data name="3BA_AnusGroin" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusGroin</Data>
+        </Slider>
+        <Slider name="HipBone" invert="false" small="0" big="0">
+            <Data name="3BBBHipBone" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBHipBone</Data>
+            <Data name="B1-beltHipBone" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltHipBone</Data>
+            <Data name="B1-crotchHipBone" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchHipBone</Data>
+            <Data name="AbsHipBone" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsHipBone</Data>
+            <Data name="SkirtHipBone" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtHipBone</Data>
+            <Data name="3BBB_VaginaHipBone" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaHipBone</Data>
+        </Slider>
+        <Slider name="HipForward" invert="false" small="0" big="0">
+            <Data name="3BBBHipForward" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBHipForward</Data>
+            <Data name="T1-strapHipForward" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapHipForward</Data>
+            <Data name="B1-beltHipForward" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltHipForward</Data>
+            <Data name="B1-crotchHipForward" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchHipForward</Data>
+            <Data name="AbsHipForward" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsHipForward</Data>
+            <Data name="Cloak-mainHipForward" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainHipForward</Data>
+            <Data name="GorgetHipForward" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetHipForward</Data>
+            <Data name="SkirtHipForward" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtHipForward</Data>
+            <Data name="3BBB_VaginaHipForward" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaHipForward</Data>
+            <Data name="3BA_AnusHipForward" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusHipForward</Data>
+        </Slider>
+        <Slider name="Hips" invert="false" small="0" big="0">
+            <Data name="3BBBHips" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBHips</Data>
+            <Data name="B1-beltHips" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltHips</Data>
+            <Data name="B1-crotchHips" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchHips</Data>
+            <Data name="AbsHips" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsHips</Data>
+            <Data name="SkirtHips" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtHips</Data>
+            <Data name="3BBB_VaginaHips" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaHips</Data>
+            <Data name="3BA_AnusHips" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusHips</Data>
+        </Slider>
+        <Slider name="HipUpperWidth" invert="false" small="0" big="0">
+            <Data name="3BBBHipUpperWidth" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBHipUpperWidth</Data>
+            <Data name="B1-beltHipUpperWidth" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltHipUpperWidth</Data>
+            <Data name="B1-crotchHipUpperWidth" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchHipUpperWidth</Data>
+            <Data name="AbsHipUpperWidth" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsHipUpperWidth</Data>
+            <Data name="SkirtHipUpperWidth" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtHipUpperWidth</Data>
+        </Slider>
+        <Slider name="KneeHeight" invert="false" small="0" big="0">
+            <Data name="3BBBKneeHeight" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBKneeHeight</Data>
+            <Data name="SkirtKneeHeight" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtKneeHeight</Data>
+        </Slider>
+        <Slider name="KneeShape" invert="false" small="0" big="0">
+            <Data name="3BBBKneeShape" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBKneeShape</Data>
+        </Slider>
+        <Slider name="LegShapeClassic" invert="false" small="0" big="0">
+            <Data name="3BBBLegShapeClassic" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBLegShapeClassic</Data>
+            <Data name="SkirtLegShapeClassic" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtLegShapeClassic</Data>
+        </Slider>
+        <Slider name="LegsThin" invert="false" small="0" big="0">
+            <Data name="3BBBLegsThin" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBLegsThin</Data>
+            <Data name="B1-beltLegsThin" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltLegsThin</Data>
+            <Data name="B1-crotchLegsThin" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchLegsThin</Data>
+            <Data name="SkirtLegsThin" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtLegsThin</Data>
+        </Slider>
+        <Slider name="MuscleAbs" invert="false" small="0" big="0">
+            <Data name="3BBBMuscleAbs" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBMuscleAbs</Data>
+            <Data name="B1-beltMuscleAbs" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltMuscleAbs</Data>
+            <Data name="B1-crotchMuscleAbs" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchMuscleAbs</Data>
+            <Data name="AbsMuscleAbs" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsMuscleAbs</Data>
+            <Data name="SkirtMuscleAbs" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtMuscleAbs</Data>
+        </Slider>
+        <Slider name="MuscleArms" invert="false" small="0" big="0">
+            <Data name="3BBBMuscleArms" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBMuscleArms</Data>
+            <Data name="T1-strapMuscleArms" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapMuscleArms</Data>
+            <Data name="Cloak-mainMuscleArms" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainMuscleArms</Data>
+            <Data name="Cloak-upperMuscleArms" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperMuscleArms</Data>
+            <Data name="GorgetMuscleArms" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetMuscleArms</Data>
+        </Slider>
+        <Slider name="MuscleButt" invert="false" small="0" big="0">
+            <Data name="3BBBMuscleButt" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBMuscleButt</Data>
+            <Data name="B1-beltMuscleButt" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltMuscleButt</Data>
+            <Data name="B1-crotchMuscleButt" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchMuscleButt</Data>
+            <Data name="AbsMuscleButt" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsMuscleButt</Data>
+            <Data name="SkirtMuscleButt" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtMuscleButt</Data>
+        </Slider>
+        <Slider name="MuscleLegs" invert="false" small="0" big="0">
+            <Data name="3BBBMuscleLegs" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBMuscleLegs</Data>
+            <Data name="B1-beltMuscleLegs" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltMuscleLegs</Data>
+            <Data name="B1-crotchMuscleLegs" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchMuscleLegs</Data>
+            <Data name="SkirtMuscleLegs" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtMuscleLegs</Data>
+            <Data name="3BBB_VaginaMuscleLegs" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaMuscleLegs</Data>
+            <Data name="3BA_AnusMuscleLegs" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusMuscleLegs</Data>
+        </Slider>
+        <Slider name="MusclePecs" invert="false" small="0" big="0">
+            <Data name="3BBBMusclePecs" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBMusclePecs</Data>
+            <Data name="T1-nipsMusclePecs" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsMusclePecs</Data>
+            <Data name="T1-strapMusclePecs" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapMusclePecs</Data>
+            <Data name="Cloak-mainMusclePecs" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainMusclePecs</Data>
+            <Data name="Cloak-upperMusclePecs" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperMusclePecs</Data>
+            <Data name="GorgetMusclePecs" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetMusclePecs</Data>
+        </Slider>
+        <Slider name="NeckSeam" invert="false" small="100" big="0" hidden="true">
+            <Data name="3BBBNeckSeam" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNeckSeam</Data>
+            <Data name="Cloak-mainNeckSeam" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainNeckSeam</Data>
+            <Data name="Cloak-upperNeckSeam" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperNeckSeam</Data>
+            <Data name="GorgetNeckSeam" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetNeckSeam</Data>
+        </Slider>
+        <Slider name="NipBGone" invert="false" small="0" big="0">
+            <Data name="3BBBNipBGone" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNipBGone</Data>
+            <Data name="T1-nipsNipBGone" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNipBGone</Data>
+            <Data name="T1-strapNipBGone" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNipBGone</Data>
+        </Slider>
+        <Slider name="NippleDistance" invert="false" small="0" big="0">
+            <Data name="3BBBNippleDistance" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleDistance</Data>
+            <Data name="T1-nipsNippleDistance" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNippleDistance</Data>
+            <Data name="T1-strapNippleDistance" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNippleDistance</Data>
+            <Data name="AbsNippleDistance" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsNippleDistance</Data>
+            <Data name="Cloak-mainNippleDistance" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainNippleDistance</Data>
+            <Data name="GorgetNippleDistance" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetNippleDistance</Data>
+        </Slider>
+        <Slider name="NippleDown" invert="false" small="0" big="0">
+            <Data name="3BBBNippleDown" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleDown</Data>
+            <Data name="T1-nipsNippleDown" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNippleDown</Data>
+            <Data name="T1-strapNippleDown" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNippleDown</Data>
+            <Data name="AbsNippleDown" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsNippleDown</Data>
+            <Data name="Cloak-mainNippleDown" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainNippleDown</Data>
+            <Data name="Cloak-upperNippleDown" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperNippleDown</Data>
+            <Data name="GorgetNippleDown" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetNippleDown</Data>
+        </Slider>
+        <Slider name="NippleLength" invert="false" small="0" big="0">
+            <Data name="3BBBNippleLength" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleLength</Data>
+            <Data name="T1-nipsNippleLength" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNippleLength</Data>
+            <Data name="T1-strapNippleLength" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNippleLength</Data>
+        </Slider>
+        <Slider name="NippleManga" invert="false" small="0" big="0">
+            <Data name="3BBBNippleManga" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleManga</Data>
+            <Data name="T1-nipsNippleManga" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNippleManga</Data>
+            <Data name="T1-strapNippleManga" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNippleManga</Data>
+        </Slider>
+        <Slider name="NipplePerkiness" invert="false" small="0" big="0">
+            <Data name="3BBBNipplePerkiness" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNipplePerkiness</Data>
+            <Data name="T1-nipsNipplePerkiness" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNipplePerkiness</Data>
+            <Data name="T1-strapNipplePerkiness" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNipplePerkiness</Data>
+        </Slider>
+        <Slider name="NipplePerkManga" invert="false" small="0" big="0">
+            <Data name="3BBBNipplePerkManga" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNipplePerkManga</Data>
+            <Data name="T1-nipsNipplePerkManga" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNipplePerkManga</Data>
+            <Data name="T1-strapNipplePerkManga" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNipplePerkManga</Data>
+        </Slider>
+        <Slider name="NippleSize" invert="false" small="0" big="0">
+            <Data name="3BBBNippleSize" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleSize</Data>
+            <Data name="T1-nipsNippleSize" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNippleSize</Data>
+            <Data name="T1-strapNippleSize" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNippleSize</Data>
+            <Data name="AbsNippleSize" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsNippleSize</Data>
+            <Data name="Cloak-mainNippleSize" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainNippleSize</Data>
+        </Slider>
+        <Slider name="NippleTip" invert="false" small="0" big="0">
+            <Data name="3BBBNippleTip" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleTip</Data>
+            <Data name="T1-nipsNippleTip" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNippleTip</Data>
+            <Data name="T1-strapNippleTip" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNippleTip</Data>
+        </Slider>
+        <Slider name="NippleTipManga" invert="false" small="0" big="0">
+            <Data name="3BBBNippleTipManga" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleTipManga</Data>
+            <Data name="T1-nipsNippleTipManga" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNippleTipManga</Data>
+            <Data name="T1-strapNippleTipManga" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNippleTipManga</Data>
+        </Slider>
+        <Slider name="NippleUp" invert="false" small="0" big="0">
+            <Data name="3BBBNippleUp" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleUp</Data>
+            <Data name="T1-nipsNippleUp" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNippleUp</Data>
+            <Data name="T1-strapNippleUp" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNippleUp</Data>
+            <Data name="AbsNippleUp" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsNippleUp</Data>
+            <Data name="Cloak-mainNippleUp" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainNippleUp</Data>
+            <Data name="Cloak-upperNippleUp" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperNippleUp</Data>
+            <Data name="GorgetNippleUp" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetNippleUp</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" small="0" big="0">
+            <Data name="3BBBPregnancyBelly" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBPregnancyBelly</Data>
+            <Data name="T1-nipsPregnancyBelly" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsPregnancyBelly</Data>
+            <Data name="T1-strapPregnancyBelly" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapPregnancyBelly</Data>
+            <Data name="B1-beltPregnancyBelly" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltPregnancyBelly</Data>
+            <Data name="B1-crotchPregnancyBelly" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchPregnancyBelly</Data>
+            <Data name="AbsPregnancyBelly" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsPregnancyBelly</Data>
+            <Data name="Cloak-mainPregnancyBelly" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainPregnancyBelly</Data>
+            <Data name="Cloak-upperPregnancyBelly" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperPregnancyBelly</Data>
+            <Data name="GorgetPregnancyBelly" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetPregnancyBelly</Data>
+            <Data name="SkirtPregnancyBelly" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtPregnancyBelly</Data>
+            <Data name="3BBB_VaginaPregnancyBelly" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaPregnancyBelly</Data>
+        </Slider>
+        <Slider name="PushUp" invert="false" small="0" big="0">
+            <Data name="3BBBPushUp" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBPushUp</Data>
+            <Data name="T1-nipsPushUp" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsPushUp</Data>
+            <Data name="T1-strapPushUp" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapPushUp</Data>
+            <Data name="AbsPushUp" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsPushUp</Data>
+            <Data name="Cloak-mainPushUp" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainPushUp</Data>
+            <Data name="Cloak-upperPushUp" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperPushUp</Data>
+            <Data name="GorgetPushUp" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetPushUp</Data>
+        </Slider>
+        <Slider name="RibsProminance" invert="false" small="0" big="0">
+            <Data name="3BBBRibsProminance" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBRibsProminance</Data>
+            <Data name="T1-strapRibsProminance" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapRibsProminance</Data>
+            <Data name="AbsRibsProminance" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsRibsProminance</Data>
+        </Slider>
+        <Slider name="RoundAss" invert="false" small="0" big="0">
+            <Data name="3BBBRoundAss" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBRoundAss</Data>
+            <Data name="B1-beltRoundAss" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltRoundAss</Data>
+            <Data name="B1-crotchRoundAss" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchRoundAss</Data>
+            <Data name="AbsRoundAss" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsRoundAss</Data>
+            <Data name="SkirtRoundAss" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtRoundAss</Data>
+            <Data name="3BBB_VaginaRoundAss" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaRoundAss</Data>
+            <Data name="3BA_AnusRoundAss" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusRoundAss</Data>
+        </Slider>
+        <Slider name="ShoulderSmooth" invert="false" small="0" big="0">
+            <Data name="3BBBShoulderSmooth" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBShoulderSmooth</Data>
+            <Data name="Cloak-mainShoulderSmooth" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainShoulderSmooth</Data>
+            <Data name="Cloak-upperShoulderSmooth" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperShoulderSmooth</Data>
+            <Data name="GorgetShoulderSmooth" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetShoulderSmooth</Data>
+        </Slider>
+        <Slider name="ShoulderTweak" invert="false" small="0" big="0">
+            <Data name="3BBBShoulderTweak" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBShoulderTweak</Data>
+            <Data name="Cloak-mainShoulderTweak" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainShoulderTweak</Data>
+            <Data name="Cloak-upperShoulderTweak" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperShoulderTweak</Data>
+            <Data name="GorgetShoulderTweak" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetShoulderTweak</Data>
+        </Slider>
+        <Slider name="ShoulderWidth" invert="false" small="0" big="0">
+            <Data name="3BBBShoulderWidth" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBShoulderWidth</Data>
+            <Data name="T1-nipsShoulderWidth" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsShoulderWidth</Data>
+            <Data name="T1-strapShoulderWidth" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapShoulderWidth</Data>
+            <Data name="AbsShoulderWidth" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsShoulderWidth</Data>
+            <Data name="Cloak-mainShoulderWidth" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainShoulderWidth</Data>
+            <Data name="Cloak-upperShoulderWidth" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperShoulderWidth</Data>
+            <Data name="GorgetShoulderWidth" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetShoulderWidth</Data>
+            <Data name="SkirtShoulderWidth" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtShoulderWidth</Data>
+        </Slider>
+        <Slider name="SlimThighs" invert="false" small="0" big="0">
+            <Data name="3BBBSlimThighs" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBSlimThighs</Data>
+            <Data name="B1-beltSlimThighs" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltSlimThighs</Data>
+            <Data name="B1-crotchSlimThighs" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchSlimThighs</Data>
+            <Data name="AbsSlimThighs" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsSlimThighs</Data>
+            <Data name="SkirtSlimThighs" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtSlimThighs</Data>
+            <Data name="3BBB_VaginaSlimThighs" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaSlimThighs</Data>
+            <Data name="3BA_AnusSlimThighs" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusSlimThighs</Data>
+        </Slider>
+        <Slider name="SternumDepth" invert="false" small="0" big="0">
+            <Data name="3BBBSternumDepth" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBSternumDepth</Data>
+            <Data name="T1-strapSternumDepth" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapSternumDepth</Data>
+            <Data name="AbsSternumDepth" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsSternumDepth</Data>
+            <Data name="Cloak-mainSternumDepth" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainSternumDepth</Data>
+            <Data name="Cloak-upperSternumDepth" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperSternumDepth</Data>
+            <Data name="GorgetSternumDepth" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetSternumDepth</Data>
+        </Slider>
+        <Slider name="SternumHeight" invert="false" small="0" big="0">
+            <Data name="3BBBSternumHeight" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBSternumHeight</Data>
+            <Data name="T1-strapSternumHeight" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapSternumHeight</Data>
+            <Data name="AbsSternumHeight" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsSternumHeight</Data>
+            <Data name="Cloak-mainSternumHeight" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainSternumHeight</Data>
+            <Data name="Cloak-upperSternumHeight" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperSternumHeight</Data>
+            <Data name="GorgetSternumHeight" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetSternumHeight</Data>
+        </Slider>
+        <Slider name="Thighs" invert="false" small="0" big="0">
+            <Data name="3BBBThighs" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBThighs</Data>
+            <Data name="B1-beltThighs" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltThighs</Data>
+            <Data name="B1-crotchThighs" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchThighs</Data>
+            <Data name="SkirtThighs" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtThighs</Data>
+            <Data name="3BBB_VaginaThighs" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaThighs</Data>
+            <Data name="3BA_AnusThighs" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusThighs</Data>
+        </Slider>
+        <Slider name="TummyTuck" invert="false" small="0" big="0">
+            <Data name="3BBBTummyTuck" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBTummyTuck</Data>
+            <Data name="B1-beltTummyTuck" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltTummyTuck</Data>
+            <Data name="B1-crotchTummyTuck" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchTummyTuck</Data>
+            <Data name="AbsTummyTuck" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsTummyTuck</Data>
+            <Data name="SkirtTummyTuck" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtTummyTuck</Data>
+            <Data name="3BBB_VaginaTummyTuck" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaTummyTuck</Data>
+        </Slider>
+        <Slider name="Waist" invert="false" small="0" big="0">
+            <Data name="3BBBWaist" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBWaist</Data>
+            <Data name="T1-strapWaist" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapWaist</Data>
+            <Data name="B1-beltWaist" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltWaist</Data>
+            <Data name="B1-crotchWaist" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchWaist</Data>
+            <Data name="AbsWaist" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsWaist</Data>
+            <Data name="Cloak-mainWaist" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainWaist</Data>
+            <Data name="SkirtWaist" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtWaist</Data>
+        </Slider>
+        <Slider name="WaistHeight" invert="false" small="0" big="0">
+            <Data name="3BBBWaistHeight" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBWaistHeight</Data>
+            <Data name="T1-strapWaistHeight" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapWaistHeight</Data>
+            <Data name="B1-beltWaistHeight" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltWaistHeight</Data>
+            <Data name="B1-crotchWaistHeight" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchWaistHeight</Data>
+            <Data name="AbsWaistHeight" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsWaistHeight</Data>
+            <Data name="Cloak-mainWaistHeight" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainWaistHeight</Data>
+            <Data name="GorgetWaistHeight" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetWaistHeight</Data>
+            <Data name="SkirtWaistHeight" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtWaistHeight</Data>
+            <Data name="3BBB_VaginaWaistHeight" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaWaistHeight</Data>
+            <Data name="3BA_AnusWaistHeight" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusWaistHeight</Data>
+        </Slider>
+        <Slider name="WideWaistLine" invert="false" small="0" big="0">
+            <Data name="3BBBWideWaistLine" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBWideWaistLine</Data>
+            <Data name="T1-strapWideWaistLine" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapWideWaistLine</Data>
+            <Data name="B1-beltWideWaistLine" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltWideWaistLine</Data>
+            <Data name="B1-crotchWideWaistLine" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchWideWaistLine</Data>
+            <Data name="AbsWideWaistLine" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsWideWaistLine</Data>
+            <Data name="SkirtWideWaistLine" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtWideWaistLine</Data>
+        </Slider>
+        <Slider name="WristSize" invert="false" small="100" big="0">
+            <Data name="3BBBWristSize" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBWristSize</Data>
+        </Slider>
+        <Slider name="7B Lower" invert="false" small="0" big="0">
+            <Data name="3BBB7B Lower" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB7B Lower</Data>
+            <Data name="T1-strap7B Lower" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strap7B Lower</Data>
+            <Data name="B1-belt7B Lower" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-belt7B Lower</Data>
+            <Data name="B1-crotch7B Lower" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotch7B Lower</Data>
+            <Data name="Abs7B Lower" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\Abs7B Lower</Data>
+            <Data name="Cloak-main7B Lower" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-main7B Lower</Data>
+            <Data name="Cloak-upper7B Lower" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upper7B Lower</Data>
+            <Data name="Gorget7B Lower" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\Gorget7B Lower</Data>
+            <Data name="Skirt7B Lower" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\Skirt7B Lower</Data>
+            <Data name="3BBB_Vagina7B Lower" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_Vagina7B Lower</Data>
+            <Data name="3BA_Anus7B Lower" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_Anus7B Lower</Data>
+        </Slider>
+        <Slider name="7B Upper" invert="false" small="0" big="0">
+            <Data name="3BBB7B Upper" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB7B Upper</Data>
+            <Data name="T1-nips7B Upper" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nips7B Upper</Data>
+            <Data name="T1-strap7B Upper" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strap7B Upper</Data>
+            <Data name="Abs7B Upper" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\Abs7B Upper</Data>
+            <Data name="Cloak-main7B Upper" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-main7B Upper</Data>
+            <Data name="Cloak-upper7B Upper" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upper7B Upper</Data>
+            <Data name="Gorget7B Upper" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\Gorget7B Upper</Data>
+        </Slider>
+        <Slider name="VanillaSSEHi" invert="false" small="0" big="0">
+            <Data name="3BBBVanillaSSEHi" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBVanillaSSEHi</Data>
+            <Data name="T1-nipsVanillaSSEHi" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsVanillaSSEHi</Data>
+            <Data name="T1-strapVanillaSSEHi" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapVanillaSSEHi</Data>
+            <Data name="B1-beltVanillaSSEHi" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltVanillaSSEHi</Data>
+            <Data name="B1-crotchVanillaSSEHi" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchVanillaSSEHi</Data>
+            <Data name="AbsVanillaSSEHi" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsVanillaSSEHi</Data>
+            <Data name="Cloak-mainVanillaSSEHi" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainVanillaSSEHi</Data>
+            <Data name="Cloak-upperVanillaSSEHi" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperVanillaSSEHi</Data>
+            <Data name="GorgetVanillaSSEHi" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetVanillaSSEHi</Data>
+            <Data name="SkirtVanillaSSEHi" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtVanillaSSEHi</Data>
+            <Data name="3BBB_VaginaVanillaSSEHi" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaVanillaSSEHi</Data>
+            <Data name="3BA_AnusVanillaSSEHi" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusVanillaSSEHi</Data>
+        </Slider>
+        <Slider name="VanillaSSELo" invert="false" small="0" big="0">
+            <Data name="3BBBVanillaSSELo" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBVanillaSSELo</Data>
+            <Data name="T1-nipsVanillaSSELo" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsVanillaSSELo</Data>
+            <Data name="T1-strapVanillaSSELo" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapVanillaSSELo</Data>
+            <Data name="B1-beltVanillaSSELo" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltVanillaSSELo</Data>
+            <Data name="B1-crotchVanillaSSELo" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchVanillaSSELo</Data>
+            <Data name="AbsVanillaSSELo" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsVanillaSSELo</Data>
+            <Data name="Cloak-mainVanillaSSELo" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainVanillaSSELo</Data>
+            <Data name="Cloak-upperVanillaSSELo" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperVanillaSSELo</Data>
+            <Data name="GorgetVanillaSSELo" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetVanillaSSELo</Data>
+            <Data name="SkirtVanillaSSELo" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtVanillaSSELo</Data>
+            <Data name="3BBB_VaginaVanillaSSELo" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaVanillaSSELo</Data>
+            <Data name="3BA_AnusVanillaSSELo" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusVanillaSSELo</Data>
+        </Slider>
+        <Slider name="OldBaseShape" invert="false" small="0" big="0">
+            <Data name="3BBBOldBaseShape" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBOldBaseShape</Data>
+            <Data name="T1-nipsOldBaseShape" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsOldBaseShape</Data>
+            <Data name="T1-strapOldBaseShape" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapOldBaseShape</Data>
+            <Data name="B1-beltOldBaseShape" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltOldBaseShape</Data>
+            <Data name="B1-crotchOldBaseShape" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchOldBaseShape</Data>
+            <Data name="AbsOldBaseShape" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsOldBaseShape</Data>
+            <Data name="Cloak-mainOldBaseShape" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainOldBaseShape</Data>
+            <Data name="Cloak-upperOldBaseShape" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperOldBaseShape</Data>
+            <Data name="GorgetOldBaseShape" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetOldBaseShape</Data>
+            <Data name="SkirtOldBaseShape" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtOldBaseShape</Data>
+            <Data name="3BBB_VaginaOldBaseShape" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaOldBaseShape</Data>
+            <Data name="3BA_AnusOldBaseShape" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusOldBaseShape</Data>
+        </Slider>
+        <Slider name="Zap Top 1" invert="false" small="0" big="0" zap="true">
+            <Data name="T1-nipsZap Top 1" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsZap Top 1</Data>
+            <Data name="T1-strapZap Top 1" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapZap Top 1</Data>
+        </Slider>
+        <Slider name="Top 1 - Zap Strap" invert="false" small="0" big="0" zap="true">
+            <Data name="T1-strapTop 1 - Zap Strap" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapTop 1 - Zap Strap</Data>
+        </Slider>
+        <Slider name="Zap Bottom" invert="false" small="0" big="0" zap="true">
+            <Data name="B1-beltZap Bottom" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltZap Bottom</Data>
+            <Data name="B1-crotchZap Bottom" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchZap Bottom</Data>
+        </Slider>
+        <Slider name="Bottom - Zap Crotch" invert="false" small="0" big="0" zap="true">
+            <Data name="B1-crotchBottom - Zap Crotch" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBottom - Zap Crotch</Data>
+        </Slider>
+        <Slider name="Zap Abs" invert="false" small="0" big="0" zap="true">
+            <Data name="AbsZap Abs" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsZap Abs</Data>
+        </Slider>
+        <Slider name="Zap Cloak" invert="false" small="0" big="0" zap="true">
+            <Data name="Cloak-mainZap Cloak" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainZap Cloak</Data>
+            <Data name="Cloak-upperZap Cloak" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperZap Cloak</Data>
+        </Slider>
+        <Slider name="Zap Gorget" invert="false" small="0" big="0" zap="true">
+            <Data name="GorgetZap Gorget" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetZap Gorget</Data>
+        </Slider>
+        <Slider name="Zap Skirt" invert="false" small="0" big="0" zap="true">
+            <Data name="SkirtZap Skirt" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtZap Skirt</Data>
+        </Slider>
+        <Slider name="ZapPhysicsBoobs(Hidden)" invert="false" small="0" big="0" hidden="true" zap="true">
+            <Data name="3BBBZapPhysicsBoobs(Hidden)" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBZapPhysicsBoobs(Hidden)</Data>
+        </Slider>
+        <Slider name="BreastSideShape" invert="false" small="0" big="0">
+            <Data name="3BBBBreastSideShape" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastSideShape</Data>
+            <Data name="T1-strapBreastSideShape" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastSideShape</Data>
+            <Data name="AbsBreastSideShape" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastSideShape</Data>
+        </Slider>
+        <Slider name="BreastUnderDepth" invert="false" small="0" big="0">
+            <Data name="3BBBBreastUnderDepth" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastUnderDepth</Data>
+            <Data name="T1-strapBreastUnderDepth" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastUnderDepth</Data>
+            <Data name="AbsBreastUnderDepth" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastUnderDepth</Data>
+        </Slider>
+        <Slider name="ButtDimples" invert="false" small="0" big="0">
+            <Data name="3BBBButtDimples" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBButtDimples</Data>
+            <Data name="B1-beltButtDimples" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltButtDimples</Data>
+            <Data name="AbsButtDimples" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsButtDimples</Data>
+            <Data name="SkirtButtDimples" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtButtDimples</Data>
+        </Slider>
+        <Slider name="ButtUnderFold" invert="false" small="0" big="0">
+            <Data name="3BBBButtUnderFold" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBButtUnderFold</Data>
+            <Data name="B1-crotchButtUnderFold" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchButtUnderFold</Data>
+            <Data name="SkirtButtUnderFold" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtButtUnderFold</Data>
+        </Slider>
+        <Slider name="HipCarved" invert="false" small="0" big="0">
+            <Data name="3BBBHipCarved" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBHipCarved</Data>
+            <Data name="B1-beltHipCarved" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltHipCarved</Data>
+            <Data name="B1-crotchHipCarved" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchHipCarved</Data>
+            <Data name="AbsHipCarved" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsHipCarved</Data>
+            <Data name="SkirtHipCarved" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtHipCarved</Data>
+        </Slider>
+        <Slider name="NavelEven" invert="false" small="0" big="0">
+            <Data name="3BBBNavelEven" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNavelEven</Data>
+            <Data name="SkirtNavelEven" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtNavelEven</Data>
+        </Slider>
+        <Slider name="NippleDip" invert="false" small="0" big="0">
+            <Data name="3BBBNippleDip" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleDip</Data>
+        </Slider>
+        <Slider name="Innieoutie" invert="false" small="0" big="0">
+            <Data name="3BBBInnieoutie" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBInnieoutie</Data>
+            <Data name="3BBB_VaginaInnieoutie" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaInnieoutie</Data>
+        </Slider>
+        <Slider name="LabiaTightUp" invert="false" small="0" big="0">
+            <Data name="3BBBLabiaTightUp" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBLabiaTightUp</Data>
+            <Data name="B1-crotchLabiaTightUp" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchLabiaTightUp</Data>
+            <Data name="Cloak-mainLabiaTightUp" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainLabiaTightUp</Data>
+            <Data name="Cloak-upperLabiaTightUp" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperLabiaTightUp</Data>
+            <Data name="GorgetLabiaTightUp" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetLabiaTightUp</Data>
+            <Data name="3BBB_VaginaLabiaTightUp" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaLabiaTightUp</Data>
+        </Slider>
+        <Slider name="Labiapuffyness" invert="false" small="0" big="0">
+            <Data name="3BBBLabiapuffyness" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBLabiapuffyness</Data>
+            <Data name="B1-crotchLabiapuffyness" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchLabiapuffyness</Data>
+            <Data name="3BBB_VaginaLabiapuffyness" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaLabiapuffyness</Data>
+        </Slider>
+        <Slider name="Cutepuffyness" invert="false" small="0" big="0">
+            <Data name="3BBBCutepuffyness" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBCutepuffyness</Data>
+            <Data name="B1-crotchCutepuffyness" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchCutepuffyness</Data>
+            <Data name="Cloak-mainCutepuffyness" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainCutepuffyness</Data>
+            <Data name="Cloak-upperCutepuffyness" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperCutepuffyness</Data>
+            <Data name="GorgetCutepuffyness" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetCutepuffyness</Data>
+        </Slider>
+        <Slider name="CBPC" invert="false" small="100" big="100">
+            <Data name="3BBBCBPC" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBCBPC</Data>
+            <Data name="B1-crotchCBPC" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchCBPC</Data>
+            <Data name="Cloak-mainCBPC" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainCBPC</Data>
+            <Data name="Cloak-upperCBPC" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperCBPC</Data>
+            <Data name="GorgetCBPC" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetCBPC</Data>
+            <Data name="SkirtCBPC" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtCBPC</Data>
+            <Data name="3BBB_VaginaCBPC" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaCBPC</Data>
+        </Slider>
+        <Slider name="CrotchGap" invert="false" small="0" big="0">
+            <Data name="3BBBCrotchGap" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBCrotchGap</Data>
+            <Data name="B1-crotchCrotchGap" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchCrotchGap</Data>
+            <Data name="Cloak-mainCrotchGap" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainCrotchGap</Data>
+            <Data name="Cloak-upperCrotchGap" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperCrotchGap</Data>
+            <Data name="GorgetCrotchGap" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetCrotchGap</Data>
+            <Data name="SkirtCrotchGap" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtCrotchGap</Data>
+        </Slider>
+        <Slider name="ArmpitShape_v2" invert="false" small="0" big="0">
+            <Data name="3BBBArmpitShape_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBArmpitShape_v2</Data>
+            <Data name="T1-strapArmpitShape_v2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapArmpitShape_v2</Data>
+            <Data name="AbsArmpitShape_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsArmpitShape_v2</Data>
+        </Slider>
+        <Slider name="AreolaPull_v2" invert="false" small="0" big="0">
+            <Data name="3BBBAreolaPull_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBAreolaPull_v2</Data>
+        </Slider>
+        <Slider name="BackValley_v2" invert="false" small="0" big="0">
+            <Data name="3BBBBackValley_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBackValley_v2</Data>
+            <Data name="T1-strapBackValley_v2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBackValley_v2</Data>
+            <Data name="B1-beltBackValley_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBackValley_v2</Data>
+            <Data name="AbsBackValley_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBackValley_v2</Data>
+            <Data name="Cloak-mainBackValley_v2" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBackValley_v2</Data>
+            <Data name="GorgetBackValley_v2" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBackValley_v2</Data>
+            <Data name="SkirtBackValley_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBackValley_v2</Data>
+        </Slider>
+        <Slider name="BackWing_v2" invert="false" small="0" big="0">
+            <Data name="3BBBBackWing_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBackWing_v2</Data>
+            <Data name="T1-strapBackWing_v2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBackWing_v2</Data>
+            <Data name="Cloak-mainBackWing_v2" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBackWing_v2</Data>
+            <Data name="GorgetBackWing_v2" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBackWing_v2</Data>
+        </Slider>
+        <Slider name="BellyFrontUpFat_v2" invert="false" small="0" big="0">
+            <Data name="3BBBBellyFrontUpFat_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBellyFrontUpFat_v2</Data>
+            <Data name="AbsBellyFrontUpFat_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBellyFrontUpFat_v2</Data>
+            <Data name="SkirtBellyFrontUpFat_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBellyFrontUpFat_v2</Data>
+        </Slider>
+        <Slider name="BellyFrontDownFat_v2" invert="false" small="0" big="0">
+            <Data name="3BBBBellyFrontDownFat_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBellyFrontDownFat_v2</Data>
+            <Data name="B1-beltBellyFrontDownFat_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBellyFrontDownFat_v2</Data>
+            <Data name="AbsBellyFrontDownFat_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBellyFrontDownFat_v2</Data>
+            <Data name="SkirtBellyFrontDownFat_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBellyFrontDownFat_v2</Data>
+        </Slider>
+        <Slider name="BellySideUpFat_v2" invert="false" small="0" big="0">
+            <Data name="3BBBBellySideUpFat_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBellySideUpFat_v2</Data>
+            <Data name="AbsBellySideUpFat_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBellySideUpFat_v2</Data>
+        </Slider>
+        <Slider name="BellySideDownFat_v2" invert="false" small="0" big="0">
+            <Data name="3BBBBellySideDownFat_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBellySideDownFat_v2</Data>
+            <Data name="B1-beltBellySideDownFat_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBellySideDownFat_v2</Data>
+            <Data name="AbsBellySideDownFat_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBellySideDownFat_v2</Data>
+            <Data name="SkirtBellySideDownFat_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBellySideDownFat_v2</Data>
+        </Slider>
+        <Slider name="BellyUnder_v2" invert="false" small="0" big="0">
+            <Data name="3BBBBellyUnder_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBellyUnder_v2</Data>
+            <Data name="B1-beltBellyUnder_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBellyUnder_v2</Data>
+            <Data name="B1-crotchBellyUnder_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBellyUnder_v2</Data>
+            <Data name="SkirtBellyUnder_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBellyUnder_v2</Data>
+            <Data name="3BBB_VaginaBellyUnder_v2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaBellyUnder_v2</Data>
+        </Slider>
+        <Slider name="BreastsConverage_v2" invert="false" small="0" big="0">
+            <Data name="3BBBBreastsConverage_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastsConverage_v2</Data>
+            <Data name="T1-nipsBreastsConverage_v2" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastsConverage_v2</Data>
+            <Data name="T1-strapBreastsConverage_v2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastsConverage_v2</Data>
+            <Data name="AbsBreastsConverage_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastsConverage_v2</Data>
+            <Data name="Cloak-mainBreastsConverage_v2" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastsConverage_v2</Data>
+            <Data name="Cloak-upperBreastsConverage_v2" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBreastsConverage_v2</Data>
+            <Data name="GorgetBreastsConverage_v2" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastsConverage_v2</Data>
+        </Slider>
+        <Slider name="BreastsPressed_v2" invert="false" small="0" big="0">
+            <Data name="3BBBBreastsPressed_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBreastsPressed_v2</Data>
+            <Data name="T1-nipsBreastsPressed_v2" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBreastsPressed_v2</Data>
+            <Data name="T1-strapBreastsPressed_v2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBreastsPressed_v2</Data>
+            <Data name="AbsBreastsPressed_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBreastsPressed_v2</Data>
+            <Data name="Cloak-mainBreastsPressed_v2" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBreastsPressed_v2</Data>
+            <Data name="GorgetBreastsPressed_v2" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBreastsPressed_v2</Data>
+        </Slider>
+        <Slider name="ButtSaggy_v2" invert="false" small="0" big="0">
+            <Data name="3BBBButtSaggy_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBButtSaggy_v2</Data>
+            <Data name="B1-beltButtSaggy_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltButtSaggy_v2</Data>
+            <Data name="B1-crotchButtSaggy_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchButtSaggy_v2</Data>
+            <Data name="AbsButtSaggy_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsButtSaggy_v2</Data>
+            <Data name="SkirtButtSaggy_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtButtSaggy_v2</Data>
+            <Data name="3BA_AnusButtSaggy_v2" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusButtSaggy_v2</Data>
+        </Slider>
+        <Slider name="ButtPressed_v2" invert="false" small="0" big="0">
+            <Data name="3BBBButtPressed_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBButtPressed_v2</Data>
+            <Data name="B1-beltButtPressed_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltButtPressed_v2</Data>
+            <Data name="B1-crotchButtPressed_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchButtPressed_v2</Data>
+            <Data name="AbsButtPressed_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsButtPressed_v2</Data>
+            <Data name="SkirtButtPressed_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtButtPressed_v2</Data>
+            <Data name="3BBB_VaginaButtPressed_v2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaButtPressed_v2</Data>
+            <Data name="3BA_AnusButtPressed_v2" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusButtPressed_v2</Data>
+        </Slider>
+        <Slider name="ButtNarrow_v2" invert="false" small="0" big="0">
+            <Data name="3BBBButtNarrow_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBButtNarrow_v2</Data>
+            <Data name="B1-beltButtNarrow_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltButtNarrow_v2</Data>
+            <Data name="B1-crotchButtNarrow_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchButtNarrow_v2</Data>
+            <Data name="AbsButtNarrow_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsButtNarrow_v2</Data>
+            <Data name="SkirtButtNarrow_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtButtNarrow_v2</Data>
+        </Slider>
+        <Slider name="CalfFBThicc_v2" invert="false" small="0" big="0">
+            <Data name="3BBBCalfFBThicc_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBCalfFBThicc_v2</Data>
+        </Slider>
+        <Slider name="Clavicle_v2" invert="false" small="0" big="0">
+            <Data name="3BBBClavicle_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBClavicle_v2</Data>
+            <Data name="Cloak-mainClavicle_v2" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainClavicle_v2</Data>
+            <Data name="Cloak-upperClavicle_v2" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperClavicle_v2</Data>
+            <Data name="GorgetClavicle_v2" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetClavicle_v2</Data>
+        </Slider>
+        <Slider name="HipNarrow_v2" invert="false" small="0" big="0">
+            <Data name="3BBBHipNarrow_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBHipNarrow_v2</Data>
+            <Data name="B1-beltHipNarrow_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltHipNarrow_v2</Data>
+            <Data name="AbsHipNarrow_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsHipNarrow_v2</Data>
+            <Data name="SkirtHipNarrow_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtHipNarrow_v2</Data>
+        </Slider>
+        <Slider name="KneeTogether_v2" invert="false" small="0" big="0">
+            <Data name="3BBBKneeTogether_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBKneeTogether_v2</Data>
+        </Slider>
+        <Slider name="MuscleBack_v2" invert="false" small="0" big="0">
+            <Data name="3BBBMuscleBack_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBMuscleBack_v2</Data>
+            <Data name="T1-strapMuscleBack_v2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapMuscleBack_v2</Data>
+            <Data name="B1-beltMuscleBack_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltMuscleBack_v2</Data>
+            <Data name="AbsMuscleBack_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsMuscleBack_v2</Data>
+            <Data name="Cloak-mainMuscleBack_v2" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainMuscleBack_v2</Data>
+            <Data name="Cloak-upperMuscleBack_v2" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperMuscleBack_v2</Data>
+            <Data name="GorgetMuscleBack_v2" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetMuscleBack_v2</Data>
+            <Data name="SkirtMuscleBack_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtMuscleBack_v2</Data>
+        </Slider>
+        <Slider name="MuscleMoreAbs_v2" invert="false" small="0" big="0">
+            <Data name="3BBBMuscleMoreAbs_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBMuscleMoreAbs_v2</Data>
+            <Data name="B1-beltMuscleMoreAbs_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltMuscleMoreAbs_v2</Data>
+            <Data name="B1-crotchMuscleMoreAbs_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchMuscleMoreAbs_v2</Data>
+            <Data name="AbsMuscleMoreAbs_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsMuscleMoreAbs_v2</Data>
+            <Data name="SkirtMuscleMoreAbs_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtMuscleMoreAbs_v2</Data>
+        </Slider>
+        <Slider name="MuscleMoreArms_v2" invert="false" small="0" big="0">
+            <Data name="3BBBMuscleMoreArms_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBMuscleMoreArms_v2</Data>
+            <Data name="T1-strapMuscleMoreArms_v2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapMuscleMoreArms_v2</Data>
+            <Data name="Cloak-mainMuscleMoreArms_v2" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainMuscleMoreArms_v2</Data>
+            <Data name="Cloak-upperMuscleMoreArms_v2" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperMuscleMoreArms_v2</Data>
+            <Data name="GorgetMuscleMoreArms_v2" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetMuscleMoreArms_v2</Data>
+        </Slider>
+        <Slider name="MuscleMoreLegs_v2" invert="false" small="0" big="0">
+            <Data name="3BBBMuscleMoreLegs_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBMuscleMoreLegs_v2</Data>
+            <Data name="B1-beltMuscleMoreLegs_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltMuscleMoreLegs_v2</Data>
+            <Data name="B1-crotchMuscleMoreLegs_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchMuscleMoreLegs_v2</Data>
+            <Data name="AbsMuscleMoreLegs_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsMuscleMoreLegs_v2</Data>
+            <Data name="SkirtMuscleMoreLegs_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtMuscleMoreLegs_v2</Data>
+        </Slider>
+        <Slider name="NippleCrease_v2" invert="false" small="0" big="0">
+            <Data name="3BBBNippleCrease_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleCrease_v2</Data>
+        </Slider>
+        <Slider name="NipplePuffy_v2" invert="false" small="0" big="0">
+            <Data name="3BBBNipplePuffy_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNipplePuffy_v2</Data>
+            <Data name="T1-nipsNipplePuffy_v2" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNipplePuffy_v2</Data>
+            <Data name="T1-strapNipplePuffy_v2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNipplePuffy_v2</Data>
+        </Slider>
+        <Slider name="NippleShy_v2" invert="false" small="0" big="0">
+            <Data name="3BBBNippleShy_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleShy_v2</Data>
+        </Slider>
+        <Slider name="NippleThicc_v2" invert="false" small="0" big="0">
+            <Data name="3BBBNippleThicc_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleThicc_v2</Data>
+            <Data name="T1-nipsNippleThicc_v2" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNippleThicc_v2</Data>
+            <Data name="T1-strapNippleThicc_v2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNippleThicc_v2</Data>
+        </Slider>
+        <Slider name="NippleInvert_v2" invert="false" small="0" big="0">
+            <Data name="3BBBNippleInvert_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleInvert_v2</Data>
+        </Slider>
+        <Slider name="NippleSquash1_v2" invert="false" small="0" big="0">
+            <Data name="3BBBNippleSquash1_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleSquash1_v2</Data>
+        </Slider>
+        <Slider name="NippleSquash2_v2" invert="false" small="0" big="0">
+            <Data name="3BBBNippleSquash2_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleSquash2_v2</Data>
+        </Slider>
+        <Slider name="NippleBump_v2" invert="false" small="0" big="0">
+            <Data name="3BBBNippleBump_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleBump_v2</Data>
+        </Slider>
+        <Slider name="NippleCrumpled_v2" invert="false" small="0" big="0">
+            <Data name="3BBBNippleCrumpled_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleCrumpled_v2</Data>
+        </Slider>
+        <Slider name="NippleTube_v2" invert="false" small="0" big="0">
+            <Data name="3BBBNippleTube_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBNippleTube_v2</Data>
+            <Data name="T1-nipsNippleTube_v2" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsNippleTube_v2</Data>
+            <Data name="T1-strapNippleTube_v2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapNippleTube_v2</Data>
+        </Slider>
+        <Slider name="RibsMore_v2" invert="false" small="0" big="0">
+            <Data name="3BBBRibsMore_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBRibsMore_v2</Data>
+        </Slider>
+        <Slider name="ThighOutsideThicc_v2" invert="false" small="0" big="0">
+            <Data name="3BBBThighOutsideThicc_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBThighOutsideThicc_v2</Data>
+            <Data name="B1-beltThighOutsideThicc_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltThighOutsideThicc_v2</Data>
+            <Data name="SkirtThighOutsideThicc_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtThighOutsideThicc_v2</Data>
+        </Slider>
+        <Slider name="ThighInsideThicc_v2" invert="false" small="0" big="0">
+            <Data name="3BBBThighInsideThicc_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBThighInsideThicc_v2</Data>
+            <Data name="B1-crotchThighInsideThicc_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchThighInsideThicc_v2</Data>
+            <Data name="SkirtThighInsideThicc_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtThighInsideThicc_v2</Data>
+            <Data name="3BBB_VaginaThighInsideThicc_v2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaThighInsideThicc_v2</Data>
+        </Slider>
+        <Slider name="ThighFBThicc_v2" invert="false" small="0" big="0">
+            <Data name="3BBBThighFBThicc_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBThighFBThicc_v2</Data>
+            <Data name="B1-beltThighFBThicc_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltThighFBThicc_v2</Data>
+            <Data name="B1-crotchThighFBThicc_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchThighFBThicc_v2</Data>
+            <Data name="SkirtThighFBThicc_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtThighFBThicc_v2</Data>
+        </Slider>
+        <Slider name="LegSpread_v2" invert="false" small="0" big="0">
+            <Data name="3BBBLegSpread_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBLegSpread_v2</Data>
+            <Data name="B1-beltLegSpread_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltLegSpread_v2</Data>
+            <Data name="B1-crotchLegSpread_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchLegSpread_v2</Data>
+            <Data name="AbsLegSpread_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsLegSpread_v2</Data>
+            <Data name="SkirtLegSpread_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtLegSpread_v2</Data>
+        </Slider>
+        <Slider name="UNPHip_v2" invert="false" small="0" big="0">
+            <Data name="3BBBUNPHip_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBUNPHip_v2</Data>
+            <Data name="T1-strapUNPHip_v2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapUNPHip_v2</Data>
+            <Data name="B1-beltUNPHip_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltUNPHip_v2</Data>
+            <Data name="B1-crotchUNPHip_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchUNPHip_v2</Data>
+            <Data name="AbsUNPHip_v2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsUNPHip_v2</Data>
+            <Data name="SkirtUNPHip_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtUNPHip_v2</Data>
+        </Slider>
+        <Slider name="7BLeg_v2" invert="false" small="0" big="0">
+            <Data name="3BBB7BLeg_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB7BLeg_v2</Data>
+            <Data name="B1-belt7BLeg_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-belt7BLeg_v2</Data>
+            <Data name="B1-crotch7BLeg_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotch7BLeg_v2</Data>
+            <Data name="Skirt7BLeg_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\Skirt7BLeg_v2</Data>
+        </Slider>
+        <Slider name="LabiaMorePuffyness_v2" invert="false" small="0" big="0">
+            <Data name="3BBBLabiaMorePuffyness_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBLabiaMorePuffyness_v2</Data>
+            <Data name="B1-crotchLabiaMorePuffyness_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchLabiaMorePuffyness_v2</Data>
+            <Data name="3BBB_VaginaLabiaMorePuffyness_v2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaLabiaMorePuffyness_v2</Data>
+        </Slider>
+        <Slider name="LabiaCrumpled_v2" invert="false" small="0" big="0">
+            <Data name="3BBBLabiaCrumpled_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBLabiaCrumpled_v2</Data>
+            <Data name="B1-crotchLabiaCrumpled_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchLabiaCrumpled_v2</Data>
+            <Data name="3BBB_VaginaLabiaCrumpled_v2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaLabiaCrumpled_v2</Data>
+        </Slider>
+        <Slider name="LabiaNeat_v2" invert="false" small="0" big="0">
+            <Data name="3BBBLabiaNeat_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBLabiaNeat_v2</Data>
+            <Data name="B1-beltLabiaNeat_v2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltLabiaNeat_v2</Data>
+            <Data name="B1-crotchLabiaNeat_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchLabiaNeat_v2</Data>
+            <Data name="SkirtLabiaNeat_v2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtLabiaNeat_v2</Data>
+            <Data name="3BBB_VaginaLabiaNeat_v2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaLabiaNeat_v2</Data>
+        </Slider>
+        <Slider name="LabiaBulgogi_v2" invert="false" small="0" big="0">
+            <Data name="3BBBLabiaBulgogi_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBLabiaBulgogi_v2</Data>
+            <Data name="B1-crotchLabiaBulgogi_v2" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchLabiaBulgogi_v2</Data>
+            <Data name="3BBB_VaginaLabiaBulgogi_v2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaLabiaBulgogi_v2</Data>
+        </Slider>
+        <Slider name="ClitSwell_v2" invert="false" small="0" big="0">
+            <Data name="3BBBClitSwell_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBClitSwell_v2</Data>
+            <Data name="3BBB_VaginaClitSwell_v2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaClitSwell_v2</Data>
+        </Slider>
+        <Slider name="AnalLoose_v2" invert="false" small="0" big="0">
+            <Data name="3BBBAnalLoose_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBAnalLoose_v2</Data>
+            <Data name="3BBB_VaginaAnalLoose_v2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaAnalLoose_v2</Data>
+            <Data name="3BA_AnusAnalLoose_v2" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusAnalLoose_v2</Data>
+        </Slider>
+        <Slider name="AnalPosition_v2" invert="false" small="0" big="0">
+            <Data name="3BBBAnalPosition_v2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBAnalPosition_v2</Data>
+            <Data name="3BBB_VaginaAnalPosition_v2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaAnalPosition_v2</Data>
+            <Data name="3BA_AnusAnalPosition_v2" target="3BA_Anus" local="true">Bikini Rep-Imp Light(3BA).osd\3BA_AnusAnalPosition_v2</Data>
+        </Slider>
+        <Slider name="Labiaprotrude" invert="false" small="0" big="0">
+            <Data name="3BBB_VaginaLabiaprotrude" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaLabiaprotrude</Data>
+        </Slider>
+        <Slider name="Labiaprotrude2" invert="false" small="0" big="0">
+            <Data name="3BBB_VaginaLabiaprotrude2" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaLabiaprotrude2</Data>
+        </Slider>
+        <Slider name="Labiaprotrudeback" invert="false" small="0" big="0">
+            <Data name="3BBB_VaginaLabiaprotrudeback" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaLabiaprotrudeback</Data>
+        </Slider>
+        <Slider name="Labiaspread" invert="false" small="0" big="0">
+            <Data name="3BBB_VaginaLabiaspread" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaLabiaspread</Data>
+        </Slider>
+        <Slider name="Vaginasize" invert="false" small="0" big="0">
+            <Data name="3BBB_VaginaVaginasize" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaVaginasize</Data>
+        </Slider>
+        <Slider name="VaginaHole" invert="false" small="0" big="0">
+            <Data name="3BBB_VaginaVaginaHole" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaVaginaHole</Data>
+        </Slider>
+        <Slider name="Clit" invert="false" small="0" big="0">
+            <Data name="3BBB_VaginaClit" target="3BBB_Vagina" local="true">Bikini Rep-Imp Light(3BA).osd\3BBB_VaginaClit</Data>
+        </Slider>
+        <Slider name="SSBBW2 body" invert="false" small="0" big="0">
+            <Data name="3BBBSSBBW2 body" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBSSBBW2 body</Data>
+            <Data name="AbsSSBBW2 body" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsSSBBW2 body</Data>
+            <Data name="B1-beltSSBBW2 body" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltSSBBW2 body</Data>
+            <Data name="B1-crotchSSBBW2 body" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchSSBBW2 body</Data>
+            <Data name="Cloak-mainSSBBW2 body" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainSSBBW2 body</Data>
+            <Data name="Cloak-upperSSBBW2 body" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperSSBBW2 body</Data>
+            <Data name="GorgetSSBBW2 body" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetSSBBW2 body</Data>
+            <Data name="SkirtSSBBW2 body" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtSSBBW2 body</Data>
+            <Data name="T1-nipsSSBBW2 body" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsSSBBW2 body</Data>
+            <Data name="T1-strapSSBBW2 body" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapSSBBW2 body</Data>
+        </Slider>
+        <Slider name="Giant belly (coldsteelj)" invert="false" small="0" big="0">
+            <Data name="3BBBGiant belly (coldsteelj)" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBGiant belly (coldsteelj)</Data>
+            <Data name="AbsGiant belly (coldsteelj)" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsGiant belly (coldsteelj)</Data>
+            <Data name="B1-beltGiant belly (coldsteelj)" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltGiant belly (coldsteelj)</Data>
+            <Data name="B1-crotchGiant belly (coldsteelj)" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchGiant belly (coldsteelj)</Data>
+            <Data name="SkirtGiant belly (coldsteelj)" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtGiant belly (coldsteelj)</Data>
+        </Slider>
+        <Slider name="SSBBW_Muscled" invert="false" small="0" big="0">
+            <Data name="3BBBSSBBW_Muscled" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBSSBBW_Muscled</Data>
+            <Data name="AbsSSBBW_Muscled" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsSSBBW_Muscled</Data>
+            <Data name="B1-beltSSBBW_Muscled" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltSSBBW_Muscled</Data>
+            <Data name="B1-crotchSSBBW_Muscled" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchSSBBW_Muscled</Data>
+            <Data name="Cloak-mainSSBBW_Muscled" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainSSBBW_Muscled</Data>
+            <Data name="Cloak-upperSSBBW_Muscled" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperSSBBW_Muscled</Data>
+            <Data name="GorgetSSBBW_Muscled" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetSSBBW_Muscled</Data>
+            <Data name="SkirtSSBBW_Muscled" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtSSBBW_Muscled</Data>
+            <Data name="T1-nipsSSBBW_Muscled" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsSSBBW_Muscled</Data>
+            <Data name="T1-strapSSBBW_Muscled" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapSSBBW_Muscled</Data>
+        </Slider>
+        <Slider name="SSBBW WGBelly" invert="false" small="0" big="0">
+            <Data name="3BBBSSBBW WGBelly" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBSSBBW WGBelly</Data>
+            <Data name="AbsSSBBW WGBelly" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsSSBBW WGBelly</Data>
+            <Data name="B1-beltSSBBW WGBelly" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltSSBBW WGBelly</Data>
+            <Data name="B1-crotchSSBBW WGBelly" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchSSBBW WGBelly</Data>
+            <Data name="SkirtSSBBW WGBelly" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtSSBBW WGBelly</Data>
+            <Data name="T1-strapSSBBW WGBelly" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapSSBBW WGBelly</Data>
+        </Slider>
+        <Slider name="SSBBW UltKir body" invert="false" small="0" big="0">
+            <Data name="3BBBSSBBW UltKir body" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBSSBBW UltKir body</Data>
+            <Data name="AbsSSBBW UltKir body" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsSSBBW UltKir body</Data>
+            <Data name="B1-beltSSBBW UltKir body" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltSSBBW UltKir body</Data>
+            <Data name="B1-crotchSSBBW UltKir body" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchSSBBW UltKir body</Data>
+            <Data name="Cloak-mainSSBBW UltKir body" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainSSBBW UltKir body</Data>
+            <Data name="Cloak-upperSSBBW UltKir body" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperSSBBW UltKir body</Data>
+            <Data name="GorgetSSBBW UltKir body" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetSSBBW UltKir body</Data>
+            <Data name="SkirtSSBBW UltKir body" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtSSBBW UltKir body</Data>
+            <Data name="T1-nipsSSBBW UltKir body" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsSSBBW UltKir body</Data>
+            <Data name="T1-strapSSBBW UltKir body" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapSSBBW UltKir body</Data>
+        </Slider>
+        <Slider name="SSBBW butt growth" invert="false" small="0" big="0">
+            <Data name="3BBBSSBBW butt growth" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBSSBBW butt growth</Data>
+            <Data name="AbsSSBBW butt growth" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsSSBBW butt growth</Data>
+            <Data name="B1-beltSSBBW butt growth" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltSSBBW butt growth</Data>
+            <Data name="B1-crotchSSBBW butt growth" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchSSBBW butt growth</Data>
+            <Data name="SkirtSSBBW butt growth" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtSSBBW butt growth</Data>
+        </Slider>
+        <Slider name="SSBBW2 boobs growth" invert="false" small="0" big="0">
+            <Data name="3BBBSSBBW2 boobs growth" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBSSBBW2 boobs growth</Data>
+            <Data name="AbsSSBBW2 boobs growth" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsSSBBW2 boobs growth</Data>
+            <Data name="Cloak-mainSSBBW2 boobs growth" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainSSBBW2 boobs growth</Data>
+            <Data name="Cloak-upperSSBBW2 boobs growth" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperSSBBW2 boobs growth</Data>
+            <Data name="GorgetSSBBW2 boobs growth" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetSSBBW2 boobs growth</Data>
+            <Data name="T1-nipsSSBBW2 boobs growth" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsSSBBW2 boobs growth</Data>
+            <Data name="T1-strapSSBBW2 boobs growth" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapSSBBW2 boobs growth</Data>
+        </Slider>
+        <Slider name="SSBBW3 body" invert="false" small="0" big="0">
+            <Data name="3BBBSSBBW3 body" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBSSBBW3 body</Data>
+            <Data name="AbsSSBBW3 body" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsSSBBW3 body</Data>
+            <Data name="B1-beltSSBBW3 body" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltSSBBW3 body</Data>
+            <Data name="B1-crotchSSBBW3 body" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchSSBBW3 body</Data>
+            <Data name="Cloak-mainSSBBW3 body" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainSSBBW3 body</Data>
+            <Data name="Cloak-upperSSBBW3 body" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperSSBBW3 body</Data>
+            <Data name="GorgetSSBBW3 body" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetSSBBW3 body</Data>
+            <Data name="SkirtSSBBW3 body" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtSSBBW3 body</Data>
+            <Data name="T1-nipsSSBBW3 body" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsSSBBW3 body</Data>
+            <Data name="T1-strapSSBBW3 body" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapSSBBW3 body</Data>
+        </Slider>
+        <Slider name="Giant belly up" invert="false" small="0" big="0">
+            <Data name="3BBBGiant belly up" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBGiant belly up</Data>
+            <Data name="AbsGiant belly up" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsGiant belly up</Data>
+            <Data name="B1-beltGiant belly up" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltGiant belly up</Data>
+            <Data name="B1-crotchGiant belly up" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchGiant belly up</Data>
+            <Data name="SkirtGiant belly up" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtGiant belly up</Data>
+        </Slider>
+        <Slider name="SSBBW3 Belly Sic1" invert="false" small="0" big="0">
+            <Data name="3BBBSSBBW3 Belly Sic1" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBSSBBW3 Belly Sic1</Data>
+            <Data name="AbsSSBBW3 Belly Sic1" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsSSBBW3 Belly Sic1</Data>
+            <Data name="B1-beltSSBBW3 Belly Sic1" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltSSBBW3 Belly Sic1</Data>
+            <Data name="B1-crotchSSBBW3 Belly Sic1" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchSSBBW3 Belly Sic1</Data>
+            <Data name="SkirtSSBBW3 Belly Sic1" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtSSBBW3 Belly Sic1</Data>
+            <Data name="T1-strapSSBBW3 Belly Sic1" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapSSBBW3 Belly Sic1</Data>
+        </Slider>
+        <Slider name="Vore prey belly" invert="false" small="0" big="0">
+            <Data name="3BBBVore prey belly" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBVore prey belly</Data>
+            <Data name="AbsVore prey belly" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsVore prey belly</Data>
+            <Data name="B1-beltVore prey belly" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltVore prey belly</Data>
+            <Data name="B1-crotchVore prey belly" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchVore prey belly</Data>
+            <Data name="SkirtVore prey belly" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtVore prey belly</Data>
+        </Slider>
+        <Slider name="BVoreL" invert="false" small="0" big="0">
+            <Data name="3BBBBVoreL" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBVoreL</Data>
+            <Data name="AbsBVoreL" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBVoreL</Data>
+            <Data name="Cloak-mainBVoreL" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBVoreL</Data>
+            <Data name="Cloak-upperBVoreL" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBVoreL</Data>
+            <Data name="GorgetBVoreL" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBVoreL</Data>
+            <Data name="T1-nipsBVoreL" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBVoreL</Data>
+            <Data name="T1-strapBVoreL" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBVoreL</Data>
+        </Slider>
+        <Slider name="BVoreR" invert="false" small="0" big="0">
+            <Data name="3BBBBVoreR" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBVoreR</Data>
+            <Data name="AbsBVoreR" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBVoreR</Data>
+            <Data name="Cloak-mainBVoreR" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBVoreR</Data>
+            <Data name="Cloak-upperBVoreR" target="Cloak-upper" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-upperBVoreR</Data>
+            <Data name="GorgetBVoreR" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBVoreR</Data>
+            <Data name="T1-nipsBVoreR" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBVoreR</Data>
+            <Data name="T1-strapBVoreR" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBVoreR</Data>
+        </Slider>
+        <Slider name="BVoreStruggleL1" invert="false" small="0" big="0">
+            <Data name="3BBBBVoreStruggleL1" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBVoreStruggleL1</Data>
+            <Data name="AbsBVoreStruggleL1" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBVoreStruggleL1</Data>
+            <Data name="Cloak-mainBVoreStruggleL1" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBVoreStruggleL1</Data>
+            <Data name="GorgetBVoreStruggleL1" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBVoreStruggleL1</Data>
+            <Data name="T1-strapBVoreStruggleL1" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBVoreStruggleL1</Data>
+        </Slider>
+        <Slider name="BVoreStruggleL2" invert="false" small="0" big="0">
+            <Data name="3BBBBVoreStruggleL2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBVoreStruggleL2</Data>
+            <Data name="T1-nipsBVoreStruggleL2" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBVoreStruggleL2</Data>
+            <Data name="T1-strapBVoreStruggleL2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBVoreStruggleL2</Data>
+        </Slider>
+        <Slider name="BVoreStruggleL3" invert="false" small="0" big="0">
+            <Data name="3BBBBVoreStruggleL3" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBVoreStruggleL3</Data>
+            <Data name="AbsBVoreStruggleL3" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBVoreStruggleL3</Data>
+            <Data name="Cloak-mainBVoreStruggleL3" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBVoreStruggleL3</Data>
+            <Data name="GorgetBVoreStruggleL3" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBVoreStruggleL3</Data>
+            <Data name="T1-strapBVoreStruggleL3" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBVoreStruggleL3</Data>
+        </Slider>
+        <Slider name="BVoreStruggleR1" invert="false" small="0" big="0">
+            <Data name="3BBBBVoreStruggleR1" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBVoreStruggleR1</Data>
+            <Data name="Cloak-mainBVoreStruggleR1" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBVoreStruggleR1</Data>
+            <Data name="GorgetBVoreStruggleR1" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBVoreStruggleR1</Data>
+            <Data name="T1-nipsBVoreStruggleR1" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBVoreStruggleR1</Data>
+            <Data name="T1-strapBVoreStruggleR1" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBVoreStruggleR1</Data>
+        </Slider>
+        <Slider name="BVoreStruggleR2" invert="false" small="0" big="0">
+            <Data name="3BBBBVoreStruggleR2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBVoreStruggleR2</Data>
+            <Data name="AbsBVoreStruggleR2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBVoreStruggleR2</Data>
+            <Data name="Cloak-mainBVoreStruggleR2" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBVoreStruggleR2</Data>
+            <Data name="GorgetBVoreStruggleR2" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBVoreStruggleR2</Data>
+            <Data name="T1-nipsBVoreStruggleR2" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBVoreStruggleR2</Data>
+            <Data name="T1-strapBVoreStruggleR2" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBVoreStruggleR2</Data>
+        </Slider>
+        <Slider name="BVoreStruggleR3" invert="false" small="0" big="0">
+            <Data name="3BBBBVoreStruggleR3" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBVoreStruggleR3</Data>
+            <Data name="Cloak-mainBVoreStruggleR3" target="Cloak-main" local="true">Bikini Rep-Imp Light(3BA).osd\Cloak-mainBVoreStruggleR3</Data>
+            <Data name="GorgetBVoreStruggleR3" target="Gorget" local="true">Bikini Rep-Imp Light(3BA).osd\GorgetBVoreStruggleR3</Data>
+            <Data name="T1-nipsBVoreStruggleR3" target="T1-nips" local="true">Bikini Rep-Imp Light(3BA).osd\T1-nipsBVoreStruggleR3</Data>
+            <Data name="T1-strapBVoreStruggleR3" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapBVoreStruggleR3</Data>
+        </Slider>
+        <Slider name="StruggleSlider1" invert="false" small="0" big="0">
+            <Data name="3BBBStruggleSlider1" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBStruggleSlider1</Data>
+            <Data name="AbsStruggleSlider1" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsStruggleSlider1</Data>
+            <Data name="B1-beltStruggleSlider1" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltStruggleSlider1</Data>
+            <Data name="SkirtStruggleSlider1" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtStruggleSlider1</Data>
+        </Slider>
+        <Slider name="StruggleSlider2" invert="false" small="0" big="0">
+            <Data name="3BBBStruggleSlider2" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBStruggleSlider2</Data>
+            <Data name="AbsStruggleSlider2" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsStruggleSlider2</Data>
+            <Data name="B1-beltStruggleSlider2" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltStruggleSlider2</Data>
+            <Data name="SkirtStruggleSlider2" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtStruggleSlider2</Data>
+        </Slider>
+        <Slider name="StruggleSlider3" invert="false" small="0" big="0">
+            <Data name="3BBBStruggleSlider3" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBStruggleSlider3</Data>
+            <Data name="AbsStruggleSlider3" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsStruggleSlider3</Data>
+            <Data name="B1-beltStruggleSlider3" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltStruggleSlider3</Data>
+            <Data name="B1-crotchStruggleSlider3" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchStruggleSlider3</Data>
+            <Data name="SkirtStruggleSlider3" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtStruggleSlider3</Data>
+        </Slider>
+        <Slider name="BubbleButt" invert="false" small="0" big="0">
+            <Data name="3BBBBubbleButt" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBBubbleButt</Data>
+            <Data name="AbsBubbleButt" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsBubbleButt</Data>
+            <Data name="B1-beltBubbleButt" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltBubbleButt</Data>
+            <Data name="B1-crotchBubbleButt" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchBubbleButt</Data>
+            <Data name="SkirtBubbleButt" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtBubbleButt</Data>
+        </Slider>
+        <Slider name="FatBelly" invert="false" small="0" big="0">
+            <Data name="3BBBFatBelly" target="3BBB" local="true">Bikini Rep-Imp Light(3BA).osd\3BBBFatBelly</Data>
+            <Data name="AbsFatBelly" target="Abs" local="true">Bikini Rep-Imp Light(3BA).osd\AbsFatBelly</Data>
+            <Data name="B1-beltFatBelly" target="B1-belt" local="true">Bikini Rep-Imp Light(3BA).osd\B1-beltFatBelly</Data>
+            <Data name="B1-crotchFatBelly" target="B1-crotch" local="true">Bikini Rep-Imp Light(3BA).osd\B1-crotchFatBelly</Data>
+            <Data name="SkirtFatBelly" target="Skirt" local="true">Bikini Rep-Imp Light(3BA).osd\SkirtFatBelly</Data>
+            <Data name="T1-strapFatBelly" target="T1-strap" local="true">Bikini Rep-Imp Light(3BA).osd\T1-strapFatBelly</Data>
+        </Slider>
+    </SliderSet>
+</SliderSetInfo>

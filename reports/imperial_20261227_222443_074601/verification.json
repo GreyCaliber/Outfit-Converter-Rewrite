@@ -1,0 +1,276 @@
+{
+  "Bikini Replacer (TEWOBA) - Imperial Light Armor (3BA)": {
+    "poses": 177,
+    "records": 944,
+    "pieces": {
+      "3BBB": {
+        "visible_faces": 26412,
+        "zaps": [],
+        "max_seam_gap": 0.0001701646908284712,
+        "peak_excess": 5.7740989124004285,
+        "peak_pose": {
+          "case": 3,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            2345,
+            2584
+          ]
+        }
+      },
+      "Abs": {
+        "visible_faces": 0,
+        "zaps": [
+          "Zap Abs"
+        ],
+        "max_seam_gap": 0,
+        "peak_excess": null,
+        "peak_pose": null
+      },
+      "B1-belt": {
+        "visible_faces": 1264,
+        "zaps": [],
+        "max_seam_gap": 0,
+        "peak_excess": 3.5223605057390146,
+        "peak_pose": {
+          "case": 3,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            440,
+            608
+          ]
+        }
+      },
+      "B1-crotch": {
+        "visible_faces": 1600,
+        "zaps": [],
+        "max_seam_gap": 0,
+        "peak_excess": 3.1973458607314,
+        "peak_pose": {
+          "case": 3,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            530,
+            752
+          ]
+        }
+      },
+      "Cloak-main": {
+        "visible_faces": 3360,
+        "zaps": [],
+        "max_seam_gap": 0,
+        "peak_excess": 4.110008949313633,
+        "peak_pose": {
+          "case": 2,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            232,
+            924
+          ]
+        }
+      },
+      "Cloak-upper": {
+        "visible_faces": 1264,
+        "zaps": [],
+        "max_seam_gap": 0,
+        "peak_excess": 0.07737054922592113,
+        "peak_pose": {
+          "case": 1,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            210,
+            211
+          ]
+        }
+      },
+      "Gorget": {
+        "visible_faces": 3840,
+        "zaps": [],
+        "max_seam_gap": 0,
+        "peak_excess": 3.080655025681795,
+        "peak_pose": {
+          "case": 3,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            500,
+            1783
+          ]
+        }
+      },
+      "Skirt": {
+        "visible_faces": 1474,
+        "zaps": [],
+        "max_seam_gap": 1.9948744587624785e-05,
+        "peak_excess": 20.125916790436438,
+        "peak_pose": {
+          "case": 3,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            83,
+            92
+          ]
+        }
+      },
+      "T1-nips": {
+        "visible_faces": 460,
+        "zaps": [],
+        "max_seam_gap": 0,
+        "peak_excess": 4.829826963330122,
+        "peak_pose": {
+          "case": 2,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            167,
+            170
+          ]
+        }
+      },
+      "T1-strap": {
+        "visible_faces": 132,
+        "zaps": [],
+        "max_seam_gap": 0,
+        "peak_excess": 19.717784512666974,
+        "peak_pose": {
+          "case": 2,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            25,
+            26
+          ]
+        }
+      }
+    }
+  },
+  "Bikini Replacer (TEWOBA) - Imperial Medium Armor (3BA)": {
+    "poses": 177,
+    "records": 947,
+    "pieces": {
+      "3BBB": {
+        "visible_faces": 26412,
+        "zaps": [],
+        "max_seam_gap": 0.0001701646908284712,
+        "peak_excess": 5.7740989124004285,
+        "peak_pose": {
+          "case": 3,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            2345,
+            2584
+          ]
+        }
+      },
+      "Abs": {
+        "visible_faces": 0,
+        "zaps": [
+          "Zap Abs"
+        ],
+        "max_seam_gap": 0,
+        "peak_excess": null,
+        "peak_pose": null
+      },
+      "B1-belt": {
+        "visible_faces": 0,
+        "zaps": [
+          "Zap Bottom"
+        ],
+        "max_seam_gap": 0,
+        "peak_excess": null,
+        "peak_pose": null
+      },
+      "B1-crotch": {
+        "visible_faces": 0,
+        "zaps": [
+          "Zap Bottom"
+        ],
+        "max_seam_gap": 0,
+        "peak_excess": null,
+        "peak_pose": null
+      },
+      "Cloak-main": {
+        "visible_faces": 840,
+        "zaps": [],
+        "max_seam_gap": 0,
+        "peak_excess": 9.291033054825512,
+        "peak_pose": {
+          "case": 2,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            117,
+            148
+          ]
+        }
+      },
+      "Cloak-upper": {
+        "visible_faces": 316,
+        "zaps": [],
+        "max_seam_gap": 0,
+        "peak_excess": 0,
+        "peak_pose": null
+      },
+      "Gorget": {
+        "visible_faces": 240,
+        "zaps": [],
+        "max_seam_gap": 0,
+        "peak_excess": 6.527792560497082,
+        "peak_pose": {
+          "case": 3,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            107,
+            108
+          ]
+        }
+      },
+      "Skirt": {
+        "visible_faces": 1474,
+        "zaps": [],
+        "max_seam_gap": 1.2258618468278081e-05,
+        "peak_excess": 20.20398813419331,
+        "peak_pose": {
+          "case": 3,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            33,
+            42
+          ]
+        }
+      },
+      "T1-nips": {
+        "visible_faces": 460,
+        "zaps": [],
+        "max_seam_gap": 0,
+        "peak_excess": 4.829826963330122,
+        "peak_pose": {
+          "case": 2,
+          "actor": 1,
+          "weight": 1.0,
+          "edge": [
+            167,
+            170
+          ]
+        }
+      },
+      "T1-strap": {
+        "visible_faces": 0,
+        "zaps": [
+          "Top 1 - Zap Strap"
+        ],
+        "max_seam_gap": 0,
+        "peak_excess": null,
+        "peak_pose": null
+      }
+    }
+  }
+}

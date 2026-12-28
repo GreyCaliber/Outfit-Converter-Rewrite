@@ -1,0 +1,82 @@
+{
+  "mods_root": "D:/Modlists/JOJ/mods",
+  "preset_compat_groups": ["3BA", "3BBB", "CBBE", "3BA Bodies", "CBBE Bodies"],
+  "reference": {
+    "osp": "[NoDelete] Devourment Refactor/CalienteTools/BodySlide/SliderSets/DevourmentSE - Female.osp",
+    "slider_set": "DevourmentSE - 3BAv2",
+    "target": "3BA"
+  },
+  "outfits": [
+    {
+      "osp": "TAWOBA Replacer (3BA)/CalienteTools/BodySlide/SliderSets/Bikini Rep-Nordic Carved(3BA).osp",
+      "slider_set": "Bikini Replacer - Nordic Carved Armor (3BA)"
+    },
+    {
+      "osp": "TAWOBA Replacer (3BA)/CalienteTools/BodySlide/SliderSets/Bikini Rep-Nord Plate(3BA).osp",
+      "slider_set": "Bikini Replacer - Nord Plate Armor (3BA)"
+    },
+    {
+      "osp": "TAWOBA Replacer (3BA)/CalienteTools/BodySlide/SliderSets/Bikini Rep-Blades Armor(3BA).osp",
+      "slider_set": "Bikini Replacer - Blades Armor (3BA)"
+    },
+    {
+      "osp": "[full_inu] Queen Marika's Dress SSE/CalienteTools/BodySlide/SliderSets/[Odd] Queen Marika CBBE 3BA.osp",
+      "slider_set": "[Odd] Queen Marika's Dress (UniBoob) CBBE 3BA"
+    },
+    {
+      "osp": "TEWOBA Replacer (3BA)/CalienteTools/BodySlide/SliderSets/Bikini Rep-Imp Light(3BA).osp",
+      "slider_set": "Bikini Replacer (TEWOBA) - Imperial Light Armor (3BA)"
+    },
+    {
+      "osp": "TAWOBA Replacer (3BA)/CalienteTools/BodySlide/SliderSets/Bikini Rep-Steel P Armor(3BA).osp",
+      "slider_set": "Bikini Replacer - Steel Pauldron Armor (3BA)"
+    },
+    {
+      "osp": "TEWOBA Replacer (3BA)/CalienteTools/BodySlide/SliderSets/Bikini Rep-Imp Med Armor(3BA).osp",
+      "slider_set": "Bikini Replacer (TEWOBA) - Imperial Medium Armor (3BA)"
+    },
+    {
+      "osp": "[NoDelete] Buxom Wench Yuriana Obody/CalienteTools/BodySlide/SliderSets/[BWY] DX Cassandra Frost Witch - Cuirass (Physics).osp",
+      "slider_set": "[BWY] DX Cassandra Frost Witch - Cuirass (Physics)"
+    },
+    {
+      "osp": "[NoDelete] Buxom Wench Yuriana Obody/CalienteTools/BodySlide/SliderSets/[BWY] Alternatives - Wench dress 4 (CT77).osp",
+      "slider_set": "[BWY] Alternatives - Wench dress 4 (CT77)"
+    }
+  ],
+  "winterweight": {
+    "settings_source": "mods/[NoDelete] zRacemenuPresetsSettings/SKSE/Plugins/winterweight/settings.json",
+    "minimum": -4.0,
+    "maximum": 20.0
+  },
+  "cases": [
+    {
+      "priority": "primary",
+      "profile": "bustier.json",
+      "mode": "add_winterweight",
+      "delta": "wgxxl_1_1.json"
+    },
+    {
+      "priority": "primary",
+      "profile": "baphomet.json",
+      "mode": "add_winterweight",
+      "delta": "wgxxl_1_1.json"
+    },
+    {
+      "priority": "stress",
+      "profile": "bustier.json",
+      "mode": "interpolate_base_to_full"
+    },
+    {
+      "priority": "stress",
+      "profile": "baphomet.json",
+      "mode": "interpolate_base_to_full"
+    },
+    {
+      "priority": "experimental",
+      "profile": "baphomet.json",
+      "mode": "add_winterweight",
+      "delta": "wg_plus.json"
+    }
+  ]
+}

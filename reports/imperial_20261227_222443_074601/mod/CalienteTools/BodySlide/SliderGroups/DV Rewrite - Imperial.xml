@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<SliderGroups>
+  <Group name="DV Rewrite - Imperial">
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Light Armor (3BA)" />
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Medium Armor (3BA)" />
+  </Group>
+  <Group name="3BA">
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Light Armor (3BA)" />
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Medium Armor (3BA)" />
+  </Group>
+  <Group name="3BBB">
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Light Armor (3BA)" />
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Medium Armor (3BA)" />
+  </Group>
+  <Group name="CBBE">
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Light Armor (3BA)" />
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Medium Armor (3BA)" />
+  </Group>
+  <Group name="3BA Bodies">
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Light Armor (3BA)" />
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Medium Armor (3BA)" />
+  </Group>
+  <Group name="CBBE Bodies">
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Light Armor (3BA)" />
+    <Member name="Rewrite - Bikini Replacer (TEWOBA) - Imperial Medium Armor (3BA)" />
+  </Group>
+</SliderGroups>
