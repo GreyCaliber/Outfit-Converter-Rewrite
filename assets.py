@@ -20,6 +20,11 @@ def fixture(name):
     return json.loads((PILOT / name).read_text(encoding='utf8'))
 
 
+def source_identity(entry):
+    """Fit options can differ when comparing reruns of the same project."""
+    return {k:v for k,v in entry.items() if k not in ('calf_fit','accessory_fit','tunic_fit')}
+
+
 def blend(a, b, fraction):
     return {k: a.get(k, 0) * (1 - fraction) + b.get(k, 0) * fraction
             for k in sorted(a.keys() | b.keys())}
@@ -97,6 +102,7 @@ class Mesh:
     faces: np.ndarray
     morphs: dict = field(default_factory=dict)
     zaps: list = field(default_factory=list)
+    to_global: np.ndarray = None
     active: np.ndarray = field(init=False)
 
     def __post_init__(self):
@@ -116,6 +122,10 @@ class Mesh:
         self.zaps.append(name)
 
 
+class MissingProvider(ValueError):
+    pass
+
+
 def external_osd(mods,rel):
     rel = Path(rel)
     if rel.anchor or '..' in rel.parts:
@@ -123,7 +133,7 @@ def external_osd(mods,rel):
     if (mods.parent/'ModOrganizer.ini').is_file():
         path = profile_file(mods,rel)
         if path is None:
-            raise ValueError(f'No enabled external OSD for {rel} in the active MO2 profile')
+            raise MissingProvider(f'No enabled external OSD for {rel} in the active MO2 profile')
         return path
     # Standalone fixtures have no profile or load order.
     matches = [d / rel for d in mods.iterdir() if (d / rel).is_file()]
@@ -132,12 +142,52 @@ def external_osd(mods,rel):
     return matches[0]
 
 
-def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None, external=None):
+def skin_to_global(matrix,scale):
+    """Row vectors multiply by R / scale to undo a global-to-skin transform."""
+    r = np.asarray(matrix,dtype=float)
+    if (r.shape!=(3,3) or not np.isfinite(r).all() or not np.isfinite(scale) or scale<=0
+            or not np.allclose(r.T@r,np.eye(3),atol=1e-5) or np.linalg.det(r)<0):
+        raise ValueError('Unsupported skin scale, shear or reflection')
+    if scale!=1 or not np.allclose(r,np.eye(3),atol=1e-5):
+        u,_,v = np.linalg.svd(r)
+        return (u@v)/scale
+
+
+def transform_record(rec,rotation):
+    if rotation is None:
+        return rec
+    result = rec.copy()
+    result['xyz'] = rec['xyz']@rotation
+    return result
+
+
+def clean_data(node):
+    """Ignore only empty external ordinary placeholders on native extremities."""
+    removed = []
+    labels = {s.get('target'):s.text for s in node.findall('Shape') if s.get('DataFolder')}
+    for slider in node.findall('Slider'):
+        for d in slider.findall('Data'):
+            if (d.text or '').strip():
+                continue
+            target = d.get('target')
+            name = slider.get('name')
+            if (labels.get(target) not in ('Hands','Feet') or d.get('local')=='true'
+                    or d.get('name')!=target+name
+                    or any(slider.get(k)=='true' for k in ('zap','uv','clamp','invert'))
+                    or not any(x.text and x.get('target')!=target for x in slider.findall('Data'))):
+                raise ValueError(f'Unresolved slider data for {target} / {name}')
+            removed.append([target,name])
+            slider.remove(d)
+    return removed
+
+
+def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None, external=None, recovered=None):
     """Apply saved toggles over OSP defaults without changing vertex indices."""
     choices = choices or {}
     osp = mods / entry['osp']
     slider_set, = [s for s in ET.parse(osp).getroot().findall('SliderSet')
                    if s.get('name') == entry['slider_set']]
+    clean_data(slider_set)
     folder = osp.parents[1] / 'ShapeData' / slider_set.findtext('DataFolder')
     src = folder / slider_set.findtext('SourceFile')
     shapes = {s.get('target'): s for s in slider_set.findall('Shape')}
@@ -146,6 +196,8 @@ def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None, exter
     standalone = bool(entry.get('body_source') or entry.get('standalone'))
     if standalone != (main is None):
         raise ValueError('Expected one embedded body or an explicit standalone project')
+    if main is not None and main not in shapes:
+        raise ValueError(f'Unknown body target {main} in {entry["slider_set"]}')
     targets = [main] if 'target' in entry else [
         k for k in shapes if not k.startswith(('3BA_', '3BBB_'))]
     meshes = {}
@@ -154,19 +206,19 @@ def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None, exter
         for k in targets:
             sh, = [sh for sh in nif.shapes if sh.name == shapes[k].text]
             x = sh.global_to_skin
-            if not (sh.has_global_to_skin and np.isfinite(x.translation[:]).all()
-                    and np.allclose(np.asarray(x.rotation), np.eye(3), atol=1e-5)
-                    and np.isclose(x.scale, 1)):
-                raise ValueError(f'Nonidentity skin transform on {k}')
-            # Translations cancel in morph vectors. Only rest points need the
-            # inverse global-to-skin translation. The original NIF stays intact.
+            if not (sh.has_global_to_skin and np.isfinite(x.translation[:]).all()):
+                raise ValueError(f'Invalid skin transform on {k}')
+            rotation = skin_to_global(x.rotation,x.scale)
             vertices = np.array(sh.verts,dtype=float)
             if not np.allclose(x.translation[:],0,atol=1e-4):
                 vertices -= x.translation[:]
-            meshes[k] = Mesh(k, vertices, np.array(sh.tris, dtype=np.int32))
+            if rotation is not None:
+                vertices = vertices@rotation
+            meshes[k] = Mesh(k, vertices, np.array(sh.tris, dtype=np.int32),to_global=rotation)
     finally:
         nif.close()
     files = {}
+    evidence = set()
     if external is None:
         external = {}
     for slider in slider_set.findall('Slider'):
@@ -183,7 +235,19 @@ def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None, exter
             else:
                 rel = Path('CalienteTools/BodySlide/ShapeData') / shapes[k].get('DataFolder') / file
                 if rel not in external:
-                    external[rel] = external_osd(mods,rel)
+                    try:
+                        external[rel] = external_osd(mods,rel)
+                    except MissingProvider:
+                        if not entry.get('body_source'):
+                            raise
+                        from hand_records import matching_osd
+                        match = matching_osd(osp,slider_set,k,src,rel)
+                        if not match:
+                            raise
+                        external[rel],sources = match
+                        evidence.update(sources)
+                        if recovered is not None:
+                            recovered[rel.as_posix()] = external[rel].relative_to(mods.parent).as_posix()
                 path = external[rel]
             if path not in files:
                 files[path] = osd_records(path)
@@ -206,8 +270,8 @@ def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None, exter
             elif len(rec) and np.any(rec['xyz']):
                 if name in mesh.morphs:
                     raise ValueError(f'Duplicate slider {k} {name}')
-                mesh.morphs[name] = rec
-    for file in [osp, src, *files]:
+                mesh.morphs[name] = transform_record(rec,mesh.to_global)
+    for file in [osp, src, *files, *sorted(evidence)]:
         root = mods if file.is_relative_to(mods) else mods.parent
         fingerprints[file.relative_to(root).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
     return meshes.pop(main) if main is not None else None, list(meshes.values())

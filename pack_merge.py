@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import shutil
 
-from assets import fixture
+from assets import fixture, source_identity, external_osd, MissingProvider
+from bodyslide import selection_file, SELECTION
 from batch_review import brief, build
 from stage1 import files
 from stage3 import package
@@ -15,7 +16,23 @@ def read(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
-def check_inputs(mods,hashes):
+def check_inputs(mods,hashes,projects):
+    if (mods.parent/'ModOrganizer.ini').is_file():
+        selection = selection_file(mods)
+        recorded = [k for k in hashes if k.endswith('/'+SELECTION.as_posix())]
+        if recorded!=([selection.relative_to(mods.parent).as_posix()] if selection else []):
+            raise ValueError('Active BuildSelection provider changed since conversion')
+        providers = {(rel,key,item.get('recovered_osds',{}).get(rel)) for _,item in projects.values()
+                     for rel,key in item.get('external_osds',{}).items()}
+        for rel,key,recovered in providers:
+            try:
+                current = external_osd(mods,rel)
+            except MissingProvider:
+                if recovered==key and (mods.parent/key).relative_to(mods).as_posix() in hashes:
+                    continue
+                raise
+            if recovered or current!=mods.parent/key:
+                raise ValueError(f'Active external OSD provider changed for {rel}')
     for key,digest in hashes.items():
         path = mods/key
         if not path.exists():
@@ -65,8 +82,13 @@ def collect(groups):
                 raise ValueError(f'Duplicate project {name}')
             names.add(key)
             path,assets = project_files(group,item)
+            variant = item['source'].get('variant_output')
+            if variant is not None and variant!=path:
+                raise ValueError(f'Variant destination changed for {name}')
             if path in targets:
-                raise ValueError(f'Game output conflict between {targets[path]} and {name}')
+                previous = projects[targets[path]][1]['source']
+                if variant!=path or previous.get('variant_output')!=path:
+                    raise ValueError(f'Game output conflict between {targets[path]} and {name}')
             targets[path] = name
             projects[name] = group,item
             for relative,asset in assets.items():
@@ -83,9 +105,7 @@ def apply_rerun(sources,hashes,paths,group):
         if hashes.get(key)!=digest:
             raise ValueError(f'Rerun used a different input: {key}')
     def identity(item):
-        source = {k:v for k,v in item['source'].items()
-                  if k not in ('calf_fit','accessory_fit','tunic_fit')}
-        return source,item['output'],item['zaps'],item.get('external_osds',{})
+        return source_identity(item['source']),item['output'],item['zaps'],item.get('external_osds',{})
     for name,(_,item) in replacements.items():
         if name not in sources or identity(item)!=identity(sources[name][1]):
             raise ValueError(f'Incompatible rerun for {name}')
@@ -105,7 +125,7 @@ def merge(groups,out,title,expected,reruns=()):
         apply_rerun(sources,hashes,paths,group)
     if len(sources)!=len(expected) or len(expected)!=len({e['slider_set'] for e in expected}):
         raise ValueError('Unexpected project count')
-    check_inputs(mods,hashes)
+    check_inputs(mods,hashes,sources)
     projects = {}
     for entry in expected:
         name = entry['slider_set']

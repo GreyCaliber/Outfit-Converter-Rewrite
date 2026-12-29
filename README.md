@@ -1,10 +1,32 @@
 # Devourment 3BA garment inspection
 
-**Start with [HANDOFF.md](HANDOFF.md)** for the verified baseline, deployment status, remaining checks and archive guidance. See the [archive index](archive/README.md) for earlier experiments and reports.
+**Start with [HANDOFF.md](HANDOFF.md)** for the installed Yuriana OBody version, before-and-after views and open issues. For multi-set OSPs start with [Large packs](#large-packs). See the [archive index](archive/README.md) for earlier experiments and reports.
+
+## Drag and drop
+
+Close MO2 for automatic installation. Drag one or more **original mod folders directly under the configured JOJ mods directory** onto [Convert Outfits.bat](Convert%20Outfits.bat). Each folder needs `CalienteTools/BodySlide/SliderSets`. The launcher uses Python on PATH, NumPy, SciPy, Node and bundled Nifly. It leaves originals alone. Keep them enabled for textures, plugins and other assets.
+
+Each successful folder becomes `[NoDelete] DV <mod name>` at the bottom of the active profile's left pane, above Overwrite. The last successful folder has highest priority. In BodySlide filter by `DV <mod name>`. Project names have a short stable prefix unique to the source folder. Check **Build Morphs** and build one version per destination. The BAT installs BodySlide projects only. It does not build game meshes or create presets.
+
+* If MO2 is open during installation, close it and drop the printed `reports\drop_<timestamp>` folder onto the same BAT. Resume one report at a time. Start over from the original folder after changing code or presets.
+* Start with `issues.json` for exclusions that need attention. `skipped.json` also lists first-person outputs and bare hands or feet kept original. `repairs.json` lists automatically recovered OSD providers and empty slider references removed from the working copy. Eligible sets can still install. Check for shared game paths across different mods separately. A worker failure withholds the whole folder. See `failure.txt`, group logs and `pack/group*/errors.json`.
+* Each `ready_*` folder holds the review index, project files and ZIP. Before installation the launcher saves `modlist.before.txt`. A managed replacement retains the previous output under `previous-mod/`. Existing hand conversions, edited outputs and updates that would drop project files are blocked. Keep `dv-rewrite.json` in managed mods.
+* The launcher recognizes common CBBE and 3BA body targets. It checks neutral geometry before applying zaps. For partial bodies it fits clothing to CBBE 3BA's SE 3BBB Amazing reference, then exports and audits the original body fragment separately. Eligible standalone accessories use the same virtual reference. Use a curated manifest for custom references or a specific subset of variants, including the existing Yuriana pack. CBBE conversion preserves the original mesh and physics weights.
+
+* For a shared game path the launcher keeps each eligible variant as a separate project. Open `variants.json` in the drop report for the output paths and exact project names. Choose **one per path** during Batch Build. The launcher does not choose a default.
+* For supported standalone gauntlets and footwear, the launcher checks hand and foot labels against their neutral position. It preserves matching shapes with their native slider records and zaps while fitting the surrounding clothing. Check the assembled result in BodySlide. Offline scores use the virtual reference, which ends at the wrists and ankles. Pure hand or foot replacers are excluded.
+
+Optional checks from PowerShell, replacing the example folder as needed.
+
+```powershell
+$mod = 'D:\Modlists\JOJ\mods\Knight - Errant Armor Set (HDT-SMP) - 3BA'
+python -B drop_mods.py --scan "$mod"
+python -B drop_mods.py --offline "$mod"
+```
 
 ## Batch 7 · Local fit checks and compact batch review
 
-Use this path for new projects. The batch pass uses one algorithm across all nine pilot projects. No project or piece names, mesh hashes or numbered vertex references select the fitting behavior. The previously tuned builds are separate benchmarks.
+Use this path for the pilot or small manifests with unique output filenames. The batch pass uses one algorithm across all nine pilot projects. No project or piece names, mesh hashes or numbered vertex references select the fitting behavior. The previously tuned builds are separate benchmarks.
 
 ```powershell
 python -B -m unittest discover -s tests
@@ -15,35 +37,50 @@ python -B batch_review.py reports\<fit_run> reports\<transfer_run>
 
 The first batch command is only needed for side-by-side viewers. The second creates the BodySlide mod, ZIP and scores on its own. Run the review command with only the fit folder for a compact searchable index without the large HTML mesh previews. Open `index.html` in the fit folder. The full viewer compares the transfer and the serialized fit using the same body, then shows the fitting without the body. You can substitute the previous fit folder for the transfer folder to compare two builds with matching sources. If the saved zaps changed, both columns use the new selections, including linked toggles. An earlier hidden piece may only have transfer motion. The index scores still compare against transfer. The saved projects have the **DV Batch 7 - Preview** group. Only build one version of a given outfit because earlier versions have the same game destinations.
 
-For a different list use `python -B batch.py path\to\manifest.json` and optionally add `--transfer` after the file name. Use an `outfits` array of objects with `osp` relative to the configured mods folder and the exact `slider_set` from the OSP, as in `pilot/inputs.json`. Reference, presets, groups and MO2 root still come from the pilot configuration. Split large lists into manageable batches with unique slider set names, OSP filenames and ShapeData folders. Each run is independent and uses the same preview namespace. Keep its named groups and outputs separate from other runs. The runner logs individual failures in `errors.json`, keeps processing other projects, and withholds the ZIP when errors remain.
+For a different list use `python -B batch.py path\to\manifest.json` and optionally add `--transfer` after the file name. Use an `outfits` array of objects with `osp` relative to the configured mods folder and the exact `slider_set` from the OSP, as in `pilot/inputs.json`. Reference, presets, groups and MO2 root still come from the pilot configuration. Use the grouped runner below when several sets share an OSP. Ordinary batch runs share the Batch 7 preview namespace. Keep its named groups and outputs separate from other runs. The runner logs individual failures in `errors.json`, keeps processing other projects, and withholds the ZIP when errors remain.
 
 ### Large packs
 
-Standalone hand meshes that bind to the thigh below the wrist keep their native finger motion. For targeted reruns, `accessory_fit: true` adds a second clearance check for thigh panels or small collars, including an edge limit against transfer. Use `tunic_fit: true` for a long outer tunic overlapping a separate lower layer. This checks the rear layer order against rest and samples the front of the expanded belly. Inspect the sides and underside manually. Both options are per manifest entry.
-
-For multi-set OSPs with unique source NIF filenames, use bounded groups. Each worker writes a separate project OSP named from the source NIF. The original game paths and the shared ShapeData folder names within the preview namespace are retained.
+Run from the project root on Windows with Python, NumPy, SciPy, Node and the bundled Nifly dependency. Put the manifest in a new JSON file. The example uses `reports\pack.json`. The runner uses a sibling folder with the same stem and processes up to eight projects per group.
 
 ```powershell
 python -B pack_run.py reports\pack.json --prefix "DV Example - " --jobs 2
 python -B pack_merge.py reports\pack\plan.json reports\pack_ready
+python -B batch_review.py reports\pack_ready --brief --limit 3
 ```
 
-Add `--resume` to the first command after an interruption. Completed groups of eight with matching manifests and prefixes are reused. Interrupted groups get a new directory. The merge verifies the input hashes and rejects conflicting game destinations or package files. Use separate manifests and prefixes for mutually exclusive variants. Keep the preview offline until you have checked existing BodySlide projects targeting the same paths.
+* Use a unique Windows filename prefix. By default each OSP takes its filename from the source NIF. For conflicting basenames the launcher sets `unique_osp` to true. For collisions inside ShapeData it sets `unique_folder` to true. Both derive stable names from the slider set. In a manual manifest, mark every member of a shared destination with the same `variant_output` (case-folded OutputPath/OutputFile with forward slashes). Merge still rejects unmarked conflicts and duplicate assets.
+* Add `--resume` to the first command after interruption. A matching group must have project assets, review files and matching source hashes and providers. New workers also save SHA-256 hashes for each OSP, NIF and OSD. Older groups lack these output hashes. Incomplete groups get a new attempt folder. Changes to fitting code or preset fixtures require a fresh run.
+* Merge into a new folder. Merge checks recorded inputs, the active BuildSelection and external OSD providers, project identities and output conflicts. Only referenced project assets and the generated group enter the archive. Check existing game destinations in MO2 before enabling a preview. The commands leave MO2 and game meshes untouched.
 
-For pieces without an embedded body, add `body_source` to the manifest entry. Its value is another entry with the original matching body OSP and slider set. This body supplies the transfer and review surface. Only the original accessory shapes are exported. A nonstandard embedded body target can be selected with `body_target`. Check its correspondence separately. Set `calf_fit` to true for a targeted leg rerun. The correction fades out at the ankle and thigh, with a six-view check against the preceding fit. The source mesh, texture cuts and physics still need visual review.
+#### Manifest options
+
+Each entry in `outfits` needs `osp` and `slider_set` as in [pilot/inputs.json](pilot/inputs.json). Omit unused options.
+
+| Field | Use |
+| --- | --- |
+| `body_source` | For a standalone accessory, supply a nested object with the original matching body's `osp` and `slider_set`. The body supplies the fitting and review surface. Only the original accessory shapes are exported. Fingers anchored to a thigh below the wrist retain native motion. |
+| `partial_source` | Supply a full matching source body entry for an outfit with an embedded body fragment. Keep the fragment in the exported project. |
+| `body_target` | Select a nonstandard embedded body by its OSP shape target. Verify its correspondence separately. |
+| `calf_fit` | Set to `true` to check leg clearance, fading near the ankle and thigh. |
+| `accessory_fit` | Set to `true` for a second pass on thigh panels or small collars with an edge limit against transfer. |
+| `tunic_fit` | Set to `true` for a long outer tunic over a separate lower layer. Check rear layer order and the expanded belly. Inspect the sides and underside manually. |
+
+#### Review and targeted reruns
 
 ```powershell
-python -B batch.py pack.json --brief
-python -B batch_review.py reports\<run> --brief --limit 3
-python -B batch_review.py reports\<run> --select 2 3
-python -B batch.py reports\<run>\selected.json --brief
+python -B batch_review.py reports\pack_ready --select 2 3
+python -B pack_run.py reports\pack_ready\selected.json --prefix "DV Example - " --jobs 2
 ```
 
-Use the first command for the full pack. It runs the normal fit and export, limits console output to counts and up to five errors or review items, and saves individual error traces. The second command reuses existing scores without loading meshes. It also works on a partially completed fit with saved progress. Read the final summary again when the run finishes.
+The selection uses one-based IDs from that run. Edit the selected entries before running them if you need different fit options. To incorporate the rerun, copy the original plan next to it, append the new group paths to a `reruns` array relative to the plan, and update the corresponding `outfits` entries to the final options. For this example the first rerun path is `../pack_ready/selected/group001`. Merge the updated plan into a fresh folder. Reruns apply in list order. Only the three fit switches above may differ in a source entry. The source files, saved zaps, providers and output paths must agree.
 
-* `triage.json` keeps all fitted project IDs, local repairs, warnings, transparency reminders, 150% peaks over 5% and errors. The highest view through 100% includes the piece contributing the most near-occluded pixels. The percentage is for the whole outfit. Transparency and a 150% peak alone are reminders. Aggregate checks and regressions still cover all sampled poses.
-* `review_queue.json` lists fitted projects flagged for review. Inspect one representative per group before changing shared rules. Failed builds stay in the error log. Review flags are estimates, especially for transparent items and intentional openings.
-* Use the last two commands to select IDs from the same report and rerun only those projects after a change. This writes a fresh preview and leaves the full pack intact. The next build reads current zap selections again. Use the same group and project names only once in MO2.
+For a small list without shared OSP filenames, `python -B batch.py pack.json --brief` runs a single batch with compact output. A standalone batch can also rerun a selected manifest under the Batch 7 prefix. Read `errors.json` and individual error traces if projects fail.
+
+* `python -B batch_review.py reports\pack_ready --brief` reuses saved scores without loading meshes. It can also inspect a worker folder with saved progress. Recheck when the worker finishes.
+* `triage.json` records IDs, repair information, warnings, transparency reminders, 150% peaks over 5% and errors. The highest view through 100% names the largest contributor to near-occlusion. The percentage covers the whole outfit. Transparency and a 150% peak alone are reminders. Regression checks include stress poses.
+* `review_queue.json` contains flagged projects. Inspect a representative example before changing shared rules. Projection scores can mislead on tiny accessories, transparent areas and intentional openings.
+* `python -B batch_review.py reports\updated reports\pack_ready --views 2 3` writes a full searchable index with interactive comparisons only for those IDs. Use two completed runs with matching source files. Omit `--views` to generate every viewer. Running the index command without the comparison folder replaces the index with an unlinked summary. For standalone items the viewer reloads the matching body and checks its source hashes.
 
 ### Advisory geometry checks
 
@@ -57,10 +94,12 @@ The linked `geometry<number>.json` records only poses with findings, using the o
 
 ### What the pass does
 
-* Isolate the requested set inside a multi-project OSP. For external OSD files the portable MO2 instance checks overwrite first, then enabled mods in the selected profile's `modlist.txt` from top to bottom. Each project keeps its provider through export and audit, records the winning paths in `external_osds` and embeds referenced records locally. A missing enabled provider fails that project. Standalone fixtures without a ModOrganizer.ini still require one unique match. Explicit source projects continue to use the manifest paths.
-* Invert translation-only skin offsets for fitting, retain the original NIF and work in displacement vectors. Rotated or scaled skin transforms fail explicitly.
+* Isolate the requested set inside a multi-project OSP. For external OSD files the portable MO2 instance checks overwrite first, then enabled mods in the selected profile's `modlist.txt` from top to bottom. Each project keeps its provider through export and audit, records the winning paths in `external_osds` and embeds referenced records locally. When an external hand or foot OSD is absent for a standalone item, check the original mod for at least two distinct local OSDs with identical geometry, transforms, slider assignments and requested record bytes. Refuse conflicting records. Record the provider in `recovered_osds` and fingerprint the evidence. Other missing providers still block the project. Standalone fixtures without a ModOrganizer.ini still require one unique match. Explicit source projects continue to use the manifest paths.
+* Handle translation, proper rotation and positive uniform scale. Convert rest points and displacements into a shared coordinate system, then return changed displacements to the original skin coordinates. Preserve the original NIF and unchanged records. Allow float32 round-trip error for transformed displacements. Reject shear, reflection and invalid scale.
+* Inspect shapes containing “Body” outside recognized body targets. Preserve untextured virtual body helpers, check garment textures and proximity to the reference, and flag ambiguous skin for review. Treat first-person names and output paths as original-only, including a standalone 1st suffix.
+* Ignore an empty external Hands or Feet data element only for ordinary sliders with a matching record name and populated data for another target. Keep the slider and its populated records. Empty zaps and other ambiguous references still fail.
 * For offline fitting, scoring and comparisons, fill missing preset sliders from the project's exported OSP defaults at each actor weight endpoint. Explicit values, including zero, take precedence. Resolve base and merged presets independently before interpolation. Additive profiles apply Winterweight once to the resolved base. Each project's `pose_defaults` in `build.json` records nonzero percentages for supported position sliders, including hidden controls. Both viewer columns use the current project's defaults. Regenerating a viewer leaves previously saved scores unchanged.
-* Read saved zap selections, including linked hidden toggles. Original, Rewrite and earlier stages supply defaults in that order, followed by Batch 1 through Batch 7 in ascending order. Transfer shared body motion, handle coincident alternate bodies, and preserve hidden NIF utility shapes. Only pieces visible with those choices get the extra clearance pass. A different zap combination can expose transfer-only pieces.
+* Read saved zap selections, including linked hidden toggles. Original, Rewrite and earlier stages supply defaults in that order, followed by Batch 1 through Batch 7 in ascending order and then the requested pack prefix. Transfer shared body motion, handle coincident alternate bodies, and preserve hidden NIF utility shapes. Only pieces visible with those choices get the extra clearance pass. A different zap combination can expose transfer-only pieces.
 * Sample vertices, face centers and extra points on wide triangles. Fit a shared set of slider edits from the preset poses, taper changes far from the body and diffuse abrupt neighboring corrections. Check seam gaps and edge extension at 29 sampled poses. Reduce ordinary edits and growth edits separately if an edge exceeds its budget. The growth pass covers Giant Belly, Vore Prey Belly and left and right Breast Vore.
 * Look for narrow center sections with two attachment points on a visible mesh. The left and right Breast Vore reference fields locate the chest in the neutral mesh. Carry slider motion between the two ends, with extra curvature for long edges. Recheck seams and edge growth at all 29 poses. The pass skips uncertain shapes, including connectors without two supports in the same mesh.
 * In `fit` under each piece, `bridge.front_percent` records the percentage of projected center pixels visible against skin before and after the proposed change, at full gain and actor weight for each preset. This front view includes deep occlusion. Require a gain of at least five percentage points on one preset, positive mean improvement and no drop over two points. A `skipped` reason means the previous fit was retained. Check attachment, thickness and texture stretch visually. Other garment layers are excluded from this measurement.
@@ -76,4 +115,4 @@ The linked `geometry<number>.json` records only poses with findings, using the o
 * On a long hip wrap or full upper panel, probe moving skin at garment vertices and triangle centers for Vore Prey Belly or paired side growth. Smooth ordinary rear motion on the wrap. Skip partially zapped panels and competing layers with substantial motion. Limit the extra edge growth against transfer. The `panel.near` log counts shallow intersections on that piece alone across six views, including both sides. Require at least a 20% reduction overall and veto individual views with losses above the pixel tolerance. The upper-panel check includes both sides together through 150%.
 * Compare exported garments against uncorrected transfer on the same body from five angles. Each `review` array in `build.json` contains transfer near-occlusion, transfer visible area, fit near-occlusion and fit visible area, in percent. The preset set includes calibration poses and intermediate checks. Growth overrides are 40, 100 and 150 percent on full Plus. The loss group uses the two primary profiles. Scores treat materials as opaque. They can miss deep penetration, gaps, detached straps, layer conflicts and physics. Use the index to prioritize visual checks.
 
-The nine-project pilot and ten additional 3BA outfits are offline previews. The source body must use the current supported naming and structure, with a single local OSD and compatible reference. Large production runs and in-game physics remain unverified.
+The Yuriana OBody run verified 662 outfit projects and a separate matching body. Each input needs one local OSD and a compatible reference. Bikisguard is the only experimental CBBE case in that pack. Broad CBBE compatibility, OBody behavior and in-game physics remain unverified.

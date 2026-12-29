@@ -30,7 +30,8 @@ def group_path(root,index,entries,prefix):
             return dest,False
         if not (dest/'triage.json').is_file() or not (dest/'inputs.json').is_file():
             continue
-        from pack_merge import collect,check_inputs,fixture
+        from assets import fixture
+        from pack_merge import collect,check_inputs
         try:
             projects,hashes,_ = collect([dest])
             items = [item for _,item in projects.values()]
@@ -38,7 +39,7 @@ def group_path(root,index,entries,prefix):
                 continue
             if any(i['output']['slider_set']!=prefix+i['source']['slider_set'] for i in items):
                 continue
-            check_inputs(Path(fixture('inputs.json')['mods_root']),hashes)
+            check_inputs(Path(fixture('inputs.json')['mods_root']),hashes,projects)
         except (OSError,ValueError,KeyError,ParseError):
             # An interrupted write can leave partial JSON, XML or project data.
             continue

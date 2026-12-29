@@ -12,7 +12,7 @@ import numpy as np
 from assets import ROOT, NifFile, fixture, pose_defaults, project
 from bodyslide import read_choices
 from imperial import export
-from stage1 import audit, convert, files
+from stage1 import audit, convert, convert_body, files
 from stage3 import package
 
 PREFIX = 'DV Batch 7 - '
@@ -33,7 +33,13 @@ def zap_state(node,selected):
     return result
 
 
-def prepare(mods,ref,defaults,choices,entry,hashes,*,external=None,project_prefix=PREFIX):
+def ground_plane(m):
+    """Wide, flat simulation floors below the feet are not wearable fabric."""
+    x,y,z = m.vertices.T
+    return z.max()<4 and np.ptp(z)<.01 and np.ptp(x)>80 and np.ptp(y)>80
+
+
+def prepare(mods,ref,defaults,choices,entry,hashes,*,external=None,project_prefix=PREFIX,fragments=None):
     name = entry['slider_set']
     node,nif = files(mods,entry)
     selected = {}
@@ -42,11 +48,21 @@ def prepare(mods,ref,defaults,choices,entry,hashes,*,external=None,project_prefi
                    'DV Batch 3 - ','DV Batch 4 - ','DV Batch 5 - ','DV Batch 6 - ',PREFIX,project_prefix):
         selected.update(choices.get(prefix+name,{}))
     zaps = zap_state(node,selected)
-    original,parts = project(entry,mods,hashes,choices=zaps,invalid_rows={},external=external)
+    recovered = {}
+    original,parts = project(entry,mods,hashes,choices=zaps,invalid_rows={},external=external,
+                             recovered=recovered)
+    if 'recovered_osds' in entry and entry['recovered_osds']!=recovered:
+        raise ValueError('External provider changed after discovery. Scan the source again.')
     if original is None:
         original,_ = project(entry['body_source'],mods,hashes,external=external)
         if original is None:
             raise ValueError('Standalone pieces require an original body reference')
+    embedded = original
+    if entry.get('partial_source'):
+        if entry.get('body_source') or fragments is None:
+            raise ValueError('Partial fitting requires an embedded body')
+        fragments.append(convert_body(ref,embedded))
+        original,_ = project(entry['partial_source'],mods,hashes,external=external)
     changed = {s.get('name'):defaults[s.get('name')] for s in node.findall('Slider')
                if s.get('name') in original.morphs and s.get('name') in defaults
                and defaults[s.get('name')] != (s.get('small'),s.get('big'))}
@@ -56,20 +72,27 @@ def prepare(mods,ref,defaults,choices,entry,hashes,*,external=None,project_prefi
                 double=bool(shapes[s.text].shader.properties.Shader_Flags_2&16),
                 alpha=bool(shapes[s.text].alpha_property)) for s in node.findall('Shape')}
     # Coincident alternate physics bodies share reference motion but retain their zaps.
-    copies = {m.name for m in parts if np.array_equal(m.vertices,original.vertices)
-              and np.array_equal(m.faces,original.faces)}
-    cloth = [m for m in parts if m.name not in copies and not meta[m.name]['hidden']]
+    copies = {m.name for m in parts if np.array_equal(m.vertices,embedded.vertices)
+              and np.array_equal(m.faces,embedded.faces)}
+    native = set(entry.get('native_parts',()))
+    if native and (not entry.get('body_source') or not native<={m.name for m in parts}):
+        raise ValueError('Native hand or foot targets changed')
+    cloth = [m for m in parts if m.name not in (copies|native) and not meta[m.name]['hidden']
+             and not ground_plane(m)]
+    if not cloth:
+        raise ValueError('No wearable pieces')
     result,stats,_,_ = convert(ref,original,cloth,standalone=bool(entry.get('body_source')))
-    body = result[0]
+    body = fragments[0] if fragments else result[0]
     converted = {m.name:m for m in result[1:]}
     for m in parts:
         if m.name in copies:
             other = replace(m,morphs={**m.morphs,**{k:body.morphs[k] for k in ref.morphs}})
             other.active = m.active.copy()
             converted[m.name] = other
-    baseline = [body]+[converted.get(m.name,m) for m in parts]
+    baseline = [result[0]]+[converted.get(m.name,m) for m in parts]
     visible = [m.name for m in cloth if m.active.any()]
     return baseline,dict(source=entry,defaults=changed,zaps=zaps,visible=visible,shapes=meta,
+                         recovered_osds=recovered,
                          pose_defaults=pose_defaults(node,changed),
                          alternate_bodies=sorted(copies),transfer=stats)
 
@@ -94,8 +117,9 @@ def run(entries,out,transfer_only=False,brief=False,*,prefix=PREFIX,split_sets=F
                 raise ValueError('Duplicate slider set name')
             # Pin each external provider through fitting, export and readback.
             external = {}
+            fragments = []
             baseline,item = prepare(mods,ref,defaults,choices,entry,hashes,external=external,
-                                    project_prefix=prefix)
+                                    project_prefix=prefix,fragments=fragments)
             meshes = baseline
             if not transfer_only:
                 from shared_fit import fit
@@ -105,10 +129,13 @@ def run(entries,out,transfer_only=False,brief=False,*,prefix=PREFIX,split_sets=F
                                          transparent=transparent,double=double,calves=entry.get('calf_fit',False),
                                          accessories=entry.get('accessory_fit',False),
                                          tunic=entry.get('tunic_fit',False))
-            written = meshes[1:] if entry.get('body_source') else meshes
+            serialized = fragments+meshes[1:] if fragments else meshes
+            written = meshes[1:] if entry.get('body_source') else serialized
             saved,repairs = export(entry,mods,work,written,prefix=prefix,split_sets=split_sets,
                                    zap_defaults=item['zaps'],defaults=item['defaults'],external=external)
-            body,parts = audit(mods,entry,work,saved,item['zaps'],meshes,external=external)
+            body,parts = audit(mods,entry,work,saved,item['zaps'],serialized,external=external)
+            if fragments:
+                body = meshes[0]
             item['external_osds'] = {rel.as_posix():path.relative_to(mods.parent).as_posix()
                                      for rel,path in external.items()}
             if pose_defaults(files(work,saved)[0]) != item['pose_defaults']:

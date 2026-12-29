@@ -4,7 +4,7 @@ from collections import Counter
 from html import escape
 import json
 from pathlib import Path
-from assets import ROOT, fixture, pose_defaults, project, weights
+from assets import ROOT, fixture, pose_defaults, project, source_identity, weights
 from cassandra import pack
 from stage1 import files
 
@@ -52,8 +52,8 @@ def inspection(item):
     return sorted(views)
 
 
-def viewer(out,source,item,baseline,file):
-    if item['source']!=baseline['source']:
+def viewer(out,source,item,baseline,file,inputs):
+    if source_identity(item['source'])!=source_identity(baseline['source']):
         raise ValueError('Transfer inputs differ')
     changed = item['zaps']!=baseline['zaps'] or item['visible']!=baseline['visible']
     # Explicitly override even the hidden linked zaps in the old OSP.
@@ -65,11 +65,15 @@ def viewer(out,source,item,baseline,file):
         body,garments = project(meta['output'],root/'mod',{},choices=choices)
         groups.append({m.name:m for m in garments})
     cfg = fixture('inputs.json')
-    if body is None:
+    if body is None or item['source'].get('partial_source'):
         # The fitting reference is external and must never be written into the accessory.
         from stage1 import convert_body
-        reference,_ = project(cfg['reference'],Path(cfg['mods_root']),{})
-        original,_ = project(item['source']['body_source'],Path(cfg['mods_root']),{})
+        hashes = {}
+        reference,_ = project(cfg['reference'],Path(cfg['mods_root']),hashes)
+        entry = item['source'].get('partial_source') or item['source']['body_source']
+        original,_ = project(entry,Path(cfg['mods_root']),hashes)
+        if any(inputs.get(key)!=value for key,value in hashes.items()):
+            raise ValueError('Standalone body reference changed since conversion')
         body = convert_body(reference,original)
         item = {**item,'shapes':{**item['shapes'],body.name:dict(double=False)}}
     defaults = pose_defaults(node)
@@ -97,8 +101,10 @@ def viewer(out,source,item,baseline,file):
     file.write_text(html,encoding='utf8')
 
 
-def build(out,source=None):
+def build(out,source=None,views=None):
     report = json.loads((out/'build.json').read_text())
+    if views is not None and (not source or any(i<1 or i>len(report['projects']) for i in views)):
+        raise ValueError('Viewer IDs require a comparison run and valid project numbers')
     if source:
         transfer = json.loads((source/'build.json').read_text())
         def sources(data):
@@ -109,9 +115,9 @@ def build(out,source=None):
             raise ValueError('Inputs differ')
     rows = []
     for i,(name,item) in enumerate(report['projects'].items(),1):
-        if source:
+        if source and (views is None or i in views):
             file = out/f'project{i}.html'
-            viewer(out,source,item,transfer['projects'][name],file)
+            viewer(out,source,item,transfer['projects'][name],file,report['inputs'])
             link = f'<a href="{file.name}">{escape(name)}</a>'
         else:
             link = escape(name)
@@ -142,7 +148,7 @@ def build(out,source=None):
             status += '</details>'
         cells = ''.join(f'<td>{metrics[key][0]:.2f} → <b>{metrics[key][2]:.2f}</b></td>'
                         for key in ('preset','loss','growth'))
-        row = f'<tr><td>{link}</td>{cells}<td>{status}</td></tr>'
+        row = f'<tr><td>#{i} · {link}</td>{cells}<td>{status}</td></tr>'
         rows.append((bool(flags),peak,row))
     html = """<!doctype html><html lang="en"><meta charset="utf-8">
 <title>Batch review</title><style>
@@ -245,10 +251,11 @@ if __name__=='__main__':
     parser.add_argument('--brief',action='store_true')
     parser.add_argument('--limit',type=int,default=5)
     parser.add_argument('--select',type=int,nargs='+')
+    parser.add_argument('--views',type=int,nargs='+',help='Build comparison viewers only for these IDs')
     args = parser.parse_args()
     if args.brief or args.select:
-        if args.limit<0 or args.source:
+        if args.limit<0 or args.source or args.views:
             parser.error('Brief mode requires a nonnegative limit and only one run')
         brief(args.out,args.limit,args.select)
     else:
-        build(args.out,args.source)
+        build(args.out,args.source,args.views)

@@ -11,7 +11,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
-from assets import ROOT, NifFile, fixture, osd_records, project, weights, external_osd
+from assets import ROOT, NifFile, fixture, osd_records, project, weights, external_osd, clean_data, transform_record
 from geometry import edges
 from bodyslide import read_choices, resolve_zaps, slider_groups
 
@@ -306,6 +306,7 @@ def sanitize(records, tree, sizes):
 
 def local_records(mods,node,src,*,external=None):
     """Bundle only the referenced external records alongside the local OSD."""
+    clean_data(node)
     data = node.findall('Slider/Data')
     filename, = {d.text.split(chr(92))[0] for d in data if d.get('local')=='true'}
     records = osd_records(src/filename)
@@ -342,7 +343,9 @@ def export(entry, mods, dest, meshes, *, prefix='Rewrite - ', zap_defaults=None,
     name = prefix + entry['slider_set']
     node.set('name',name)
     src = osp.parents[1]/'ShapeData'/node.findtext('DataFolder')
-    stem = prefix + src.name
+    # Stable within the pack even when worker boundaries or manifest order change.
+    tag = hashlib.sha256(entry['slider_set'].casefold().encode()).hexdigest()[:16]
+    stem = prefix + ('set-'+tag if entry.get('unique_folder') else src.name)
     node.find('DataFolder').text = stem
     original = src/node.findtext('SourceFile')
     target = dest/'CalienteTools/BodySlide'
@@ -371,10 +374,17 @@ def export(entry, mods, dest, meshes, *, prefix='Rewrite - ', zap_defaults=None,
                     raise ValueError(f'OSD name conflict {key}')
                 d = ET.SubElement(sliders[k],'Data',name=key,target=mesh.name,local='true')
                 d.text = osd.name+'\\'+key
-            records[d.text.rsplit('\\',1)[1]] = r
+            key = d.text.rsplit('\\',1)[1]
+            if mesh.to_global is not None:
+                if key in records and np.array_equal(transform_record(records[key],mesh.to_global),r):
+                    continue
+                r = transform_record(r,np.linalg.inv(mesh.to_global))
+            records[key] = r
     write_osd(folder/osd.name,records)
     # One OSP may contain dozens of independent sets sharing a ShapeData folder.
     filename = original.with_suffix('.osp').name if split_sets else osp.name
+    if entry.get('unique_osp'):
+        filename = 'set-'+tag+'.osp'
     path = target/'SliderSets'/(prefix+filename)
     path.parent.mkdir(parents=True,exist_ok=True)
     ET.indent(xml,space='    ')

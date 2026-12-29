@@ -3,11 +3,13 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 import numpy as np
 
-from assets import Mesh,project
+from assets import Mesh,project,source_identity
+from batch_review import build
 from imperial import dense,encode
 from pack_merge import apply_rerun,collect,read
 from pack_run import group_path
@@ -41,6 +43,9 @@ class PackTests(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        config = patch('assets.fixture',return_value={'mods_root':str(self.root/'mods')})
+        config.start()
+        self.addCleanup(config.stop)
 
     def group(self,i,name,path):
         group = self.root/f'group{i:03}'
@@ -81,6 +86,22 @@ class PackTests(unittest.TestCase):
         self.assertFalse(done)
         self.assertNotEqual(dest,g)
 
+    def test_variants_require_matching_explicit_destinations(self):
+        a = self.group(1,'A','meshes/armor')
+        b = self.group(2,'B','MESHES/ARMOR')
+        def mark(group,key,path):
+            progress = read(group/'progress.json')
+            progress[key]['source']['variant_output'] = path
+            (group/'progress.json').write_text(json.dumps(progress))
+        mark(a,'A','meshes/armor/top')
+        with self.assertRaisesRegex(ValueError,'Game output conflict'):
+            collect([a,b])
+        mark(b,'B','meshes/armor/top')
+        self.assertEqual(len(collect([a,b])[2]),6)
+        mark(b,'B','meshes/armor/other')
+        with self.assertRaisesRegex(ValueError,'Variant destination changed'):
+            collect([a,b])
+
     def test_merge_rejects_game_collisions_and_changed_inputs(self):
         a = self.group(1,'A','meshes/armor')
         b = self.group(2,'B','MESHES/ARMOR')
@@ -89,6 +110,48 @@ class PackTests(unittest.TestCase):
         (b/'inputs.json').write_text(json.dumps({str(self.root/'original'):'new hash'}))
         with self.assertRaisesRegex(ValueError,'Inconsistent'):
             collect([a,b])
+
+    def test_resume_checks_active_providers(self):
+        g = self.group(1,'A','mesh')
+        (self.root/'ModOrganizer.ini').write_text('selected_profile=@ByteArray(Test)\n')
+        order = self.root/'profiles/Test/modlist.txt'
+        order.parent.mkdir(parents=True)
+        rel = 'CalienteTools/BodySlide/ShapeData/Ref/ext.osd'
+        for name in ('a','b'):
+            path = self.root/'mods'/name/rel
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b'data')
+        progress = read(g/'progress.json')
+        progress['A']['external_osds'] = {rel:'mods/a/'+rel}
+        (g/'progress.json').write_text(json.dumps(progress))
+        def reusable():
+            return group_path(self.root,1,[dict(slider_set='A')],'DV ')[1]
+        order.write_text('+a\n+b\n')
+        self.assertTrue(reusable())
+        order.write_text('+b\n+a\n')
+        self.assertFalse(reusable())
+        order.write_text('+a\n+b\n')
+        (self.root/'mods/a/CalienteTools/BodySlide/BuildSelection.xml').write_text('<BuildSelection/>')
+        self.assertFalse(reusable())
+
+    def test_viewer_selection_and_source_identity(self):
+        source = dict(slider_set='A',body_source={'osp':'ref'})
+        self.assertEqual(source_identity(dict(source,calf_fit=True,tunic_fit=True)),source)
+        self.assertNotEqual(source_identity(dict(source,body_source={'osp':'new'})),source)
+        projects = {}
+        for name in ('A','B'):
+            projects[name] = dict(fit={},flags=[],review_file='review.json',
+                                  review={key:[0]*4 for key in ('preset','loss','growth')})
+        (self.root/'review.json').write_text('{}')
+        (self.root/'build.json').write_text(json.dumps(dict(projects=projects,inputs={})))
+        with patch('batch_review.viewer') as viewer:
+            build(self.root,self.root,[2])
+            self.assertEqual(viewer.call_count,1)
+            html = (self.root/'index.html').read_text(encoding='utf8')
+            self.assertIn('project2.html',html)
+            self.assertNotIn('project1.html',html)
+            with self.assertRaises(ValueError):
+                build(self.root,self.root,[3])
 
     def test_missing_assets_and_changed_inputs_cannot_resume(self):
         group = self.group(1,'A','mesh')
@@ -145,6 +208,9 @@ class PackTests(unittest.TestCase):
         group = self.group(1,'A','mesh')
         with self.assertRaisesRegex(ValueError,'embedded body'):
             project(dict(osp='BodySlide/SliderSets/A.osp',slider_set='DV A'),group/'mod',{})
+        with self.assertRaisesRegex(ValueError,'Unknown body target'):
+            project(dict(osp='BodySlide/SliderSets/A.osp',slider_set='DV A',body_target='missing'),
+                    group/'mod',{})
 
     def test_body_projection_matches_accessory_fit(self):
         v = np.array([[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]])

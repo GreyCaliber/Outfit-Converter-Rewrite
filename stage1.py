@@ -134,7 +134,10 @@ def audit(mods, entry, dest, saved, zaps, result, *, external=None):
     for expected,actual in zip(result,[body,*cloth],strict=True):
         assert actual.name==expected.name and np.array_equal(expected.active,actual.active)
         for k in expected.morphs.keys() | actual.morphs.keys():
-            if not np.array_equal(dense(expected,k),dense(actual,k)):
+            a,b = dense(expected,k),dense(actual,k)
+            if expected.to_global is not None and np.allclose(a,b,rtol=3e-7,atol=2e-7*max(1,np.abs(a).max())):
+                continue
+            if not np.array_equal(a,b):
                 raise ValueError(f'Changed record {actual.name} / {k}')
     return body,cloth
 
