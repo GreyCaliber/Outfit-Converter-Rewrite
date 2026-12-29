@@ -304,20 +304,24 @@ def sanitize(records, tree, sizes):
     return result
 
 
-def local_records(mods,node,src):
+def local_records(mods,node,src,*,external=None):
     """Bundle only the referenced external records alongside the local OSD."""
     data = node.findall('Slider/Data')
     filename, = {d.text.split(chr(92))[0] for d in data if d.get('local')=='true'}
     records = osd_records(src/filename)
     folders = {s.get('target'):s.get('DataFolder') for s in node.findall('Shape')}
     cache = {}
+    if external is None:
+        external = {}
     for d in data:
         if d.get('local')=='true':
             continue
         file,key = d.text.rsplit(chr(92),1)
         rel = Path('CalienteTools/BodySlide/ShapeData')/folders[d.get('target')]/file
         if rel not in cache:
-            cache[rel] = osd_records(external_osd(mods,rel))
+            if rel not in external:
+                external[rel] = external_osd(mods,rel)
+            cache[rel] = osd_records(external[rel])
         record = cache[rel][key]
         if key in records and not np.array_equal(records[key],record):
             raise ValueError(f'External OSD name conflict {key}')
@@ -327,7 +331,8 @@ def local_records(mods,node,src):
     return filename,records
 
 
-def export(entry, mods, dest, meshes, *, prefix='Rewrite - ', zap_defaults=None, defaults=None):
+def export(entry, mods, dest, meshes, *, prefix='Rewrite - ', zap_defaults=None, defaults=None,
+           external=None, split_sets=False):
     osp = mods/entry['osp']
     xml = ET.parse(osp)
     node, = [s for s in xml.getroot().findall('SliderSet') if s.get('name')==entry['slider_set']]
@@ -346,9 +351,9 @@ def export(entry, mods, dest, meshes, *, prefix='Rewrite - ', zap_defaults=None,
     shutil.copyfile(original,folder/original.name)
     with NifFile(str(original)) as nif:
         sizes = {sh.name:len(sh.verts) for sh in nif.shapes}
-    filename,records = local_records(mods,node,src)
+    filename,records = local_records(mods,node,src,external=external)
     osd = src/filename
-    repairs = sanitize(records, node, sizes)
+    repairs = sanitize(records,node,{s.get('target'):sizes[s.text] for s in node.findall('Shape')})
     sliders = {s.get('name'):s for s in node.findall('Slider')}
     for key, (small, big) in (defaults or {}).items():
         sliders[key].attrib.update(small=small, big=big)
@@ -368,14 +373,21 @@ def export(entry, mods, dest, meshes, *, prefix='Rewrite - ', zap_defaults=None,
                 d.text = osd.name+'\\'+key
             records[d.text.rsplit('\\',1)[1]] = r
     write_osd(folder/osd.name,records)
-    path = target/'SliderSets'/(prefix+osp.name)
+    # One OSP may contain dozens of independent sets sharing a ShapeData folder.
+    filename = original.with_suffix('.osp').name if split_sets else osp.name
+    path = target/'SliderSets'/(prefix+filename)
     path.parent.mkdir(parents=True,exist_ok=True)
     ET.indent(xml,space='    ')
     xml.write(path,encoding='utf-8',xml_declaration=True)
     readback = osd_records(folder/osd.name)
     if list(readback)!=list(records) or any(not np.array_equal(readback[k], v) for k,v in records.items()):
         raise ValueError('OSD round trip failed')
-    return dict(osp=path.relative_to(dest).as_posix(), slider_set=name), repairs
+    saved = dict(osp=path.relative_to(dest).as_posix(), slider_set=name)
+    if entry.get('body_source'):
+        saved['standalone'] = True
+    if 'body_target' in entry:
+        saved['body_target'] = entry['body_target']
+    return saved, repairs
 
 
 def build(out):

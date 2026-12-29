@@ -5,11 +5,69 @@ import numpy as np
 
 from assets import Mesh
 from imperial import encode
-from layers import fit_belts, fit_layers, fit_waist, order
+from layers import cover_rear, fit_belts, fit_layers, fit_waist, order, restore_inner_bands
 from shared_fit import average, guard
 
 
 class LayerTests(unittest.TestCase):
+    def test_rear_cover_requires_clear_rest_order_and_visible_lower_layer(self):
+        f = np.array([[0,1,2],[2,1,3]])
+        def panel(name,y,d,upper=False):
+            v = np.array([[x,y,z] for x in (-14.,14.) for z in (49.,72.)])
+            if upper:
+                v = np.vstack([v,[0.,-4.,105.]])
+            return Mesh(name,v,f,{'size':encode(np.tile([0.,d,0.],(len(v),1)))})
+        cover = panel('fabric',-12.,-1.,True)
+        inner = panel('lining',-11.,-3.)
+        w = {'size':1.}
+        def run(transparent=()):
+            return cover_rear({'fabric':cover,'lining':inner},[{},w],{'size'},
+                              [('test',w)],average,guard,transparent)
+        parts,log = run()
+        self.assertIn('fabric',log)
+        self.assertIs(parts['lining'],inner)
+        self.assertLess(log['fabric']['after'][1],log['fabric']['before'][1])
+        self.assertFalse(run({'fabric'})[1])
+        inner.active[:] = False
+        self.assertFalse(run()[1])
+        inner.active[:] = True
+        inner.vertices[:,1] -= 2.
+        self.assertFalse(run()[1])
+
+    def test_tucked_band_requires_active_opaque_wrap_and_consistent_gain(self):
+        def wrap(name,radius,bottom,top,motion):
+            xy = np.array([[-1,-1],[1,-1],[1,1],[-1,1]])
+            v = np.array([[radius*x,radius*y-2,z] for x,y in xy for z in (bottom,top)])
+            f = np.vstack([(np.array([[0,1,2],[2,1,3]])+i)%8 for i in range(0,8,2)])
+            delta = np.c_[np.repeat(xy,2,axis=0)*motion,np.zeros(8)]
+            return Mesh(name,v,f,{'expand':encode(delta)})
+
+        original = wrap('inner',8.,73.,78.,0.)
+        fitted = wrap('inner',8.,73.,78.,2.)
+        shell = wrap('cover',9.,60.,81.,0.)
+        high = {'expand':1.}
+        def run(transparent=(),poses=({}, high)):
+            return restore_inner_bands({'inner':original,'cover':shell},
+                                       {'inner':fitted,'cover':shell},poses,transparent)
+        parts,log = run()
+        self.assertIs(parts['inner'],original)
+        self.assertIs(parts['cover'],shell)
+        self.assertEqual(log['inner']['before'],[1.,0.])
+        self.assertEqual(log['inner']['after'],[1.,1.])
+        json.dumps(log,allow_nan=False)
+        self.assertEqual(run({'cover'})[1],{})
+        self.assertEqual(run(poses=[{}])[1],{})
+        shell.active[:2] = False
+        self.assertEqual(run()[1],{})
+        shell.active[:] = False
+        self.assertEqual(run()[1],{})
+        shell.active[:] = True
+        # A single bad pose blocks restoration even if the mean improves.
+        original.morphs['loss'] = fitted.morphs['expand']
+        self.assertEqual(run(poses=[high,high,{'loss':1.}])[1],{})
+        shell.vertices[:,:2] = original.vertices[:,:2]
+        self.assertEqual(run()[1],{})
+
     def test_only_thick_supported_back_band_is_seated(self):
         f = np.array([[0,1,2],[2,1,3]])
         def panel(name,y):

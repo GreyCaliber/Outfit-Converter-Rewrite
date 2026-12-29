@@ -32,7 +32,28 @@ def error(a, b):
     return np.linalg.norm(a-b,axis=1)
 
 
-def convert(ref, body, cloth):
+def convert_body(ref,body):
+    """Use the same body projection for fitted garments and standalone previews."""
+    to_body = bind(ref, body.vertices, snap=.001)
+    target = replace(body,morphs=body.morphs.copy())
+    target.active = body.active.copy()
+    for k in ref.morphs:
+        target.morphs[k] = encode(to_body@dense(ref,k))
+    return target
+
+
+def hand_support(points,anchors):
+    """Suppress added body motion on free fingers when the body ends at the wrist."""
+    x,y,z = points.T
+    hand = (abs(x)>22)&(abs(x)<39)&(z>52)&(z<71)
+    # An arm accessory can span both wrists, but a skirt or cape also spans the torso.
+    if (not hand.any() or z.min()<50 or z.max()>101 or abs(x).min()<12
+            or not np.any(hand & (abs(anchors[:,0])<18))):
+        return None
+    return np.maximum(np.clip((z-68)/7,0,1),np.clip((22-abs(x))/3,0,1))
+
+
+def convert(ref, body, cloth, *, standalone=False):
     to_body = bind(ref, body.vertices, snap=.001)
     report = dict(body_rest_distance=stats(error(to_body@ref.vertices,body.vertices)),
                   added=sorted(ref.morphs.keys()-body.morphs.keys()),
@@ -45,18 +66,28 @@ def convert(ref, body, cloth):
         for indices in seams(m.vertices):
             points[start+indices] = m.vertices[indices].mean(axis=0)
     anchors = bind(body,points)
-    rest_dist = error(anchors@body.vertices,points)
+    bound = anchors@body.vertices
+    rest_dist = error(bound,points)
+    support = np.ones(len(points))
     result = [replace(m,morphs=m.morphs.copy()) for m in [body,*cloth]]
     for m, other in zip([body,*cloth],result):
         other.active = m.active.copy()
     for i, m in enumerate(cloth):
         report['pieces'][m.name] = dict(anchor_distance=stats(rest_dist[offsets[i]:offsets[i+1]]),
                                       active_faces=int(m.active.sum()))
+        if standalone:
+            span = slice(offsets[i],offsets[i+1])
+            mask = hand_support(points[span],bound[span])
+            if mask is not None:
+                support[span] = mask
+                report['pieces'][m.name]['free_hand'] = int((mask<1).sum())
     for k in ref.morphs:
         target = to_body @ dense(ref,k)
         change = target - dense(body,k)
         result[0].morphs[k] = encode(target)
         delta = anchors @ change
+        if standalone:
+            delta *= support[:,None]
         for i,m in enumerate(cloth):
             field = delta[offsets[i]:offsets[i+1]]
             if np.any(np.abs(field)>1e-7):
@@ -71,7 +102,7 @@ def files(root, entry):
     return node, nif
 
 
-def audit(mods, entry, dest, saved, zaps, result):
+def audit(mods, entry, dest, saved, zaps, result, *, external=None):
     old, original = files(mods,entry)
     node, nif = files(dest,saved)
     if original.read_bytes()!=nif.read_bytes():
@@ -80,7 +111,8 @@ def audit(mods, entry, dest, saved, zaps, result):
         assert (old.findtext(tag),old.find(tag).attrib)==(node.findtext(tag),node.find(tag).attrib)
     with NifFile(str(nif)) as nf:
         sizes = {s.name:len(s.verts) for s in nf.shapes}
-    filename,orig = local_records(mods,old,original.parent)
+    sizes = {s.get('target'):sizes[s.text] for s in node.findall('Shape')}
+    filename,orig = local_records(mods,old,original.parent,external=external)
     data = osd_records(nif.parent/filename)
     assert list(data)[:len(orig)] == list(orig)
     for s in node.findall('Slider'):
@@ -94,6 +126,11 @@ def audit(mods, entry, dest, saved, zaps, result):
                     d.get('target').startswith(('3BA_', '3BBB_'))):
                 assert np.array_equal(r,orig[k][orig[k]['idx']<size])
     body, cloth = project(saved,dest,{},choices=zaps)
+    if body is None:
+        if not entry.get('body_source'):
+            raise ValueError('Missing embedded body after export')
+        # Standalone accessories never serialize the fitting reference.
+        body = result[0]
     for expected,actual in zip(result,[body,*cloth],strict=True):
         assert actual.name==expected.name and np.array_equal(expected.active,actual.active)
         for k in expected.morphs.keys() | actual.morphs.keys():

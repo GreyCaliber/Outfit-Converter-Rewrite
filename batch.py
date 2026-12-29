@@ -1,6 +1,7 @@
 """Batch conversion and conservative shared fitting for BodySlide slider sets."""
 from datetime import datetime
 from dataclasses import replace
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -8,7 +9,7 @@ import time
 
 import numpy as np
 
-from assets import ROOT, NifFile, fixture, project
+from assets import ROOT, NifFile, fixture, pose_defaults, project
 from bodyslide import read_choices
 from imperial import export
 from stage1 import audit, convert, files
@@ -32,16 +33,20 @@ def zap_state(node,selected):
     return result
 
 
-def prepare(mods,ref,defaults,choices,entry,hashes):
+def prepare(mods,ref,defaults,choices,entry,hashes,*,external=None,project_prefix=PREFIX):
     name = entry['slider_set']
     node,nif = files(mods,entry)
     selected = {}
     for prefix in ('','Rewrite - ','DV Stage 1 - ','DV Stage 2 - ','DV Stage 3 - ',
                    'DV Stage 4 - ','DV Stage 4b - ','DV Batch 1 - ','DV Batch 2 - ',
-                   'DV Batch 3 - ','DV Batch 4 - ','DV Batch 5 - ','DV Batch 6 - ',PREFIX):
+                   'DV Batch 3 - ','DV Batch 4 - ','DV Batch 5 - ','DV Batch 6 - ',PREFIX,project_prefix):
         selected.update(choices.get(prefix+name,{}))
     zaps = zap_state(node,selected)
-    original,parts = project(entry,mods,hashes,choices=zaps,invalid_rows={})
+    original,parts = project(entry,mods,hashes,choices=zaps,invalid_rows={},external=external)
+    if original is None:
+        original,_ = project(entry['body_source'],mods,hashes,external=external)
+        if original is None:
+            raise ValueError('Standalone pieces require an original body reference')
     changed = {s.get('name'):defaults[s.get('name')] for s in node.findall('Slider')
                if s.get('name') in original.morphs and s.get('name') in defaults
                and defaults[s.get('name')] != (s.get('small'),s.get('big'))}
@@ -54,7 +59,7 @@ def prepare(mods,ref,defaults,choices,entry,hashes):
     copies = {m.name for m in parts if np.array_equal(m.vertices,original.vertices)
               and np.array_equal(m.faces,original.faces)}
     cloth = [m for m in parts if m.name not in copies and not meta[m.name]['hidden']]
-    result,stats,_,_ = convert(ref,original,cloth)
+    result,stats,_,_ = convert(ref,original,cloth,standalone=bool(entry.get('body_source')))
     body = result[0]
     converted = {m.name:m for m in result[1:]}
     for m in parts:
@@ -65,10 +70,11 @@ def prepare(mods,ref,defaults,choices,entry,hashes):
     baseline = [body]+[converted.get(m.name,m) for m in parts]
     visible = [m.name for m in cloth if m.active.any()]
     return baseline,dict(source=entry,defaults=changed,zaps=zaps,visible=visible,shapes=meta,
+                         pose_defaults=pose_defaults(node,changed),
                          alternate_bodies=sorted(copies),transfer=stats)
 
 
-def run(entries,out,transfer_only=False,brief=False):
+def run(entries,out,transfer_only=False,brief=False,*,prefix=PREFIX,split_sets=False,package_run=True):
     cfg = fixture('inputs.json')
     mods = Path(cfg['mods_root'])
     hashes,projects,errors = {},{},{}
@@ -86,14 +92,27 @@ def run(entries,out,transfer_only=False,brief=False):
         try:
             if name in projects:
                 raise ValueError('Duplicate slider set name')
-            baseline,item = prepare(mods,ref,defaults,choices,entry,hashes)
+            # Pin each external provider through fitting, export and readback.
+            external = {}
+            baseline,item = prepare(mods,ref,defaults,choices,entry,hashes,external=external,
+                                    project_prefix=prefix)
             meshes = baseline
             if not transfer_only:
                 from shared_fit import fit
-                meshes,item['fit'] = fit(cfg,baseline,item['visible'])
-            saved,repairs = export(entry,mods,work,meshes,prefix=PREFIX,
-                                   zap_defaults=item['zaps'],defaults=item['defaults'])
-            body,parts = audit(mods,entry,work,saved,item['zaps'],meshes)
+                transparent = {k for k,v in item['shapes'].items() if v['alpha']}
+                double = {k for k,v in item['shapes'].items() if v['double']}
+                meshes,item['fit'] = fit(cfg,baseline,item['visible'],item['pose_defaults'],
+                                         transparent=transparent,double=double,calves=entry.get('calf_fit',False),
+                                         accessories=entry.get('accessory_fit',False),
+                                         tunic=entry.get('tunic_fit',False))
+            written = meshes[1:] if entry.get('body_source') else meshes
+            saved,repairs = export(entry,mods,work,written,prefix=prefix,split_sets=split_sets,
+                                   zap_defaults=item['zaps'],defaults=item['defaults'],external=external)
+            body,parts = audit(mods,entry,work,saved,item['zaps'],meshes,external=external)
+            item['external_osds'] = {rel.as_posix():path.relative_to(mods.parent).as_posix()
+                                     for rel,path in external.items()}
+            if pose_defaults(files(work,saved)[0]) != item['pose_defaults']:
+                raise ValueError('Exported slider defaults differ from offline poses')
             if not transfer_only:
                 from shared_fit import review, flags
                 item['review_file'] = f'review{number}.json'
@@ -105,6 +124,9 @@ def run(entries,out,transfer_only=False,brief=False):
             paths = [(f,dest/f.relative_to(work)) for f in work.rglob('*') if f.is_file()]
             if any(target.exists() for _,target in paths):
                 raise ValueError('Duplicate output file')
+            if not package_run:
+                item['asset_hashes'] = {f.relative_to(work).as_posix():hashlib.sha256(f.read_bytes()).hexdigest()
+                                        for f,_ in paths}
             for _,target in paths:
                 target.parent.mkdir(parents=True,exist_ok=True)
             for f,target in paths:
@@ -122,8 +144,10 @@ def run(entries,out,transfer_only=False,brief=False):
             errors[name] = repr(exc)
         (out/'errors.json').write_text(json.dumps(errors,indent=2))
         (out/'progress.json').write_text(json.dumps(projects,indent=2,allow_nan=False))
-    if projects and not errors:
-        package(out,PREFIX+'Preview',cfg,projects,hashes)
+    if projects and not errors and package_run:
+        package(out,prefix+'Preview',cfg,projects,hashes)
+    elif not package_run:
+        (out/'inputs.json').write_text(json.dumps(hashes,indent=2))
     if brief and not transfer_only and entries:
         from batch_review import brief as summarize
         summarize(out)

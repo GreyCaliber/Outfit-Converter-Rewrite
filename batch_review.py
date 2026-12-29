@@ -4,7 +4,7 @@ from collections import Counter
 from html import escape
 import json
 from pathlib import Path
-from assets import ROOT, fixture, project, weights
+from assets import ROOT, fixture, pose_defaults, project, weights
 from cassandra import pack
 from stage1 import files
 
@@ -39,6 +39,8 @@ def inspection(item):
             views.add('Waistband from above and behind')
         if 'rear_belt' in entry:
             views.add('Stacked waist straps at low and high weight')
+        if 'inner_band' in entry:
+            views.add('Tucked waistband under the outer layer')
         for axis,trial in entry.get('layers',{}).items():
             if trial['accepted']:
                 views.add('Collar from above' if axis=='3' else 'Hip layers from the side')
@@ -63,8 +65,16 @@ def viewer(out,source,item,baseline,file):
         body,garments = project(meta['output'],root/'mod',{},choices=choices)
         groups.append({m.name:m for m in garments})
     cfg = fixture('inputs.json')
-    poses = [weights(c,a,t) for c in cfg['cases'] for a in (0,1) for t in (0,1)]
-    poses += [weights(c,a,-1) for c in cfg['cases'][:2] for a in (0,1)]
+    if body is None:
+        # The fitting reference is external and must never be written into the accessory.
+        from stage1 import convert_body
+        reference,_ = project(cfg['reference'],Path(cfg['mods_root']),{})
+        original,_ = project(item['source']['body_source'],Path(cfg['mods_root']),{})
+        body = convert_body(reference,original)
+        item = {**item,'shapes':{**item['shapes'],body.name:dict(double=False)}}
+    defaults = pose_defaults(node)
+    poses = [weights(c,a,t,defaults) for c in cfg['cases'] for a in (0,1) for t in (0,1)]
+    poses += [weights(c,a,-1,defaults) for c in cfg['cases'][:2] for a in (0,1)]
     parts = []
     colors = [[96,159,225],[66,193,183],[223,171,82],[172,141,230],[126,195,224]]
     for i,name in enumerate([body.name,*item['visible']]):
@@ -121,6 +131,15 @@ def build(out,source=None):
         if peak>5:
             flags.append(f'Peak {peak:.1f}% · {pose}')
         status = '<br>'.join(map(escape,flags)) or 'Spot check'
+        if 'geometry_file' in item:
+            status += '<details><summary>Geometry peaks</summary>'
+            status += f'<a href="{escape(item["geometry_file"])}">Per-pose measurements</a>'
+            for group,events in item['geometry'].items():
+                for key,event in events.items():
+                    value = event['value']
+                    size = f'{value:.3f}u' if key in ('edge','seam') else str(value)
+                    status += '<br>'+escape(f"{group} · {key} {size} · {event['piece']} · {event['pose']}")
+            status += '</details>'
         cells = ''.join(f'<td>{metrics[key][0]:.2f} → <b>{metrics[key][2]:.2f}</b></td>'
                         for key in ('preset','loss','growth'))
         row = f'<tr><td>{link}</td>{cells}<td>{status}</td></tr>'
@@ -131,12 +150,14 @@ body{font:16px/1.5 Segoe UI,sans-serif;background:#edf2f5;color:#173247;margin:4
 h1{letter-spacing:-1px}a,b{color:#11665d}table{background:white;width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:14px;border-bottom:1px solid #c8d5de}th{background:#173247;color:white}
 td:nth-child(n+2){white-space:nowrap}td:last-child{white-space:normal;color:#875411}
+details{font-size:14px;color:#415866}summary{color:#11665d;cursor:pointer;font-weight:600}
 p{max-width:84ch}input{padding:9px;width:24em;border:1px solid #bccfda;border-radius:4px;margin-bottom:14px}
 </style><h1>Batch review</h1>
 <p>Each pair shows transfer → shared fit. Lower percentages mean less projected garment area covered by skin within two mesh units. Check the silhouette as well. Buried pieces can score well.</p>
 <p>Strap visibility compares the center section before and after the strap pass across full-gain presets. Higher is better. These front views check skin occlusion at any depth. Open a project for the saved comparison when available.</p>
 <p>Review flags come first, then higher single-view scores. Inspect preset averages above 1% and growth averages or individual views above 5%. A change in one view is measured in percentage points (pp).</p>
 <p>Growth labels use fractions of 100%. Preset labels list the profile index starting at zero, actor weight and gain. For growth checks, use PlusOnBaphomet at full weight and gain in BodySlide. The offline previews cover preset blends only.</p>
+<p>Geometry details are advisory. Peaks show edge excess beyond the allowance and seam gap increases in mesh units, or counts of newly folded and stretched triangles for a single piece and pose. Stress covers growth above 100%. Check exposure before deciding whether to change a fit.</p>
 <input aria-label="Filter projects" placeholder="Filter projects or flags" oninput="for(const r of document.querySelectorAll('tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())">
 <table><thead><tr><th>Project</th><th>Presets (%)</th><th>Loss (%)</th><th>Growth (%)</th><th>Review</th></tr></thead><tbody>"""
     html += ''.join(r for _,_,r in sorted(rows,reverse=True))
@@ -193,6 +214,8 @@ def brief(out,limit=5,select=None):
         groups.update(sorted({reason_group(r) for r in reasons}))
         rows.append(dict(id=i,name=name,reasons=reasons,repairs=edits,peak=round(peak,3),
                          stress=stress,alpha='Texture transparency not scored' in item['flags']))
+        if 'geometry' in item:
+            rows[-1].update(geometry=item['geometry'],geometry_file=item['geometry_file'])
     queue = sorted((r for r in rows if r['reasons']),key=lambda r:-r['peak'])
     (out/'triage.json').write_text(json.dumps(dict(errors=errors,projects=rows),indent=2))
     selected = [r['id'] for r in queue] if select is None else list(dict.fromkeys(select))

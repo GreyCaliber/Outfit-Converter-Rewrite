@@ -1,5 +1,6 @@
 """Run with python -B -m unittest discover -s tests."""
 import unittest
+from unittest.mock import patch
 import numpy as np
 
 from assets import fixture, weights
@@ -47,6 +48,32 @@ class Crossings(unittest.TestCase):
 
 
 class Profiles(unittest.TestCase):
+    def test_defaults_apply_per_endpoint_before_gain_or_loss(self):
+        defaults = {'small': {'x': 80, 'y': 50}, 'big': {'x': 20, 'y': 40}}
+        profile = {'base': {'small': {'x': 0}, 'big': {'y': 0}},
+                   'full': {'small': {'y': 0}, 'big': {'x': -20}}}
+        delta = {'high': {'x': 100}, 'low': {'y': 100}}
+        case = dict(profile='p', mode='add_winterweight', delta='d')
+        with patch('assets.fixture', side_effect={'p': profile, 'd': delta}.__getitem__):
+            self.assertEqual(weights(case, 0, 0, defaults), {'y': .5})
+            self.assertEqual(weights(case, 1, 0, defaults), {'x': .2})
+            self.assertEqual(weights(case, .5, .5, defaults), {'x': .6, 'y': .25})
+            self.assertEqual(weights(case, .5, -1, defaults), {'x': .1, 'y': -.75})
+            merged = dict(profile='p', mode='interpolate_base_to_full')
+            self.assertEqual(weights(merged, .5, 1, defaults), {'x': .3, 'y': .2})
+            self.assertEqual(weights(merged, .5, .5, defaults), {'x': .2, 'y': .225})
+
+    def test_pilot_low_weight_defaults_and_explicit_ankle(self):
+        defaults = {'small': dict(NeckSeam=100, WristSize=100, AnkleSize=100), 'big': {}}
+        cases = fixture('inputs.json')['cases']
+        for i, ankle in enumerate((1.4, 1.8, .6, 1.)):
+            case = cases[i]
+            low = weights(case, 0, 1, defaults)
+            self.assertEqual(low['AnkleSize'], ankle)
+            self.assertEqual(low['NeckSeam'], 1)
+            self.assertEqual(low['WristSize'], 2 if i < 2 else 1)
+            self.assertEqual(weights(case, 1, 1, defaults), weights(case, 1, 1))
+
     def test_preserve_signed_gain_and_loss(self):
         case = fixture('inputs.json')['cases'][0]
         self.assertAlmostEqual(weights(case, 1, 1)['BreastsSmall'], -4.4)

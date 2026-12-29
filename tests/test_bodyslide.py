@@ -4,11 +4,42 @@ from pathlib import Path
 
 import numpy as np
 
-from assets import Mesh
+from assets import Mesh, external_osd
 from bodyslide import SELECTION, read_choices, resolve_zaps, selection_file, slider_groups
 
 
 class BodySlideTests(unittest.TestCase):
+    def test_external_osd_uses_enabled_priority_and_overwrite(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            mods = root/'mods'
+            rel = Path('CalienteTools/BodySlide/ShapeData/Ref/shared.osd')
+            ini = root/'ModOrganizer.ini'
+            ini.write_text('selected_profile=@ByteArray(My Game)\n')
+            profile = root/'profiles/My Game/modlist.txt'
+            profile.parent.mkdir(parents=True)
+            profile.write_text('-disabled\n+high\n+low\n')
+            for name in ('disabled','low','high'):
+                path = mods/name/rel
+                path.parent.mkdir(parents=True)
+                path.touch()
+                if name=='disabled':
+                    with self.assertRaisesRegex(ValueError,'No enabled'):
+                        external_osd(mods,rel)
+                else:
+                    self.assertEqual(external_osd(mods,rel),path)
+            path = root/'overwrite'/rel
+            path.parent.mkdir(parents=True)
+            path.touch()
+            self.assertEqual(external_osd(mods,rel),path)
+            path.unlink()
+            ini.write_text('selected_profile=\n')
+            with self.assertRaisesRegex(ValueError,'active MO2 profile'):
+                external_osd(mods,rel)
+            ini.unlink()
+            with self.assertRaisesRegex(ValueError,'Expected one'):
+                external_osd(mods,rel)
+
     def test_portable_profile_priority_and_overwrite(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

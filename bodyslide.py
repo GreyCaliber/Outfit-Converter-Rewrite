@@ -8,10 +8,10 @@ import xml.etree.ElementTree as ET
 SELECTION = Path('CalienteTools/BodySlide/BuildSelection.xml')
 
 
-def selection_file(mods):
+def profile_file(mods, relative):
     """Portable JOJ instance. MO2 writes highest priority first in modlist.txt."""
     instance = mods.parent
-    overwrite = instance / 'overwrite' / SELECTION
+    overwrite = instance / 'overwrite' / relative
     if overwrite.is_file():
         return overwrite
     ini = (instance/'ModOrganizer.ini').read_text(encoding='utf-8-sig')
@@ -21,10 +21,14 @@ def selection_file(mods):
     profile = instance/'profiles'/match[1]/'modlist.txt'
     for line in profile.read_text(encoding='utf-8-sig').splitlines():
         if line.startswith('+'):
-            path = mods/line[1:]/SELECTION
+            path = mods/line[1:]/relative
             if path.is_file():
                 return path
     return None
+
+
+def selection_file(mods):
+    return profile_file(mods, SELECTION)
 
 
 def read_choices(mods, fingerprints):

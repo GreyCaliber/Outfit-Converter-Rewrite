@@ -7,14 +7,34 @@ import xml.etree.ElementTree as ET
 import numpy as np
 from scipy.spatial import cKDTree
 
-from assets import Mesh
+from assets import Mesh, fixture, pose_defaults
 from batch import zap_state
 from geometry import edges, lengths
 from imperial import dense, encode, local_records, write_osd
-from shared_fit import GIANT, average, fit_piece, guard, panel_push, smooth_jumps
+from shared_fit import GIANT, average, calibration, checks, fit_piece, guard, panel_push, smooth_jumps
 
 
 class BatchTests(unittest.TestCase):
+    def test_pose_defaults_use_export_overrides_and_only_xyz_sliders(self):
+        node = ET.fromstring("""<SliderSet>
+        <Slider name="NeckSeam" hidden="true" small="100" big="0"/>
+        <Slider name="CBPC" small="100" big="100"/>
+        <Slider name="Custom" small="0" big="-45"/>
+        <Slider name="zap" zap="true" small="100"/>
+        <Slider name="uv" uv="true" small="100"/>
+        <Slider name="clamp" clamp="true" big="50"/>
+        <Slider name="invert" invert="true" big="100"/>
+        </SliderSet>""")
+        defaults = pose_defaults(node, {'CBPC': ('0','0')})
+        self.assertEqual(defaults, {'small': {'NeckSeam': 100}, 'big': {'Custom': -45}})
+        self.assertEqual(pose_defaults(node)['small']['CBPC'], 100)
+        cfg = fixture('inputs.json')
+        self.assertEqual(calibration(cfg,defaults)[0]['NeckSeam'], 1)
+        poses = dict(checks(cfg,defaults))
+        self.assertEqual(poses['preset/2/0.5/0.75']['NeckSeam'], .5)
+        self.assertEqual(poses['loss/0']['NeckSeam'], .5)
+        self.assertEqual(poses[f'growth/{GIANT}/1.5']['Custom'], -.45)
+
     def setUp(self):
         self.v = np.array([[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]])
         self.f = np.array([[0,1,2]])
@@ -48,6 +68,33 @@ class BatchTests(unittest.TestCase):
             self.assertEqual(list(records),['test','shared'])
             self.assertEqual(node.findall('Slider/Data')[1].text,r'a.osd\shared')
             self.assertEqual(node.findall('Slider/Data')[1].get('local'),'true')
+
+    def test_export_keeps_resolved_provider_for_readback(self):
+        xml = r"""<SliderSet><Shape target="B" DataFolder="Ref"/>
+        <Slider><Data target="A" local="true">a.osd\test</Data>
+        <Data target="B">b.osd\shared</Data></Slider></SliderSet>"""
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            mods = root/'mods'
+            src = mods/'outfit'
+            src.mkdir(parents=True)
+            write_osd(src/'a.osd',{'test':encode(self.v)})
+            (root/'ModOrganizer.ini').write_text('selected_profile=@ByteArray(Test)\n')
+            order = root/'profiles/Test/modlist.txt'
+            order.parent.mkdir(parents=True)
+            order.write_text('+high\n+low\n')
+            rel = Path('CalienteTools/BodySlide/ShapeData/Ref/b.osd')
+            for name,factor in [('low',2),('high',3)]:
+                (mods/name/rel).parent.mkdir(parents=True)
+                write_osd(mods/name/rel,{'shared':encode(self.v*factor)})
+            pinned = {}
+            def load(cache):
+                return local_records(mods,ET.fromstring(xml),src,external=cache)[1]['shared']
+            expected = load(pinned)
+            self.assertEqual(pinned,{rel:mods/'high'/rel})
+            order.write_text('-high\n+low\n')
+            np.testing.assert_array_equal(load(pinned),expected)
+            np.testing.assert_array_equal(load({}),encode(self.v*2))
 
     def test_panel_midpoint_contacts(self):
         p = self.v*14

@@ -8,6 +8,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 import numpy as np
+from bodyslide import profile_file
 
 ROOT = Path(__file__).resolve().parent
 PILOT = ROOT / 'pilot'
@@ -24,20 +25,42 @@ def blend(a, b, fraction):
             for k in sorted(a.keys() | b.keys())}
 
 
-def weights(case, actor, fraction):
-    """Actor and WW are independent fractions. Result is in unit weights."""
+def pose_defaults(node, overrides=None):
+    """Nonzero XYZ slider percentages in the OSP, including planned export edits."""
+    overrides = overrides or {}
+    result = {'small': {}, 'big': {}}
+    for slider in node.findall('Slider'):
+        if any(slider.get(k) == 'true' for k in ('zap', 'uv', 'clamp', 'invert')):
+            continue
+        name = slider.get('name')
+        for i, size in enumerate(('small', 'big')):
+            value = float(overrides[name][i] if name in overrides else slider.get(size, 0))
+            if value:
+                result[size][name] = value
+    return result
+
+
+def weights(case, actor, fraction, defaults=None):
+    """Resolve each preset endpoint in percent, then return unit weights."""
     profile = fixture(case['profile'])
     if not (0 <= actor <= 1 and -1 <= fraction <= 1):
         raise ValueError('Invalid actor or Winterweight fraction')
-    base = profile['base']
-    w = blend(base['small'], base['big'], actor)
+    defaults = defaults or {}
+
+    def preset(values):
+        # Explicit zero overrides a default. Omission at one end is independent
+        # of the other end, even when the other end supplies a preset value.
+        small = {**defaults.get('small', {}), **values['small']}
+        big = {**defaults.get('big', {}), **values['big']}
+        return blend(small, big, actor)
+
+    w = preset(profile['base'])
     if case['mode'] == 'add_winterweight':
         delta = fixture(case['delta'])['high' if fraction >= 0 else 'low']
         for k, value in delta.items():
             w[k] = w.get(k, 0) + fraction * value
     elif case['mode'] == 'interpolate_base_to_full' and fraction >= 0:
-        full = profile['full']
-        w = blend(w, blend(full['small'], full['big'], actor), fraction)
+        w = blend(w, preset(profile['full']), fraction)
     else:
         raise ValueError('Unsupported case or loss on merged profile')
     return {k: v / 100 for k, v in w.items() if v}
@@ -94,13 +117,22 @@ class Mesh:
 
 
 def external_osd(mods,rel):
+    rel = Path(rel)
+    if rel.anchor or '..' in rel.parts:
+        raise ValueError(f'Invalid external OSD path {rel}')
+    if (mods.parent/'ModOrganizer.ini').is_file():
+        path = profile_file(mods,rel)
+        if path is None:
+            raise ValueError(f'No enabled external OSD for {rel} in the active MO2 profile')
+        return path
+    # Standalone fixtures have no profile or load order.
     matches = [d / rel for d in mods.iterdir() if (d / rel).is_file()]
     if len(matches) != 1:
         raise ValueError(f'Expected one external OSD for {rel}, got {matches}')
     return matches[0]
 
 
-def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None):
+def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None, external=None):
     """Apply saved toggles over OSP defaults without changing vertex indices."""
     choices = choices or {}
     osp = mods / entry['osp']
@@ -109,7 +141,11 @@ def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None):
     folder = osp.parents[1] / 'ShapeData' / slider_set.findtext('DataFolder')
     src = folder / slider_set.findtext('SourceFile')
     shapes = {s.get('target'): s for s in slider_set.findall('Shape')}
-    main = entry.get('target') or next(k for k in shapes if k in ('3BA', '3BBB'))
+    main = entry.get('target') or entry.get('body_target') or next(
+        (k for k in shapes if k in ('3BA', '3BBB')),None)
+    standalone = bool(entry.get('body_source') or entry.get('standalone'))
+    if standalone != (main is None):
+        raise ValueError('Expected one embedded body or an explicit standalone project')
     targets = [main] if 'target' in entry else [
         k for k in shapes if not k.startswith(('3BA_', '3BBB_'))]
     meshes = {}
@@ -131,7 +167,8 @@ def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None):
     finally:
         nif.close()
     files = {}
-    external = {}
+    if external is None:
+        external = {}
     for slider in slider_set.findall('Slider'):
         name = slider.get('name')
         if any(slider.get(k) == 'true' for k in ('uv', 'clamp', 'invert')):
@@ -171,5 +208,6 @@ def project(entry, mods, fingerprints, *, invalid_rows=None, choices=None):
                     raise ValueError(f'Duplicate slider {k} {name}')
                 mesh.morphs[name] = rec
     for file in [osp, src, *files]:
-        fingerprints[file.relative_to(mods).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
-    return meshes.pop(main), list(meshes.values())
+        root = mods if file.is_relative_to(mods) else mods.parent
+        fingerprints[file.relative_to(root).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
+    return meshes.pop(main) if main is not None else None, list(meshes.values())

@@ -11,8 +11,9 @@ from assets import ROOT, weights
 from bridge import anchors, repair
 from cassandra import pack
 from exterior import propose
-from layers import fit_belts, fit_layers, fit_waist
+from layers import belly_front, cover_rear, fit_belts, fit_fittings, fit_layers, fit_waist, restore_inner_bands
 from local_fit import straighten, tuck
+from panels import fit_calves, fit_panel, accessory_fit
 from geometry import edges, lengths
 from imperial import dense, encode, seams, skin_surface, correction
 from stage3 import GIANT, PREY, SIDES
@@ -22,25 +23,25 @@ LOCKED = {'CBPC','NeckSeam','WristSize','AnkleSize','Giant belly up','SSBBW WGBe
 VIEWS = dict(front=(0,0),back=(180,0),side=(85,0),quarter=(-45,8),below=(32,-30))
 
 
-def calibration(cfg):
+def calibration(cfg,defaults):
     poses = []
     for c in cfg['cases'][:4]:
         for a,g in ((0,0),(1,0),(1,.5),(1,1)):
-            w = weights(c,a,g)
+            w = weights(c,a,g,defaults)
             if w not in poses:
                 poses.append(w)
     return poses
 
 
-def checks(cfg):
+def checks(cfg,defaults):
     for i,c in enumerate(cfg['cases']):
         for a,g in ((1,1),(.5,.75),(1,0)):
-            yield f'preset/{i}/{a}/{g}',weights(c,a,g)
+            yield f'preset/{i}/{a}/{g}',weights(c,a,g,defaults)
         if c['mode']=='add_winterweight' and c['priority']=='primary':
-            yield f'loss/{i}',weights(c,.5,-1)
+            yield f'loss/{i}',weights(c,.5,-1,defaults)
     for key in GROWTH:
         for t in (.4,1.,1.5):
-            yield f'growth/{key}/{t}',{**weights(cfg['cases'][3],1,1),key:t}
+            yield f'growth/{key}/{t}',{**weights(cfg['cases'][3],1,1,defaults),key:t}
 
 
 def clamp(v,limit):
@@ -228,12 +229,13 @@ def guard(m,n,tests):
     return accepted,dict(fallback=None,peak_increase=peak,local_increase=local,**info)
 
 
-def fit(cfg,baseline,visible):
+def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,accessories=False,
+        tunic=False):
     body = baseline[0]
-    poses = calibration(cfg)
+    poses = calibration(cfg,defaults)
     surfaces = [skin_surface(body,w) for w in poses]
     rest_tree = cKDTree(body.vertices)
-    tests = list(checks(cfg))
+    tests = list(checks(cfg,defaults))
     frame = anchors(body,SIDES)
     drivers = ((set().union(*poses)-LOCKED)|set(SIDES)) & body.morphs.keys()
     posed = [tree.data for tree,_ in surfaces]
@@ -263,11 +265,11 @@ def fit(cfg,baseline,visible):
     layered,waist = fit_waist(body,layered,poses,drivers-set(SIDES),tests,average,guard)
     for name,info in waist.items():
         log[name]['rear_waist'] = info
-    sweep = [weights(c,a,1) for c in cfg['cases'][:4] for a in (.25,.5,.75)]
+    sweep = [weights(c,a,1,defaults) for c in cfg['cases'][:4] for a in (.25,.5,.75)]
     layered,belts = fit_belts(body,layered,poses,drivers-set(SIDES),tests,guard,sweep)
     for name,info in belts.items():
         log[name]['rear_belt'] = info
-    primary = [(f'preset/{i}/1/1',weights(c,1,1)) for i,c in enumerate(cfg['cases'][:4])]
+    primary = [(f'preset/{i}/1/1',weights(c,1,1,defaults)) for i,c in enumerate(cfg['cases'][:4])]
     for name,m in layered.items():
         layered[name],bands = straighten(body,m,frame,drivers-set(SIDES),tests,primary)
         if bands:
@@ -275,6 +277,46 @@ def fit(cfg,baseline,visible):
     layered,spots = tuck(body,layered,poses,drivers-set(SIDES),tests,guard,average)
     for name,info in spots.items():
         log[name]['overhang'] = info
+    layered,restored = restore_inner_bands({m.name:m for m in baseline[1:]},layered,
+                                         poses+[w for _,w in tests],transparent)
+    for name,info in restored.items():
+        log[name] = dict(fallback=None,inner_band=info)
+    for name,m in layered.items():
+        band = log[name].get('bridge')
+        if band and 'skipped' not in band:
+            layered,fittings = fit_fittings(m,layered,frame,poses,drivers-set(SIDES),
+                                          tests,guard,transparent)
+            for key,info in fittings.items():
+                log[key]['fitting'] = info
+    base = weights(cfg['cases'][3],1,1,defaults)
+    if tunic:
+        layered,details = cover_rear(layered,poses,drivers-set(SIDES),tests,average,guard,transparent)
+        for name,detail in details.items():
+            log[name]['outer_tunic'] = detail
+            layered[name],front = belly_front(body,layered[name],PREY,base,tests,average,guard)
+            if front:
+                log[name]['belly_front'] = front
+    if calves:
+        for name,m in layered.items():
+            layered[name],detail = fit_calves(body,m,poses,drivers-set(SIDES),tests,VIEWS,
+                                            name in double,average,guard)
+            if detail:
+                log[name]['calves'] = detail
+    if accessories:
+        original = {m.name:m for m in baseline[1:]}
+        for name,m in layered.items():
+            layered[name],detail = accessory_fit(body,original[name],m,poses,drivers-set(SIDES),
+                                                tests,VIEWS,name in double,average,guard)
+            if detail:
+                log[name]['accessory'] = detail
+    for original in baseline[1:]:
+        name = original.name
+        if name not in layered or name in transparent or 'inner_band' in log[name]:
+            continue
+        layered[name],panel = fit_panel(body,original,layered[name],layered,base,poses,
+                                       drivers-set(SIDES),tests,VIEWS,name in double,average,guard)
+        if panel:
+            log[name]['panel'] = panel
     return [body]+[layered.get(m.name,m) for m in output[1:]],log
 
 
@@ -288,7 +330,7 @@ def review(cfg,baseline,output,item,path):
               for m in parts]
     summary = {}
     raw = {}
-    cases = list(checks(cfg))
+    cases = list(checks(cfg,item['pose_defaults']))
     for start in range(0,len(cases),10):
         frames = {}
         for label,w in cases[start:start+10]:
@@ -300,6 +342,9 @@ def review(cfg,baseline,output,item,path):
         raw.update(json.loads(subprocess.check_output(['node',str(ROOT/'robe_visibility.cjs')],
                                                      input=json.dumps(job).encode())))
     path.with_suffix('.json').write_text(json.dumps(raw))
+    from geometry_review import report
+    item['geometry_file'] = 'geometry'+path.stem.removeprefix('review')+'.json'
+    item['geometry'] = report(parts,output[1:],cases,raw,path.with_name(item['geometry_file']))
     for label,views in raw.items():
         category = label.split('/')[0]
         for view,row in views.items():
