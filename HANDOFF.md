@@ -1,10 +1,97 @@
-# Rewrite handoff · Fashions of the Huntsmen · 2026-12-29
+# Rewrite handoff · Guards Armor Replacer 3BA
 
 Use [Large packs](README.md#large-packs) for commands and [pilot/inputs.json](pilot/inputs.json) for the reference and presets. Convert original BodySlide sources to Devourment 3BA. Keep the sibling pipeline and DV Bench separate. Their outputs are comparison material only.
 
-## Huntsmen review setup · paused
+## Yuriana underbust · offline only
 
-Grey left the numbered BodySlide observations in the chat alongside [the original screenshot](C:/Users/Grey/Documents/ShareX/Screenshots/2026-12/BodySlide_uuXE7QPNb2.png). Read the message and screenshot together when resuming. The observations have not been interpreted or acted on. The screenshot crop omits the outfit selector.
+[Results and comparisons](reports/drop_20261229_024639_718512/audit/lining/xl/yuriana/underbust/balanced/results.md) cover the balanced correction. Ignore the earlier single-slider experiment in the parent directory. It increased growth clipping. Of 662 projects, 618 lacked one eligible panel, nine were too short, 19 retained the old fit and 16 accepted (14 distinct Breasts record hashes). Replayed against saved projects. All 16 improved mean preset near-contact and matched the previous growth averages at report precision across the 29-pose review. None increased exposed samples in 384 additional checks (eight poses at three angles per project).
+
+Fresh exports for 34, 35, 87 and 89 differed from the rear review only in Breasts and BreastGravity2 on the outer garment. [Warlock at Plus 28](reports/drop_20261229_024639_718512/audit/lining/xl/yuriana/underbust/balanced/project89.html) fell from 633 to 291 exposed samples and [Blind Moth Priest at Winter 59](reports/drop_20261229_024639_718512/audit/lining/xl/yuriana/underbust/balanced/project87.html) from 1269 to 807. These are three-angle projections, not texture-aware visual approval. Check Miner and Nocturnal on XL for stretching, and Farm Clothes 2 for folds. Beggar retained its old fit. BVoreR on Fine Clothes remains a separate issue. MO2 still has the rear review only.
+
+## Yuriana follow-up · MO2 review
+
+Grey's BodySlide review cleared Fine Clothes 2 and Chef. Beggar's rear passed. Farm Clothes 3 has incomplete rear coverage that Grey accepts at normal gameplay angles. Leave that fit alone. No explicit verdict on Miner, Farm Clothes 2 or the standalone piece in the cropped screenshot.
+
+Track front clipping separately. Fine Clothes shows exposed patches on Plus at weight 100 with Breast Vore Right 100 (olw3PQhrsk). Grey reported underbust clipping on Beggar and Warlock. Reproduced the central exposure looking up at Warlock on Plus weight 28 (IAIpD63fK3) and Blind Moth Priest on Winter weight 59 (pa1B3OUdLU). Include intermediate weights in the next tests. Both robes had more exposure there than at weight 100. Check Beggar against its original openings before trying to close it. The rear patch moved no positive-Y vertices in the four tested front cases (Beggar tested at Plus 100). No front correction applied.
+
+Copied and verified `[NoDelete] DV Yuriana - Rear Review` under JOJ mods. MO2 was running, so Grey can refresh and enable it above Overwrite. Keep DV Yuriana OBody enabled. Filter BodySlide by `DV Y - Rear Review`. Includes 33–35, 37, 84, 86–89 and 588. The patch overrides only the ten OSD files, adds a group and extends the existing preset XML. Only the two outer size records per outfit differ from installed data. Tribal Skirt retains the nine original VirtualGround records. No game meshes built.
+
+The [second scan](reports/drop_20261229_024639_718512/audit/lining/xl/yuriana/followup/scan.json) changed four of 662 project results versus the earlier waistband audit. Fine Clothes 2 (34) and Fine Clothes (35) qualified through the close lining check. Beggar (84) and Chef (86) accepted a second hip adjustment. Farm Clothes 3 stayed unchanged. Four fresh exports, zero errors, 110 tests passed. No installed edits.
+
+Open [Fine Clothes](reports/drop_20261229_024639_718512/audit/lining/xl/yuriana/followup/project35.html) and [Fine Clothes 2](reports/drop_20261229_024639_718512/audit/lining/xl/yuriana/followup/project34.html) first. Nine-angle Plus rear crossings at .35 spacing fell from 27,976 to 719 and 21,502 to 151 respectively. Check the side on Fine Clothes at BVoreR 100% (existing near-contact warning, 7.88% to 7.82% on the outer piece). The 29-pose comparison flagged up to four additional folds and seven stretches in ordinary poses across the pair. Alpha remains unscored.
+
+For [Beggar](reports/drop_20261229_024639_718512/audit/lining/xl/yuriana/followup/project84.html) and [Chef](reports/drop_20261229_024639_718512/audit/lining/xl/yuriana/followup/project86.html), the separate .12 waistband check fell from 268 to 34 samples on XL and 416 to 37 on Winter combined. Plus stayed clear. No new folds detected for these two. See validation*.json beside the second scan for per-angle counts and changed records. Earlier figures below describe the previous pass.
+
+## Guards Armor Replacer 3BA · ready for BodySlide review
+
+[Review five projects](reports/drop_20270101_204652_374658/review/index.html) or open the [complete BAT report](reports/drop_20270101_204652_374658/ready_205234_986847/index.html). The offline BAT run converted 102 standalone projects with virtual bodies, no errors, two hand-only Riften projects kept original, and 19 groups of variants sharing destinations. Choose one per destination. The Prey pass edited 12 projects including variants. None used the rear pass. The report flags 84 for review and four more at stress only. Texture transparency is unscored on 73. A warning alone does not establish visible clipping.
+
+Installed and checked the managed pack and a separate [NoDelete] DV Guards - Review folder at the bottom of JOJ Open Papyrus. Profile backup in review/modlist.before.txt. Grey refreshes MO2. No game meshes built. Filter by DV Guards - Review and use #DV Guards - Prey 100 for Dawnstar Armor 1 and Riften Armor Heavy. Use Plus and Winter for Elite Whitrun Armor and Falkreath Armor Heavy. The last view shows Elite Solitude Gauntlets on a reference wrist. All five compare transfer with fit.
+
+## Local lining correction
+
+[Yuriana waistband audit](reports/drop_20261229_024639_718512/audit/lining/xl/yuriana/scan.json) covered all 662 projects, including standalone pieces. Seven reached the XL waistband step. Five accepted it including Farm Clothes 3. The other four were Miner Clothes (37), Beggar Clothes (84), Chef Dress (86) and Farm Clothes 2 (88). Blind Moth Priest and Warlock each had just one sampled crossing, below the 20-sample trigger. Tribal Clothes Skirt received the broader rear adjustment only. [Fresh exports](reports/drop_20261229_024639_718512/audit/lining/xl/yuriana/sample/progress.json) confirmed all six decisions outside Farm Clothes 3. No changes to installed mods.
+
+The four additional accepted cases matched the exported outer AppleCheeks records. Their independent nine-angle check at .12 spacing (validation*.json beside scan.json) counted 2737 → 293 on Bustier XL, 2629 → 865 on Winter and 372 → 0 on Plus. Beggar Clothes retained 230 XL samples and is the best next visual review. Projected counts omit alpha cutouts. Geometry advisories in the 29-pose comparison include up to two new folds and three new stretches in a normal pose.
+
+Latest [Farm Clothes 3 Bustier XL hip comparison](reports/drop_20261229_024639_718512/audit/lining/xl/project33.html) opens at full gain. The middle panel shows the new automatic fit. Only outfit_1AppleCheeks changed from side_fit. The outer garment moved at most 0.48 mesh units on XL. A separate nine-angle rear waistband scan at .12 spacing dropped from 391 to zero exposed samples. The 29-pose comparison flagged one new stretched triangle at a time and no new folds. This is an offline geometric check. Alpha remains unscored. The installed mod is unchanged. 108 tests passed.
+
+Latest preview after Grey reported side bands and a low center sliver — [Farm Clothes 3](reports/drop_20261229_024639_718512/audit/lining/side_fit/project33.html) and [Blind Moth Priest](reports/drop_20261229_024639_718512/audit/lining/side_fit/project87.html). Compare the previous lining fit on the left with the new fit in the middle. Choose Seam or Hip for close-ups. In a separate rear-only check including body occlusion, straight back and ±62 degrees at .23 spacing, exposed samples fell from 222 to 5 and 286 to 26 on Farm (Winter then Plus), and 121 to 1 and 169 to 4 on Priest. Remaining risks include fabric folds and unscored alpha. Only the outer AppleCheeks and SSBBW3 body records changed relative to the previous exports. Underwear records matched. New fits run the second step automatically when residuals warrant it. 107 tests passed. No live mod changes.
+
+The tiny visible thong in the two earlier previews was crossing the outer layer. New [Farm Clothes 3](reports/drop_20261229_024639_718512/audit/lining/project33.html) and [Blind Moth Priest](reports/drop_20261229_024639_718512/audit/lining/project87.html) compare the previous rear pass with the local follow-up. Only the outer AppleCheeks record changed in each new export. The installed Yuriana mod is unchanged. Across the seven cases below, summed five-angle crossings fell from 1901 to 224 on Winter and 676 to 339 on Plus. Some remain. This follow-up only runs after a successful two-layer rear correction. It was added during the guard run and no guard project qualified for the prerequisite. 106 tests passed.
+
+## Follow-up tests · full garments
+
+The rear pass now pins the top of a full garment instead of excluding the entire mesh. [Audit folder](reports/drop_20261229_024639_718512/audit) contains the original rear.json, rear_final.json, prey.json and individual check files. H = Huntsmen review ID, Y = Yuriana final ID. A skip code marks the first failed check. The code "regression" includes insufficient improvement. No live installations or changes to the Prey rules.
+
+Seven additional Yuriana rear fits passed on the archived builds (33, 37, 84, 86, 87, 88, 89). All seven improved in aggregate on six additional angles on each of four other poses. Across the 29-pose checks the largest increase in near-occlusion was 0.47 percentage points from below. Peak new fold count was 10. Texture transparency remains unscored. Fresh [Farm Clothes 3](reports/drop_20261229_024639_718512/audit/project33.html) and [Blind Moth Priest](reports/drop_20261229_024639_718512/audit/project87.html) passed export/readback, with only the outer piece's AppleCheeks and SSBBW3 body records changed. Check both on Plus and Winter if doing a textured review.
+
+Eight Prey proposals missed the acceptance checks. Higher mild strengths and local edge limiting produced no additional accepted fits. Forcing severe mode cleared the numerical threshold only on Y75 Gatti Jewel, with peak displacement 7.79 at Prey 100. Keep that experiment offline. The replay counts below describe the earlier rear rules.
+
+## Automatic Prey clearance · active for fresh fits
+
+See [Prey belly clearance](README.md#prey-belly-clearance) and the [final replay](reports/drop_20261229_024639_718512/auto_prey/final_scan.json). Of 39 Huntsmen projects and 137 non-standalone Yuriana projects, the rear pass selected only Bretonic Trimmed. The separate Prey pass selected two Huntsmen projects and 12 Yuriana projects, including reused dress and shirt variants. These are offline decisions. No new deployment or textured confirmation.
+
+Fresh [exports](reports/drop_20261229_024639_718512/auto_prey/progress.json) changed three Prey records each on [Bretonic](reports/drop_20261229_024639_718512/auto_prey/project1.html) and [Elven](reports/drop_20261229_024639_718512/auto_prey/project3.html) compared with the rear-only run. Khajiiti untrimmed records were identical. The final replay matched the exported Prey edits. At Prey 100, localized blocked samples fell from 2795 to 1094 and 16462 to 5 respectively. Elven front visibility reached 100% at 100 and 97.79% at 150. The stricter edge limit leaves more stress clipping than Trial 2. Keep the existing installed trials for now. All 105 tests passed.
+
+## Automatic rear clearance · active for fresh fits
+
+Grey reviewed Bretonic Trial 3 and requested generalization. The shared fit now runs the rear pass automatically. See [rear layers](README.md#rear-layers-at-large-sizes). The comparison below predates the automatic Prey pass.
+
+Replayed all 39 packaged Huntsmen projects. Only Bretonic Trimmed qualified. [Fresh conversions](reports/drop_20261229_024639_718512/general/progress.json) passed export and readback for Bretonic Trimmed, Khajiiti untrimmed and Elven. The latter two matched the original review OSD records exactly. Six Bretonic records changed. Across five angles, exposed Skirt over hood samples dropped from 7062 to 25 on Plus and 1310 to 5 on Winter. Trial 3 gave 26 and 4. The final motion guard replay matched the fresh export. No textured review of the automatic version yet. Use Winter and Plus for rear checks. Prey 100 is Plus 1.00x with only Vore prey belly changed at both weights.
+
+## Huntsmen · Bretonic Trial 3 installed
+
+Grey accepted Trial 2 Elven as tolerable. Keep Trial 2 enabled. The separate `[NoDelete] DV Huntsmen - Bretonic Trial 3` wins above Overwrite in JOJ Open Papyrus. Disable only Trial 3 to compare. Grey handles refresh. [Trial 2 versus Trial 3](reports/drop_20261229_024639_718512/third/project1.html) opens from behind. Check pale fabric, lace and bag from both rear quarters on Plus, Winter and Prey 100 for crossing and floating edges. No Elven edits.
+
+The [recipe](reports/drop_20261229_024639_718512/third/reproduce.py) calls opt-in helpers in layers.py. BAT defaults are unchanged. Only AppleCheeks and SSBBW3 body change on hood, laceborder.002 and bag. The layer order is a working assumption. Across five angles exposed Skirt over hood samples fell from 154 to 4 on Winter, 872 to 26 on Plus and 877 to 31 on Prey 100. Rest counts were unchanged. These projections omit texture transparency. Only 46 of 723 remaining Skirt over lace hits on Prey 100 were behind y=-9. Avoid pushing the whole rear further out. Peak normal advisory counts were 8 new folds and 17 new stretches per piece and pose. See [checks](reports/drop_20261229_024639_718512/third/checks.json). Verified ZIP, installed OSD, profile and 98 tests. Backup in third/modlist.before.txt.
+
+## Huntsmen · Trial 2 BodySlide screenshots received
+
+Trial 1 is disabled. Both Trial 2 OSDs match the package. The pre-Trial 2 backup is in second/modlist.before.txt.
+
+Grey supplied six [January screenshots](C:/Users/Grey/Documents/ShareX/Screenshots/2027-01/). Project names are cropped. Assuming review order, Elven at 150/145 still shows side and underside breakthrough and a small upper gap (aJYFXm9781, HdxGPHkmCv). Bretonic rear (yrzh26He28, hSMwTSz9nw) remains the priority. FO6eVc5VQO shows Plus at zero Prey and tdNM5i7shc shows Prey 100. The unposed Bretonic mesh already has an open midriff. Preserve it when checking the front edges.
+
+The earlier 98% reduction measured only Skirt versus laceborder.002. The separate hood also carries pale fabric. On the same rear grid, Skirt ahead of hood by under five units with neither lace nor bag in front counted 0 samples at rest, 74 on Winter, 340 on Plus and 468 on Prey 100. These are candidate crossings, not confirmed visible pixels. Check angled views and the hood before adopting any clearance rule. No user verdict yet.
+
+Grey's four cropped screenshots after Trial 1 showed remaining front and underside breakthrough and mixed layers. The crops omit the project names. See [Elven front](reports/drop_20261229_024639_718512/second/project12.html), [Bretonic rear](reports/drop_20261229_024639_718512/second/project1.html) and [checks](reports/drop_20261229_024639_718512/second/checks.json). The left column shows Trial 1. The middle shows Trial 2. The local `second/reproduce.py` builds `second/Huntsmen-Trial-2.zip` as two cumulative OSD overrides.
+
+* Elven changes only the gold panel's Prey record relative to Trial 1. Projected front visibility reached 100% at Prey 100 and 150. Check the lower sides, underside and any floating edges. Three newly folded faces at 100.
+* Bretonic changes AppleCheeks and SSBBW3 body on hood, lace and bag. Check Winter, Plus and Prey 100 for layer gaps. Rear skirt-ahead-of-lace samples within five units dropped from 734 to 10 on Winter and 3690 to 56 on Plus. These are projected comparisons of overlapping layers, including hidden areas. Skirt versus hood still has 2214 such samples on Plus. Peak normal advisory counts were nine new folds and 34 new stretches. Both projects passed readback across 29 poses and ZIP verification. All 97 tests passed.
+
+## Huntsmen · first trial installed for BodySlide review
+
+Installed `[NoDelete] DV Huntsmen - Prey Trial` as a separate two-OSD override at the bottom of JOJ Open Papyrus. The saved profile and both files were verified before Grey's MO2 refresh. The pre-install list is in `reports/drop_20261229_024639_718512/followup/install/modlist.before.txt`. Disable the trial for baseline comparisons or before reviewing a fresh conversion.
+
+Grey left the numbered BodySlide observations in the chat alongside [the original screenshot](C:/Users/Grey/Documents/ShareX/Screenshots/2026-12/BodySlide_uuXE7QPNb2.png). The screenshot crop omits the outfit selector. Use the numbered list below for identification.
+
+Start with the [offline follow-up](reports/drop_20261229_024639_718512/followup/index.html). The installed mod, managed manifest, original review and launcher are unchanged. The local `followup/Huntsmen-Prey-trial.zip` contains two OSD overrides for this specific packaged review. Keep it separate from the managed mod. The local `followup/reproduce.py` rebuilds the experiment from the project root. It uses piece-specific tuning and has no effect on future drops.
+
+* **3, Elven**. At Prey 100 the front garment visibility estimate increased from 61.50% to 97.36%, and at 150 from 46.57% to 94.52%. Inspect the gold panel for creases and the underside for remaining skin. The largest new fold count at 100 was three on the gold panel.
+* **4, Bretonic trimmed**. At Prey 100 the underside near-occlusion estimate fell from 5.22% to 0.21%. No new folds flagged through 100, four on the lace at 150. Both projects have some new stretch warnings. See [geometry peaks and edit strengths](reports/drop_20261229_024639_718512/followup/checks.json). Projection scores omit texture transparency.
+* **1 and 4, rear**. Layer order varies across the surface and presets. Rear cleanup remains open. The untrimmed Khajiiti viewer opens from behind. **2, boots** now has a cuff close-up with a virtual body. No edits to either Khajiiti project, boots or items 5–8.
+
+Verified 29 poses per trial project, six changed garment records confined to Vore prey belly, unchanged reference bodies and non-Prey poses, original package hashes, ZIP contents and viewer script syntax. All 97 tests passed. Textured BodySlide review is still pending.
 
 Use the [review index](reports/drop_20261229_024639_718512/review/index.html) under `reports/drop_20261229_024639_718512/review/`. This is the packaged review copy with 39 projects, 12 matching Huntsmen 3BA NIF fixes, the nine-member review group and the Prey 100 preset. The earlier `ready_*` directory predates those additions. See `review/manifest.json` for the packaged file hashes. No rebuild is needed to start the review.
 
