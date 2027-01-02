@@ -47,28 +47,16 @@ const pieces=(job.pieces||[]).map(m=>({...m,faces:unpack(m.faces,Uint16Array)}))
 function armor(skin,parts,a,b){
   const top=new Float32Array(W*W).fill(-Infinity),owner=new Uint16Array(W*W)
   const scores={}
-  const c=Math.cos(a),s=Math.sin(a),cp=Math.cos(b),sp=Math.sin(b)
   for(const [i,p] of pieces.entries()){
     const z=raster(parts[p.name],p.faces,a,b,!p.double)
     scores[p.name]={visible:0,near:0,area:0}
-    if(job.belly)Object.assign(scores[p.name],{covered:0,blocked:0})
     for(let j=0;j<z.length;j++)if(z[j]>top[j]){top[j]=z[j];owner[j]=i}
   }
   for(let j=0;j<top.length;j++)if(Number.isFinite(top[j])){
-    const score=scores[pieces[owner[j]].name],gap=skin[j]-top[j]
-    score.area++
-    if(gap<0)score.visible++
-    else if(gap<=2)score.near++
-    if(job.belly && Number.isFinite(skin[j])){
-      // Invert the orthographic projection at the skin hit. Ignore remote
-      // back panels visible through an intentional opening.
-      const x=(j%W-W/2)/scale,z=(W/2-Math.floor(j/W))/scale
-      const y=(skin[j]*cp-z*sp)*c-x*s,h=80+z*cp+skin[j]*sp
-      if(y>job.belly.minY && h<88 && gap<job.belly.depth){
-        score.covered++
-        if(gap>=0)score.blocked++
-      }
-    }
+    const s=scores[pieces[owner[j]].name],gap=skin[j]-top[j]
+    s.area++
+    if(gap<0)s.visible++
+    else if(gap<=2)s.near++
   }
   return scores
 }
