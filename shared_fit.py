@@ -13,6 +13,7 @@ from cassandra import pack
 from exterior import propose
 from layers import (belly_front, cover_rear, fit_belts, fit_fittings, fit_layers,
                     fit_rear_stack, fit_waist, restore_inner_bands)
+from layer_order import follow_layers
 from local_fit import straighten, tuck
 from panels import fit_calves, fit_panel, accessory_fit
 from prey_fit import fit_prey
@@ -440,6 +441,12 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
                 stats['exterior'] = dict(contacts=contacts,guard=limit,coverage=coverage)
         output.append(selected)
         log[m.name] = stats
+    fitted = {m.name:m for m in output[1:] if m.name in visible}
+    fitted,details = follow_layers(body,originals,fitted,{k for k in fitted if log[k]['fallback']},
+                                   LOCKED|set(SIDES),tests,average,dual_guard,double)
+    for name,info in details.items():
+        log[name]['layer_order'] = info
+    output = [body]+[fitted.get(m.name,m) for m in output[1:]]
     layered,details = fit_layers(body,{m.name:m for m in output[1:] if m.name in visible
                                       and not log[m.name]['fallback']},
                                 poses,drivers-set(SIDES),tests,average,dual_guard)
