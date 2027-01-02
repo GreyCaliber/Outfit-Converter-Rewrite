@@ -441,12 +441,6 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
                 stats['exterior'] = dict(contacts=contacts,guard=limit,coverage=coverage)
         output.append(selected)
         log[m.name] = stats
-    fitted = {m.name:m for m in output[1:] if m.name in visible}
-    fitted,details = follow_layers(body,originals,fitted,{k for k in fitted if log[k]['fallback']},
-                                   LOCKED|set(SIDES),tests,average,dual_guard,double)
-    for name,info in details.items():
-        log[name]['layer_order'] = info
-    output = [body]+[fitted.get(m.name,m) for m in output[1:]]
     layered,details = fit_layers(body,{m.name:m for m in output[1:] if m.name in visible
                                       and not log[m.name]['fallback']},
                                 poses,drivers-set(SIDES),tests,average,dual_guard)
@@ -531,6 +525,14 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
             log[name]['rear_stack'] = detail
         if diagnostics is not None and rear_diag:
             diagnostics['rear_stack'] = rear_diag
+    # Runs after the rear stack, which may decline a stack that is already partly repaired.
+    followed,details = follow_layers(body,originals,visible_parts,rear_fixed,LOCKED|set(SIDES),
+                                     tests,average,dual_guard,double)
+    for k,m in followed.items():
+        if m is not visible_parts[k]:
+            layered[k] = visible_parts[k] = m
+    for name,detail in details.items():
+        log[name]['layer_order'] = detail
     prey_fixed = {k for k in visible_parts
                   if log.get(k,{}).get('fallback') or 'inner_band' in log.get(k,{})
                   or 'belly_front' in log.get(k,{}) or 'panel' in log.get(k,{})}
