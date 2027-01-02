@@ -11,9 +11,12 @@ from assets import ROOT, weights
 from bridge import anchors, repair
 from cassandra import pack
 from exterior import propose
-from layers import belly_front, cover_rear, fit_belts, fit_fittings, fit_layers, fit_waist, restore_inner_bands
+from layers import (belly_front, cover_rear, fit_belts, fit_fittings, fit_layers,
+                    fit_rear_stack, fit_waist, restore_inner_bands)
 from local_fit import straighten, tuck
 from panels import fit_calves, fit_panel, accessory_fit
+from prey_fit import fit_prey
+from underbust import fit_underbust
 from geometry import edges, lengths
 from imperial import dense, encode, seams, skin_surface, correction
 from stage3 import GIANT, PREY, SIDES
@@ -317,6 +320,22 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
                                        drivers-set(SIDES),tests,VIEWS,name in double,average,guard)
         if panel:
             log[name]['panel'] = panel
+    if len(layered)>=2 and not any('inner_band' in info or info.get('fallback')
+                                   for info in log.values()):
+        winter = weights(cfg['cases'][2],1,1,defaults)
+        layered,details = fit_rear_stack(layered,winter,base,tests,average,guard)
+        for name,detail in details.items():
+            log[name]['rear_stack'] = detail
+    if layered and not any(info.get('fallback') or 'inner_band' in info
+                           or 'belly_front' in info or 'panel' in info for info in log.values()):
+        layered,details = fit_prey(body,layered,base,tests,VIEWS,double,transparent,guard,average)
+        for name,detail in details.items():
+            log[name]['prey_clearance'] = detail
+    if layered and not any(info.get('fallback') or 'inner_band' in info for info in log.values()):
+        bust_poses = [w for i in (2,3) for w in (*sweep[3*i:3*i+3],primary[i][1])]
+        layered,details = fit_underbust(body,layered,bust_poses,tests,average,guard)
+        for name,detail in details.items():
+            log[name]['underbust'] = detail
     return [body]+[layered.get(m.name,m) for m in output[1:]],log
 
 

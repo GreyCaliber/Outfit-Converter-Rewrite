@@ -24,6 +24,30 @@ python -B drop_mods.py --scan "$mod"
 python -B drop_mods.py --offline "$mod"
 ```
 
+### Rear layers at large sizes
+
+Fresh fits automatically check overlapping rear panels in groups of two to six. The converter estimates their order on the neutral mesh and checks whether the innermost panel overtakes its cover on Plus. It adjusts the outer pieces together through existing AppleCheeks and SSBBW3 body records. For full garments extending above 95 mesh units, the correction fades between neutral heights 78 and 88, keeping the upper section fixed. Ambiguous order, missing drivers, partial zaps on candidates, excessive motion or insufficient improvement leave the original fit in place. Start a fresh run to use this pass.
+
+For accepted edits, see `fit.<piece>.rear_stack` in the project report. The first cover lists the stack from inner to outer. Scores count exposed reversals summed over five rear angles for each pair in combination order (AB, AC, AD, BC, BD, CD for four layers). Transparent faces count as solid. Review the rear and both sides on Winter and Plus for exposed lining or floating trim. Add Prey for garments that wrap around the belly. The pass leaves growth sliders unchanged.
+
+When a narrow inner garment still breaks through a full dress after a two-piece rear fit, the converter also checks for shallow contact from behind. It adjusts the outer AppleCheeks record locally and keeps the change only if the combined crossing count drops at least 40% without worsening either preset's total. Inspect `rear_stack.lining.scores` for the before and after counts. The underlayer is unchanged.
+
+If narrow strips remain visible, a second check samples vertices, edge midpoints and triangle centers from behind and both hips. It adjusts the outer AppleCheeks and SSBBW3 body records, keeping the center seam together. The same acceptance checks apply against the previous fit. See `rear_stack.lining.edge_scores` for this step. Inspect close to the waist and below the center seam on Winter and Plus.
+
+For two rear panels, a narrow lining beneath a full garment can qualify even with a median rest gap above 0.30 and at most 0.40 mesh units. Every sampled rear lining point must be covered with more than 0.05 clearance on the neutral grid, with at least 80 samples and no exposed reversals across five neutral views. All usual movement and gain checks still apply.
+
+The underbust pass runs after the rear and Prey fits. It requires one intact panel spanning the upper abdomen and bust. It measures exposed skin at Winter and Plus weights 25, 50, 75 and 100. Only nearby garment faces receive support. Open edges stay fixed and UV splits share movement. Paired Breasts and BreastGravity2 edits cancel at full Plus to preserve the growth calibration. Other presets and mixed growth poses can respond differently. The `underbust` log records exposed samples at 27 degrees in that weight order, checks at 0 and 43 degrees, and the edge guard. Alpha textures are unscored. Inspect intermediate weights from below, especially around low necklines.
+
+For residual waistband strips at full Bustier XL gain, the fit checks the hips at higher resolution after the side correction. It keeps a local outer AppleCheeks adjustment only when the XL crossing count drops by at least 60% and neither Winter nor Plus worsens overall. If ten or more XL samples remain, it tries one more correction using all three poses under the same cumulative movement limit and improvement checks. See `rear_stack.lining.waistband` for counts before the first step and after the last accepted step.
+
+### Prey belly clearance
+
+Fresh fitted conversions check the visible belly on full Plus. The converter considers one to eight moving garment pieces with existing Vore prey belly records. It skips a hidden belly, partially zapped moving panels, groups where every moving piece uses alpha, and projects already handled by the dedicated panel or tunic belly correction.
+
+The check compares the frontmost garment with the body across six angles. It counts skin up to eight mesh units ahead of a garment in the expanded belly region. This depth cutoff limits false hits through open designs. The leading piece needs at least 2,000 samples and at least 150 blocked samples covering 3.5% or more of that piece's sampled region. Deep, widespread clipping gets extra front clearance and local edge limiting.
+
+The pass accepts the pieces together only when blocked samples fall by more than 45% at Prey 100 and the checks at 40, 100 and 150 stay within the visibility, seam and stretch limits. Only garment Prey records change. In the project report, `fit.<piece>.prey_clearance.blocked` lists before and after counts for the entire outfit on the leading piece. These projections treat transparent triangles as solid. Check the textured front, sides and underside in BodySlide, particularly on open outfits. Use a new drop to apply this to older conversions.
+
 ## Batch 7 · Local fit checks and compact batch review
 
 Use this path for the pilot or small manifests with unique output filenames. The batch pass uses one algorithm across all nine pilot projects. No project or piece names, mesh hashes or numbered vertex references select the fitting behavior. The previously tuned builds are separate benchmarks.
