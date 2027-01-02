@@ -14,11 +14,14 @@ from assets import ROOT, Mesh, fixture, preset_case
 from batch_review import brief, build
 from cassandra import pack
 from exterior import hits
-from imperial import dense, encode
-from layers import check_lining, rear_crossings, waist_step
+from geometry import edge_budget, edges, lengths
+from imperial import dense, encode, seams
+from layers import check_lining, fit_rear_stack, rear_crossings, refine_lining, waist_step
+from panels import limit_edges
 from prey_fit import fit_prey
-from shared_fit import REVIEW_VIEWS, VIEWS, checks, guard, synthetic_obody_checks
-from stage3 import GIANT, PREY
+from shared_fit import (REVIEW_VIEWS, VIEWS, average, calibration, checks,
+                        guard, synthetic_obody_checks)
+from stage3 import PREY
 from underbust import fit_underbust, measure as underbust_measure, obody_audit
 
 
@@ -30,9 +33,9 @@ class SafeguardTests(unittest.TestCase):
     def test_dual_baseline_guard_blocks_cumulative_edge_budget_drift(self):
         zero = encode(np.zeros_like(self.v))
         baseline = Mesh('garment', self.v, self.f, {'Belly': zero})
-        # First pass already used +2.5 excess on an edge (rest=1, 2*rest=2, target len=4.5).
-        first = replace(baseline, morphs={'Belly': encode(np.array([[0., 0., 0.], [3.5, 0., 0.], [0., 0., 0.]]))})
-        # Second pass tries to add another +2.5 excess on top (would be +5.0 vs baseline).
+        # Admissible first pass: rest=1.0, 2*rest=2.0, cap=2.5, first length=2.4 (dx=1.4).
+        first = replace(baseline, morphs={'Belly': encode(np.array([[0., 0., 0.], [1.4, 0., 0.], [0., 0., 0.]]))})
+        # Second pass tries to push edge length to 7.0 (far past baseline-derived cap 2.5).
         second = replace(first, morphs={'Belly': encode(np.array([[0., 0., 0.], [6.0, 0., 0.], [0., 0., 0.]]))})
         tests = [('p', {'Belly': 1.})]
         accepted, info = guard(first, second, tests, baseline=baseline)
@@ -40,21 +43,41 @@ class SafeguardTests(unittest.TestCase):
         self.assertLess(info['regular']['strength'], 1.)
         self.assertIn('baseline_peak_increase', info)
         self.assertIn('baseline_local_increase', info)
-        # Resulting excess over 2*rest should stay bounded relative to baseline.
         edge_len = np.linalg.norm(accepted.pose({'Belly': 1.})[1] - accepted.pose({'Belly': 1.})[0])
         self.assertLessEqual(edge_len, 2.5 + 0.0001)
 
+    def test_dual_baseline_guard_handles_already_over_budget_previous_fit(self):
+        baseline = Mesh('garment', self.v, self.f, {'Belly': encode(np.zeros_like(self.v))})
+        # Previous accepted fit already sits at length 4.5 (above baseline cap 2.5).
+        over = replace(baseline, morphs={'Belly': encode(np.array([[0., 0., 0.], [3.5, 0., 0.], [0., 0., 0.]]))})
+        tests = [('p', {'Belly': 1.})]
+        # Candidate that worsens (4.5 -> 5.5) must be stopped (strength=0.0, stays at 4.5).
+        worse = replace(over, morphs={'Belly': encode(np.array([[0., 0., 0.], [4.5, 0., 0.], [0., 0., 0.]]))})
+        kept, info_worse = guard(over, worse, tests, baseline=baseline)
+        self.assertEqual(info_worse['regular']['strength'], 0.)
+        self.assertAlmostEqual(float(np.linalg.norm(kept.pose({'Belly': 1.})[1] - kept.pose({'Belly': 1.})[0])), 4.5, places=4)
+        self.assertTrue(info_worse.get('preexisting_over_budget'))
+        # Candidate that preserves (4.5 -> 4.5) stays admissible.
+        same = replace(over, morphs={'Belly': encode(np.array([[0., 0., 0.], [3.5, 0., 0.], [0., 0., 0.]]))})
+        kept_same, info_same = guard(over, same, tests, baseline=baseline)
+        self.assertIsNone(info_same['fallback'])
+        self.assertTrue(info_same.get('over_budget_preserved'))
+        self.assertAlmostEqual(float(np.linalg.norm(kept_same.pose({'Belly': 1.})[1] - kept_same.pose({'Belly': 1.})[0])), 4.5, places=4)
+        # Candidate that reduces violation (4.5 -> 3.5, still > cap 2.5) must be accepted!
+        better = replace(over, morphs={'Belly': encode(np.array([[0., 0., 0.], [2.5, 0., 0.], [0., 0., 0.]]))})
+        reduced, info_better = guard(over, better, tests, baseline=baseline)
+        self.assertIsNone(info_better['fallback'])
+        self.assertEqual(info_better['regular']['strength'], 1.)
+        self.assertTrue(info_better.get('over_budget_reduced'))
+        self.assertAlmostEqual(float(np.linalg.norm(reduced.pose({'Belly': 1.})[1] - reduced.pose({'Belly': 1.})[0])), 3.5, places=4)
+
     def test_dual_baseline_guard_preserves_prior_tension_relief(self):
-        # Baseline has extreme edge length (excess=4.0 above 2*rest).
         baseline = Mesh('garment', self.v, self.f, {
             'Belly': encode(np.array([[0., 0., 0.], [5.0, 0., 0.], [0., 0., 0.]]))
         })
-        # Previous accepted pass relieved tension down to length 2.5 (excess=0.5).
         relieved = replace(baseline, morphs={
             'Belly': encode(np.array([[0., 0., 0.], [1.5, 0., 0.], [0., 0., 0.]]))
         })
-        # Later pass tries to push it back up to length 4.5 (excess=2.5, below baseline's 4.0
-        # but +2.0 above relieved's peak allowance 0.5*1.12+0.5 = 1.06).
         reverted = replace(relieved, morphs={
             'Belly': encode(np.array([[0., 0., 0.], [3.5, 0., 0.], [0., 0., 0.]]))
         })
@@ -64,23 +87,154 @@ class SafeguardTests(unittest.TestCase):
         edge_len = np.linalg.norm(accepted.pose({'Belly': 1.})[1] - accepted.pose({'Belly': 1.})[0])
         self.assertLessEqual(edge_len, 2.0 + 0.5 * 1.12 + 0.5 + 0.0001)
 
+    def test_dual_baseline_guard_checks_individual_seam_pairs(self):
+        # Two distinct seam groups: (1, 3) already drifted to 0.2 on both baseline and m,
+        # while (0, 4) is closed (0.0). Opening (0, 4) to 0.05 (< 0.2!) MUST still be rejected.
+        v = np.array([
+            [0., 0., 0.], [1., 0., 0.], [0., 1., 0.],
+            [1., 0., 0.], [0., 0., 0.],
+        ])
+        f = np.array([[0, 1, 2], [4, 3, 2]])
+        base_disp = np.zeros_like(v)
+        base_disp[3, 0] = 0.2
+        baseline = Mesh('garment', v, f, {'Belly': encode(base_disp)})
+        trial_disp = base_disp.copy()
+        trial_disp[4, 0] = 0.05
+        trial = replace(baseline, morphs={'Belly': encode(trial_disp)})
+        kept, info = guard(baseline, trial, [('p', {'Belly': 1.})], baseline=baseline)
+        self.assertIs(kept, baseline)
+        self.assertIn('seam', info['fallback'])
+        self.assertEqual(sorted(info['limiting_seam']), [0, 4])
+
     def test_dual_baseline_guard_checks_seams_against_baseline(self):
         v = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [1., 0., 0.]])
         f = np.array([[0, 1, 2], [3, 2, 1]])
         baseline = Mesh('garment', v, f, {'Belly': encode(np.zeros_like(v))})
-        # Simulate a seam drift on previous mesh relative to baseline.
         drifted = replace(baseline, morphs={'Belly': encode(np.array([[0., 0., 0.], [0., 0., 0.], [0., 0., 0.], [0.05, 0., 0.]]))})
-        trial = replace(drifted, morphs={'Belly': encode(np.array([[0., 0., 0.], [0., 0., 0.], [0., 0., 0.], [0.05, 0., 0.]]))})
-        kept, info = guard(drifted, trial, [('p', {'Belly': 1.})], baseline=baseline)
+        worse = replace(drifted, morphs={'Belly': encode(np.array([[0., 0., 0.], [0., 0., 0.], [0., 0., 0.], [0.08, 0., 0.]]))})
+        kept, info = guard(drifted, worse, [('p', {'Belly': 1.})], baseline=baseline)
         self.assertIs(kept, drifted)
         self.assertIn('seam', info['fallback'])
 
-    def test_preset_case_role_decoupling(self):
+    def test_transfer_local_tapering_preserves_unconstrained_vertices_and_matches_budget(self):
+        # Build a strip of quads along X where only edge (0, 1) gets over-stretched;
+        # vertices far along X remain unconstrained and should preserve outward displacement.
+        xs = np.array([0., 1., 2., 3., 4., 5., 6.])
+        v = np.array([[x, 0., z] for x in xs for z in (0., 1.)])
+        f = np.array([[2 * i, 2 * i + 2, 2 * i + 1] for i in range(len(xs) - 1)] +
+                     [[2 * i + 1, 2 * i + 2, 2 * i + 3] for i in range(len(xs) - 1)])
+        pairs = edges(f)
+        rest = lengths(v, pairs)
+        A = average(v, pairs)
+        groups = seams(v)
+        zero = encode(np.zeros_like(v))
+        baseline = Mesh('strip', v, f, {PREY: zero})
+        desired = np.zeros_like(v)
+        desired[:, 1] = 2.0  # Uniform outward belly clearance everywhere.
+        desired[0, 0] = -4.0  # Single tight local stretch at left edge (0, 1)/(0, 2).
+        trial = replace(baseline, morphs={PREY: encode(desired)})
+        orig_morph_ref = trial.morphs[PREY]
+        tests = [('growth/prey/1.5', {PREY: 1.5})]
+        # Shared budget check.
+        t_diag = {}
+        tapered = limit_edges(baseline, baseline, trial, tests, A, groups,
+                              pairs=pairs, rest=rest, rounds=8, smooth_steps=1, diagnostics=t_diag)
+        # Input trial must not be mutated in place.
+        self.assertIs(trial.morphs[PREY], orig_morph_ref)
+        self.assertIsNot(tapered, baseline)
+        accepted, info = guard(baseline, tapered, tests, baseline=baseline)
+        self.assertIsNone(info['fallback'])
+        self.assertEqual(info['growth']['strength'], 1.)
+        # Unconstrained far end must retain outward Y clearance (~2.0).
+        out_field = dense(accepted, PREY)
+        self.assertGreater(out_field[-1, 1], 1.5)
+        # Constrained edge must obey edge_budget().
+        cap = edge_budget(rest, lengths(baseline.pose(tests[0][1]), pairs))[2]
+        self.assertTrue(np.all(lengths(accepted.pose(tests[0][1]), pairs) <= cap + 0.0001))
+
+    def test_failed_prey_candidate_does_not_mutate_input_meshes(self):
+        v = np.array([[0., 30., 60.], [2., 30., 60.], [0., 30., 70.]])
+        prey_vec = np.tile([0., 40., 0.], (3, 1))
+        body = Mesh('body', v, self.f, {PREY: encode(prey_vec)})
+        outer = Mesh('dress', v, self.f, {PREY: encode(prey_vec)})
+        orig_morph = outer.morphs[PREY]
+        orig_bytes = orig_morph.tobytes()
+        diag = {}
+
+        def reject_seam(m, n, tests):
+            return m, {'fallback': 'seam at test', 'growth': {'strength': 0.}}
+
+        fake_old = {'1.0': {'front': {'old': {'dress': {
+            'blocked': 300, 'covered': 3000, 'area': 4000, 'near': 10, 'visible': 3000,
+        }}}}}
+        with patch('prey_fit.measure', return_value=fake_old):
+            with patch('prey_fit.np.count_nonzero', return_value=20):
+                out, log = fit_prey(body, {'dress': outer}, {}, [('growth/p/1.5', {PREY: 1.5})],
+                                    {'front': (0, 0)}, set(), set(), reject_seam,
+                                    lambda v_, p_: np.eye(len(v_)), diagnostics=diag)
+        self.assertEqual(log, {})
+        self.assertIs(out['dress'], outer)
+        self.assertIs(outer.morphs[PREY], orig_morph)
+        self.assertEqual(outer.morphs[PREY].tobytes(), orig_bytes)
+        self.assertIn('reason', diag)
+
+    def test_prey_fit_keeps_fixed_occluder_visible_and_recovers_with_reduced_scale(self):
+        v = np.array([[0., 30., 60.], [2., 30., 60.], [0., 30., 70.]])
+        prey_vec = np.tile([0., 40., 0.], (3, 1))
+        body = Mesh('body', v, self.f, {PREY: encode(prey_vec)})
+        moving = Mesh('dress', v, self.f, {PREY: encode(prey_vec)})
+        fixed = Mesh('belt', v, self.f, {PREY: encode(prey_vec)})
+        seen_measure_parts = []
+        calls = []
+
+        def fake_guard(m, trial, tests):
+            calls.append(trial)
+            # First two full-scale attempts constrained; reduced scale succeeds.
+            if len(calls) <= 2:
+                return m, {'fallback': None, 'growth': {'strength': 0.1}}
+            return trial, {'fallback': None, 'growth': {'strength': 0.9}}
+
+        def fake_measure(body_, parts_, *args, **kwargs):
+            seen_measure_parts.append(set(parts_.keys()))
+            if len(args) < 5:
+                return {'1.0': {'front': {'old': {
+                    'dress': {'blocked': 300, 'covered': 3000, 'area': 4000, 'near': 10, 'visible': 3000},
+                    'belt': {'blocked': 10, 'covered': 500, 'area': 500, 'near': 2, 'visible': 498},
+                }}}}
+            return {
+                lv: {'front': {
+                    'old': {
+                        'dress': {'blocked': 300, 'covered': 3000, 'area': 4000, 'near': 10, 'visible': 3000},
+                        'belt': {'blocked': 10, 'covered': 500, 'area': 500, 'near': 2, 'visible': 498},
+                    },
+                    'new': {
+                        'dress': {'blocked': 50, 'covered': 3000, 'area': 4000, 'near': 5, 'visible': 3050},
+                        'belt': {'blocked': 10, 'covered': 500, 'area': 500, 'near': 2, 'visible': 498},
+                    },
+                }}
+                for lv in ('0.4', '1.0', '1.5')
+            }
+
+        with patch('prey_fit.measure', side_effect=fake_measure):
+            with patch('prey_fit.limit_edges', side_effect=lambda orig, m, tr, *a, **kw: tr):
+                with patch('prey_fit.np.count_nonzero', return_value=20):
+                    out, log = fit_prey(body, {'dress': moving, 'belt': fixed}, {},
+                                        [('growth/p/1.5', {PREY: 1.5})], {'front': (0, 0)},
+                                        set(), set(), fake_guard, lambda v_, p_: np.eye(len(v_)),
+                                        fixed_names={'belt'})
+        # Fixed piece must remain unmodified AND still be passed to measure() as an occluder.
+        self.assertIs(out['belt'], fixed)
+        self.assertTrue(all('belt' in keys for keys in seen_measure_parts))
+        self.assertIn('dress', log)
+        self.assertNotIn('belt', log)
+
+    def test_preset_case_role_decoupling_and_reordered_calibration(self):
         cfg = fixture('inputs.json')
         reordered = {**cfg, 'cases': list(reversed(cfg['cases']))}
         for role in ('xl', 'baphomet_xl', 'winter', 'plus', 'experimental_plus'):
             self.assertEqual(preset_case(cfg, role), preset_case(reordered, role))
-        # Legacy fixtures without explicit role keys fall back to (profile, mode).
+        defaults = {'small': {}, 'big': {}}
+        self.assertEqual(calibration(cfg, defaults), calibration(reordered, defaults))
         legacy = {
             'cases': [{k: v for k, v in c.items() if k != 'role'} for c in reversed(cfg['cases'])]
         }
@@ -88,7 +242,7 @@ class SafeguardTests(unittest.TestCase):
         self.assertEqual(preset_case(legacy, 'winter')['mode'], 'interpolate_base_to_full')
         self.assertEqual(preset_case(legacy, 'xl')['profile'], 'bustier.json')
 
-    def test_expanded_checks_and_advisory_obody_corners(self):
+    def test_expanded_checks_intermediate_growth_and_advisory_obody_corners(self):
         cfg = fixture('inputs.json')
         poses = dict(checks(cfg, {'small': {}, 'big': {}}))
         for key in (
@@ -102,12 +256,14 @@ class SafeguardTests(unittest.TestCase):
             'preset_winter_59',
             'growth_combo/belly_plus_giant/0.6',
             'growth_combo/bvore_both/1.0',
+            'growth_combo/winter_50_belly/0.6',
+            'growth_combo/plus_50_belly_giant/0.6',
+            'growth_combo/plus_50_bvore_both/0.6',
         ):
             self.assertIn(key, poses)
         self.assertTrue({'opposite', 'rear_left', 'rear_right', 'rear_above'} <= REVIEW_VIEWS.keys())
         self.assertNotIn('opposite', VIEWS)
         corners = synthetic_obody_checks({'small': {}, 'big': {}})
-        # Advisory corner checks must stay outside checks().
         for label, _ in corners:
             self.assertNotIn(label, poses)
         audit = obody_audit(1.0, corners)
@@ -120,13 +276,12 @@ class SafeguardTests(unittest.TestCase):
         v = np.array([[0., 0., 0.], [1., 0., 0.], [1., 1., 0.], [0., 1., 0.]])
         f = np.array([[0, 1, 2], [0, 2, 3]])
         origins = np.array([[0.5, 0.5, -1.0]])
-        directions = np.array([[0.0, 0.0, 1.0]])
-        idx, depth, hit_v, hit_f = hits(v, f, origins, directions)
+        hit_f, idx, depth = hits(v[f], origins, -3)
         self.assertEqual(len(idx), 1)
         self.assertEqual(int(idx[0]), 0)
+        self.assertIn(int(hit_f[0]), (0, 1))
+        # axis=-3 gives depth = -1 * (origin_z - tri_z) = -1 * (-1 - 0) = +1.0.
         self.assertAlmostEqual(float(depth[0]), 1.0)
-        self.assertEqual(hit_v.shape, (1, 3))
-        self.assertEqual(len(hit_f), 1)
 
     def test_rear_crossings_masks_body_occluded_samples(self):
         inner_v = np.array([[-2., -6., 70.], [2., -6., 70.], [0., -6., 74.]])
@@ -137,8 +292,53 @@ class SafeguardTests(unittest.TestCase):
         body = Mesh('body', body_v, self.f)
         unmasked = rear_crossings([inner, outer], {}, angles=(0,), step=.5)
         masked = rear_crossings([inner, outer], {}, angles=(0,), step=.5, body=body)
-        self.assertGreater(unmasked['0'], 0)
-        self.assertEqual(masked['0'], 0)
+        self.assertGreater(unmasked[0][0], 0)
+        self.assertEqual(masked[0][0], 0)
+
+    def test_waist_step_propagates_body_to_rear_crossings_and_check_lining(self):
+        outer_v = np.array([[-8., -5., 75.], [8., -5., 75.], [0., -5., 85.]])
+        inner = Mesh('inner', outer_v + [0., -1., 0.], self.f)
+        outer = Mesh('outer', outer_v, self.f, {'AppleCheeks': encode(np.zeros_like(outer_v))})
+        body_sentinel = object()
+        seen_rc_bodies = []
+        seen_cl_bodies = []
+
+        def fake_rc(*args, **kwargs):
+            seen_rc_bodies.append(kwargs.get('body'))
+            return {0: [30 if len(seen_rc_bodies) == 1 else 5]}
+
+        def fake_check(*args, **kwargs):
+            seen_cl_bodies.append(kwargs.get('body'))
+            return replace(outer, morphs=args[3]), {'scores': {'winter': [0, 0], 'plus': [0, 0]}}
+
+        with patch('layers.lining_edges', return_value=np.array([[-1., -1., 0.], [1., -1., 0.], [0., -1., 0.]])):
+            with patch('layers.rear_crossings', side_effect=fake_rc):
+                with patch('layers.check_lining', side_effect=fake_check):
+                    moved, info = waist_step(inner, outer, outer, {'xl': {}, 'winter': {}, 'plus': {}},
+                                             [], lambda v, p: np.eye(len(v)),
+                                             lambda m, n, t: (n, {'fallback': None}), False,
+                                             body=body_sentinel)
+        self.assertIsNotNone(info)
+        self.assertTrue(seen_rc_bodies and all(b is body_sentinel for b in seen_rc_bodies))
+        self.assertTrue(seen_cl_bodies and all(b is body_sentinel for b in seen_cl_bodies))
+
+    def test_refine_lining_threads_body_into_refine_waistband(self):
+        inner_v = np.array([[-2., -6., 65.], [2., -6., 65.], [0., -6., 75.]])
+        outer_v = np.array([[-2., -5., 65.], [2., -5., 65.], [0., -5., 105.]])
+        inner = Mesh('inner', inner_v, self.f)
+        outer = Mesh('outer', outer_v, self.f, {
+            'AppleCheeks': encode(np.zeros_like(outer_v)),
+            'SSBBW3 body': encode(np.zeros_like(outer_v)),
+        })
+        body_sentinel = object()
+        fake_detail = {'scores': {'winter': [100, 60], 'plus': [100, 60]}, 'guard': {}, 'peak_motion': 0.5}
+        with patch('layers.lining_clearance', return_value=np.ones_like(outer_v)):
+            with patch('layers.lining_edges', return_value=np.ones_like(outer_v)):
+                with patch('layers.check_lining', return_value=(outer, fake_detail)):
+                    with patch('layers.refine_waistband', return_value=(outer, None)) as rw:
+                        refine_lining(inner, outer, outer, {}, {}, [], average, guard,
+                                      xl={}, body=body_sentinel)
+        self.assertEqual(rw.call_args.kwargs['body'], body_sentinel)
 
     def test_check_lining_accepts_tapered_partial_strength(self):
         inner_v = np.array([[-2., -6., 70.], [2., -6., 70.], [0., -6., 74.]])
@@ -155,7 +355,7 @@ class SafeguardTests(unittest.TestCase):
             return trial, {'fallback': None, 'regular': {'strength': 0.6}}
 
         with patch('layers.limit_edges', return_value=replace(outer, morphs=changes)):
-            with patch('layers.rear_crossings', side_effect=[{'0': 80}, {'0': 20}, {'0': 80}, {'0': 20}]):
+            with patch('layers.rear_crossings', side_effect=[{0: [80]}, {0: [20]}, {0: [80]}, {0: [20]}]):
                 moved, info = check_lining(inner, outer, outer, changes, {}, {}, [], fake_guard,
                                            average=lambda v, p: np.eye(len(v)))
         self.assertIsNotNone(info)
@@ -176,7 +376,7 @@ class SafeguardTests(unittest.TestCase):
 
         with patch('layers.lining_edges', return_value=np.array([[-1., -1., 0.], [1., -1., 0.], [0., -1., 0.]])):
             with patch('layers.rear_crossings', side_effect=[
-                {'0': 30}, {'0': 5}, {'0': 0}, {'0': 0}, {'0': 0}, {'0': 0},
+                {0: [30]}, {0: [5]}, {0: [0]}, {0: [0]}, {0: [0]}, {0: [0]},
             ]):
                 with patch('layers.check_lining', side_effect=fake_check):
                     moved, info = waist_step(inner, outer, outer, {'xl': {}, 'winter': {}, 'plus': {}},
@@ -186,68 +386,125 @@ class SafeguardTests(unittest.TestCase):
         self.assertEqual(len(attempts), 2)
 
     def test_underbust_measure_ignores_intentional_rest_opening(self):
-        # Skin sits at y=6 across the center, garment sits at x>1 only (leaving x<=1 open at rest).
+        # Garment begins at x=2.1 while body ends at x=2.0 -> genuine opening.
         body_v = np.array([[-2., 6., 80.], [2., 6., 80.], [2., 6., 90.], [-2., 6., 90.]])
         body_f = np.array([[0, 1, 2], [0, 2, 3]])
-        cloth_v = np.array([[2., 5., 80.], [6., 5., 80.], [6., 5., 90.], [2., 5., 90.]])
+        cloth_v = np.array([[2.1, 5., 80.], [6., 5., 80.], [6., 5., 90.], [2.1, 5., 90.]])
         body = Mesh('body', body_v, body_f)
         cloth = Mesh('cloth', cloth_v, body_f)
         _, _, exposed, score = underbust_measure(body, cloth, {}, 0, step=.5)
         self.assertEqual(exposed, 0)
         self.assertEqual(score(cloth), 0)
 
+    def test_underbust_measure_shared_boundary_and_moving_opening(self):
+        body_v = np.array([[-2., 6., 80.], [2., 6., 80.], [2., 6., 90.], [-2., 6., 90.]])
+        body_f = np.array([[0, 1, 2], [0, 2, 3]])
+        body = Mesh('body', body_v, body_f)
+        # Shared boundary at x=2.0 produces legitimate hits on the overlapping column.
+        shared_cloth = Mesh('cloth', np.array([[2.0, 5., 80.], [6., 5., 80.], [6., 5., 90.], [2.0, 5., 90.]]), body_f)
+        _, _, shared_exposed, _ = underbust_measure(body, shared_cloth, {}, 0, step=.5)
+        self.assertGreater(shared_exposed, 0)
+        # Moving intentional opening: starts at x=0 at rest, shifts right to x=2.5 when posed.
+        shift = np.tile([2.5, 0., 0.], (4, 1))
+        moving_cloth = Mesh('cloth', np.array([[0., 5., 80.], [4., 5., 80.], [4., 5., 90.], [0., 5., 90.]]),
+                            body_f, {'Open': encode(shift)})
+        _, _, moving_exposed, score_moving = underbust_measure(body, moving_cloth, {'Open': 1.}, 0, step=.5)
+        self.assertEqual(moving_exposed, 0)
+        self.assertEqual(score_moving(moving_cloth), 0)
+        # If an edit pulls a previously covering panel away to expose skin, score() MUST penalize it.
+        covering = Mesh('cloth', np.array([[-2., 5., 80.], [2., 5., 80.], [2., 5., 90.], [-2., 5., 90.]]), body_f)
+        _, _, _, score_cov = underbust_measure(body, covering, {}, 0, step=.5)
+        pulled_away = Mesh('cloth', np.array([[3., 5., 80.], [6., 5., 80.], [6., 5., 90.], [3., 5., 90.]]), body_f)
+        self.assertGreater(score_cov(pulled_away), 0)
+
     def test_underbust_records_diagnostics_and_transparent_tag_on_fallback(self):
-        v = np.array([[0., 5., 80.], [2., 5., 80.], [0., 5., 90.]])
-        cloth = Mesh('top', v, self.f, {'Breasts': encode(np.zeros_like(v)), 'BreastGravity2': encode(np.zeros_like(v))})
-        body = Mesh('body', v, self.f)
+        # Include an interior vertex (0, 5, 85) so open-edge pinning leaves nonzero support.
+        v = np.array([
+            [-4., 5., 80.], [0., 5., 80.], [4., 5., 80.],
+            [-4., 5., 85.], [0., 5., 85.], [4., 5., 85.],
+            [-4., 5., 90.], [0., 5., 90.], [4., 5., 90.],
+        ])
+        f = np.array([
+            [0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4],
+            [3, 4, 7], [3, 7, 6], [4, 5, 8], [4, 8, 7],
+        ])
+        cloth = Mesh('top', v, f, {
+            'Breasts': encode(np.zeros_like(v)),
+            'BreastGravity2': encode(np.zeros_like(v)),
+        })
+        body = Mesh('body', v, f)
+        # Valid ratio (1.0/1.0=1.0 <= 1.5), nonzero-gain first pose, and >=60 contacts.
+        sweep = [
+            {'Breasts': 1.0, 'BreastGravity2': 0.5},
+            {'Breasts': 1.0, 'BreastGravity2': 1.0},
+        ]
         diag = {}
+        fake_faces = np.repeat(np.array([[1, 4, 5]]), 61, axis=0)
+        fake_gaps = np.full(61, 0.4)
         with patch('underbust.panel', return_value=cloth):
-            with patch('underbust.measure', return_value=(self.f, np.array([0.4]), 100, lambda n: 20)):
-                out, details = fit_underbust(body, {'top': cloth}, [{'Breasts': 1.0, 'BreastGravity2': 0.5}],
-                                             [], lambda v_, p_: np.eye(len(v_)),
+            with patch('underbust.measure', return_value=(fake_faces, fake_gaps, 100, lambda n: 20)):
+                out, details = fit_underbust(body, {'top': cloth}, sweep, [],
+                                             lambda v_, p_: np.eye(len(v_)),
                                              lambda m, n, t: (m, {'fallback': 'edge growth'}),
                                              diagnostics=diag)
         self.assertEqual(details, {})
         self.assertEqual(diag['reason'], 'edge growth')
+        self.assertTrue(diag.get('attempts_tried'))
         self.assertIn('top', out)
 
-    def test_prey_fit_records_fallback_attempt_and_transparent_flag(self):
-        v = np.array([[0., 30., 60.], [2., 30., 60.], [0., 30., 70.]])
-        prey_vec = np.tile([0., 40., 0.], (3, 1))
-        body = Mesh('body', v, self.f, {PREY: encode(prey_vec)})
-        outer = Mesh('dress', v, self.f, {PREY: encode(prey_vec)})
-        calls = []
+    def test_underbust_tags_alpha_unscored_on_accepted_transparent_panel(self):
+        # Include an interior vertex (0, 5, 85) so open-edge pinning leaves nonzero support.
+        v = np.array([
+            [-4., 5., 80.], [0., 5., 80.], [4., 5., 80.],
+            [-4., 5., 85.], [0., 5., 85.], [4., 5., 85.],
+            [-4., 5., 90.], [0., 5., 90.], [4., 5., 90.],
+        ])
+        f = np.array([
+            [0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4],
+            [3, 4, 7], [3, 7, 6], [4, 5, 8], [4, 8, 7],
+        ])
+        cloth = Mesh('top', v, f, {
+            'Breasts': encode(np.zeros_like(v)),
+            'BreastGravity2': encode(np.zeros_like(v)),
+        })
+        body = Mesh('body', v, f)
+        sweep = [
+            {'Breasts': 1.0, 'BreastGravity2': 0.5},
+            {'Breasts': 1.0, 'BreastGravity2': 1.0},
+        ]
+        # Repeat a face referencing interior vertex 4 so hits >= 60.
+        fake_faces = np.repeat(np.array([[1, 4, 5]]), 61, axis=0)
+        fake_gaps = np.full(61, 0.4)
+        with patch('underbust.panel', return_value=cloth):
+            with patch('underbust.measure', return_value=(fake_faces, fake_gaps, 100, lambda n: 10)):
+                out, details = fit_underbust(body, {'top': cloth}, sweep, [],
+                                             lambda v_, p_: np.eye(len(v_)),
+                                             lambda m, n, t: (n, {'fallback': None, 'regular': {'strength': 1.0}}),
+                                             transparent={'top'})
+        self.assertIn('top', details)
+        self.assertTrue(details['top'].get('alpha_unscored'))
+        self.assertIn('top', out)
 
-        def fake_guard(m, trial, tests):
-            calls.append(trial)
-            if len(calls) == 1:
-                return m, {'fallback': 'edge growth', 'growth': {'strength': 0.0}}
-            return trial, {'fallback': None, 'growth': {'strength': 0.9}}
-
-        def fake_measure(*args, **kwargs):
-            if len(args) < 7:
-                return {'1.0': {'front': {'old': {'dress': {'blocked': 300, 'covered': 3000, 'area': 4000, 'near': 10, 'visible': 3000}}}}}
-            return {
-                lv: {'front': {
-                    'old': {'dress': {'blocked': 300, 'covered': 3000, 'area': 4000, 'near': 10, 'visible': 3000}},
-                    'new': {'dress': {'blocked': 50, 'covered': 3000, 'area': 4000, 'near': 5, 'visible': 3050}},
-                }}
-                for lv in ('0.4', '1.0', '1.5')
-            }
-
-        with patch('prey_fit.measure', side_effect=fake_measure):
-            with patch('prey_fit.np.count_nonzero', return_value=20):
-                out, log = fit_prey(body, {'dress': outer}, {}, [], {'front': (0, 0)}, set(), set(),
-                                    fake_guard, lambda v_, p_: np.eye(len(v_)))
-        self.assertEqual(log['dress']['attempt'], 'scale/0.7')
-        self.assertEqual(len(calls), 2)
+    def test_rear_stack_skips_when_required_outer_layer_is_fixed(self):
+        def sheet(name, y, dy):
+            v = np.array([[x, y, z] for x in (-12., 12.) for z in (52., 74.)])
+            move = encode(np.tile([0., dy, 0.], (4, 1)))
+            return Mesh(name, v, np.array([[0, 1, 2], [2, 1, 3]]),
+                        {'AppleCheeks': move, 'SSBBW3 body': move})
+        plus = {'AppleCheeks': 2.28, 'SSBBW3 body': .46}
+        winter = {'AppleCheeks': 1.5}
+        parts = {'a': sheet('a', -10., -10.), 'b': sheet('b', -11., -9.2)}
+        diag = {}
+        out, log = fit_rear_stack(parts, winter, plus, [('winter', winter), ('plus', plus)],
+                                  average, guard, fixed_names={'b'}, diagnostics=diag)
+        self.assertEqual(log, {})
+        self.assertIs(out, parts)
+        self.assertIn('fixed', diag['reason'])
 
     def test_robe_visibility_reports_deep_occlusion_without_changing_near(self):
         # robe_visibility.cjs centers the orthographic camera at z=80.
         body_v = pack(np.array([[-5., 0., 75.], [0., 0., 85.], [5., 0., 75.]]))
         body_f = pack(np.array([[0, 1, 2]]), '<u2')
-        # Garment sits 1 unit in front (gap=-1 => visible), 1 unit behind (gap=1 => near),
-        # and 4 units behind (gap=4 > 2 => deep, not near).
         vis_v = pack(np.array([[-5., 1., 75.], [0., 1., 85.], [5., 1., 75.]]))
         near_v = pack(np.array([[-5., -1., 75.], [0., -1., 85.], [5., -1., 75.]]))
         deep_v = pack(np.array([[-5., -4., 75.], [0., -4., 85.], [5., -4., 75.]]))

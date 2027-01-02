@@ -269,7 +269,7 @@ def refine_lining(inner, original, outer, winter, plus, tests, average, guard, *
     if xl is None:
         xl = dict(tests).get('preset/0/1/1')
     if xl is not None:
-        result,waist = refine_waistband(inner,original,result,xl,winter,plus,tests,average,guard)
+        result,waist = refine_waistband(inner,original,result,xl,winter,plus,tests,average,guard,body=body)
         if waist:
             detail['waistband'] = waist['band']
             for label,pose in [('winter',winter),('plus',plus)]:
@@ -279,13 +279,13 @@ def refine_lining(inner, original, outer, winter, plus, tests, average, guard, *
     return result,detail
 
 
-def refine_waistband(inner,original,outer,xl,winter,plus,tests,average,guard):
+def refine_waistband(inner,original,outer,xl,winter,plus,tests,average,guard,*,body=None):
     """Clear residual hip strips without disturbing the centre or upper torso."""
     poses = {'xl':xl,'winter':winter,'plus':plus}
-    first,info = waist_step(inner,original,outer,poses,tests,average,guard,False)
+    first,info = waist_step(inner,original,outer,poses,tests,average,guard,False,body=body)
     if not info or info['band']['xl'][1]<10:
         return first,info
-    final,extra = waist_step(inner,original,first,poses,tests,average,guard,True)
+    final,extra = waist_step(inner,original,first,poses,tests,average,guard,True,body=body)
     if not extra:
         return first,info
     for label in poses:
@@ -293,10 +293,10 @@ def refine_waistband(inner,original,outer,xl,winter,plus,tests,average,guard):
     return final,extra
 
 
-def waist_step(inner,original,outer,poses,tests,average,guard,residual):
+def waist_step(inner,original,outer,poses,tests,average,guard,residual,*,body=None):
     xl,winter,plus = poses['xl'],poses['winter'],poses['plus']
     def samples(m,pose):
-        views = rear_crossings([inner,m],pose,(-75,-62,0,62,75),.2,band=(79,88))
+        views = rear_crossings([inner,m],pose,(-75,-62,0,62,75),.2,band=(79,88),body=body)
         return np.array(list(views.values()))
 
     before = samples(outer,xl)
@@ -312,11 +312,17 @@ def waist_step(inner,original,outer,poses,tests,average,guard,residual):
     base_scale = .45 if residual else .35
     attempts = [(f'primary/{s}',base_delta,base_scale*s) for s in (1.,.7,.5,.3)]
     attempts.append(('lateral/0.6',alt_delta,base_scale*.6))
+    seen = set()
     for label,delta,scale in attempts:
+        step = scale*delta
+        norm = round(float(np.linalg.norm(step)),3)
+        if norm in seen:
+            continue
+        seen.add(norm)
         changes = outer.morphs.copy()
-        changes['AppleCheeks'] = encode(dense(outer,'AppleCheeks')+scale*delta)
+        changes['AppleCheeks'] = encode(dense(outer,'AppleCheeks')+step)
         moved,info = check_lining(inner,original,outer,changes,winter,plus,tests,guard,
-                                  require_gain=False,average=average)
+                                  require_gain=False,average=average,body=body)
         if not info:
             continue
         band = {}
@@ -378,16 +384,19 @@ def check_lining(inner,original,outer,changes,winter,plus,tests,guard,*,
 
 
 def fit_rear_stack(parts, winter, plus, tests, average, guard, *,
-                   xl=None, body=None, transparent=(), diagnostics=None):
+                   xl=None, body=None, transparent=(), fixed_names=(), diagnostics=None):
     """Resolve loss of rear coverage as one edit, including outer trim.
 
-    Reject incomplete stacks, uncertain neutral order and weak improvements.
-    Alpha panels participate as solid geometry, so keep the edits bounded and
-    tag any transparent participant as alpha_unscored.
+    All pieces in ``parts`` participate in ordering and occlusion checks, while
+    pieces in ``fixed_names`` are never modified. Reject incomplete stacks,
+    uncertain neutral order and weak improvements. Alpha panels participate as
+    solid geometry, so keep edits bounded and tag any transparent participant
+    as alpha_unscored.
     """
-    def skip(reason):
+    def skip(reason, **extra):
         if diagnostics is not None:
             diagnostics['reason'] = reason
+            diagnostics.update(extra)
         return parts,{}
 
     faces = {k:rear_faces(m) for k,m in parts.items()}
@@ -422,6 +431,9 @@ def fit_rear_stack(parts, winter, plus, tests, average, guard, *,
     depth = float(np.clip(np.percentile(overlap,90)+.5,0,3.))
     if depth<.6:
         return skip('shallow rear gap')
+    fixed_outer = [k for k in names[1:] if k in fixed_names]
+    if fixed_outer:
+        return skip(f'required outer layer {fixed_outer[0]} is fixed',limiting_piece=fixed_outer[0])
 
     def score(group,pose):
         views = rear_crossings([group[k] for k in names],pose,body=body)

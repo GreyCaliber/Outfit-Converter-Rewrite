@@ -17,7 +17,7 @@ from local_fit import straighten, tuck
 from panels import fit_calves, fit_panel, accessory_fit
 from prey_fit import fit_prey
 from underbust import fit_underbust
-from geometry import edges, lengths
+from geometry import edge_budget, edges, lengths, seam_pairs
 from imperial import dense, encode, seams, skin_surface, correction
 from stage3 import GIANT, PREY, SIDES
 
@@ -28,9 +28,14 @@ VIEWS = dict(front=(0,0),back=(180,0),side=(85,0),quarter=(-45,8),below=(32,-30)
 REVIEW_VIEWS = {**VIEWS,'opposite':(-85,0),'rear_left':(-135,10),'rear_right':(135,10),'rear_above':(180,28)}
 
 
+def _primary_cases(cfg):
+    roles = [c for role in ('xl','baphomet_xl','winter','plus') if (c:=preset_case(cfg,role)) is not None]
+    return roles if roles else list(cfg['cases'][:4])
+
+
 def calibration(cfg,defaults):
     poses = []
-    for c in cfg['cases'][:4]:
+    for c in _primary_cases(cfg):
         for a,g in ((0,0),(1,0),(1,.5),(1,1)):
             w = weights(c,a,g,defaults)
             if w not in poses:
@@ -60,8 +65,13 @@ def checks(cfg,defaults):
         yield 'preset_plus_28',weights(plus_case,.28,1,defaults)
         yield 'growth_combo/belly_plus_giant/0.6',{**plus_full,PREY:.6,GIANT:.6}
         yield 'growth_combo/bvore_both/1.0',{**plus_full,**{k:1. for k in SIDES}}
+        plus_50 = weights(plus_case,.5,1,defaults)
+        yield 'growth_combo/plus_50_belly_giant/0.6',{**plus_50,PREY:.6,GIANT:.6}
+        yield 'growth_combo/plus_50_bvore_both/0.6',{**plus_50,**{k:.6 for k in SIDES}}
     if winter_case is not None:
         yield 'preset_winter_59',weights(winter_case,.59,1,defaults)
+        winter_50 = weights(winter_case,.5,1,defaults)
+        yield 'growth_combo/winter_50_belly/0.6',{**winter_50,PREY:.6}
 
 
 def synthetic_obody_checks(defaults):
@@ -212,93 +222,140 @@ def fit_piece(m,poses,surfaces,rest_tree,body_keys):
     return result
 
 
-def guard(m,n,tests,*,baseline=None):
+def guard(m,n,tests,*,baseline=None,cache=None):
     """Scale regular and growth edits separately with dual-baseline protection.
 
-    Edge length is convex in edit strength, so linear interpolation bounds
-    intermediate lengths. When ``baseline`` is supplied, caps are anchored to
-    ``min(baseline, previous)`` so successive passes cannot compound edge
-    budgets or silently undo earlier tension relief, while preserving the
-    original deformation budget required by extreme body sizes.
+    Shares ``geometry.edge_budget()`` with ``panels.limit_edges()`` so both
+    enforce identical caps. Compares seam pairs element-wise so a newly opened
+    seam cannot hide behind a larger pre-existing seam. When a previous fit
+    already exceeds a cap, allows candidates that preserve or reduce the
+    violation while rejecting any candidate that worsens it.
     """
-    pairs = edges(m.faces[m.active])
-    rest = lengths(m.vertices,pairs)
-    split = np.array([(g[0],i) for g in seams(m.vertices) for i in g[1:]],int).reshape(-1,2)
+    if cache is not None:
+        pairs,rest,split = cache['pairs'],cache['rest'],cache['split']
+    else:
+        pairs = edges(m.faces[m.active])
+        rest = lengths(m.vertices,pairs)
+        split = seam_pairs(seams(m.vertices))
     ref = baseline if baseline is not None else m
     posed = [(label,w,m.pose(w),ref.pose(w) if ref is not m else None) for label,w in tests]
     accepted = replace(m,morphs=m.morphs.copy())
     accepted.active = m.active.copy()
     info = {}
     for phase in ('regular','growth'):
-        changed = {k:r for k,r in n.morphs.items() if r is not m.morphs[k] and
+        changed = {k:r for k,r in n.morphs.items() if r is not m.morphs.get(k) and
                    (k in GROWTH)==(phase=='growth')}
         if not changed:
             continue
         strength = 1.
         reason = None
+        limiting_edge = None
         trial = replace(accepted,morphs={**accepted.morphs,**changed})
         for label,w,p,b in posed:
             if not changed.keys() & w.keys():
                 continue
-            prev_excess = np.maximum(0,lengths(p,pairs)-2*rest)
-            if b is not None:
-                base_excess = np.maximum(0,lengths(b,pairs)-2*rest)
-                ref_excess = np.minimum(base_excess,prev_excess)
-                ref_peak = min(float(base_excess.max()),float(prev_excess.max()))
-            else:
-                ref_excess = prev_excess
-                ref_peak = float(prev_excess.max())
-            cap = 2*rest+np.minimum(ref_excess+3.,ref_peak*1.12+.5)
+            prev_len = lengths(p,pairs)
+            base_len = lengths(b,pairs) if b is not None else None
+            _,_,cap = edge_budget(rest,prev_len,base_len)
             end = lengths(trial.pose(w),pairs)
             over = end>cap
             if over.any():
                 start = lengths(accepted.pose(w),pairs)
-                denom = end[over]-start[over]
-                # If start already exceeds the tighter dual cap, stop growth instead of dividing by <=0.
-                growing = denom>0
-                if not np.all(growing):
-                    if np.any(start[over][~growing]>cap[over][~growing]):
-                        strength,reason = 0.,label
-                        break
-                    over_idx = np.flatnonzero(over)[growing]
-                    fraction = float(np.min((cap[over_idx]-start[over_idx])/(end[over_idx]-start[over_idx])))
-                else:
-                    fraction = float(np.min((cap[over]-start[over])/denom))
-                if fraction<strength:
-                    strength,reason = max(0.,fraction*.995),label
+                # Distinguish pre-existing over-budget edges from newly violating edges.
+                pre = start>cap+.0001
+                worsened = pre & (end>start+.0001)
+                if worsened.any():
+                    worst_i = int(np.flatnonzero(worsened)[np.argmax(end[worsened]-start[worsened])])
+                    strength,reason,limiting_edge = 0.,label,pairs[worst_i].tolist()
+                    break
+                fresh = over & ~pre
+                if fresh.any():
+                    fresh_idx = np.flatnonzero(fresh)
+                    denom = end[fresh]-start[fresh]
+                    growing = denom>0
+                    if growing.any():
+                        use = fresh_idx[growing]
+                        fractions = (cap[use]-start[use])/denom[growing]
+                        min_pos = int(np.argmin(fractions))
+                        fraction = float(fractions[min_pos])
+                        if fraction<strength:
+                            strength = max(0.,fraction*.995)
+                            reason = label
+                            limiting_edge = pairs[use[min_pos]].tolist()
         for k in changed:
             if strength>0:
-                a = dense(m,k)
+                a = dense(m,k) if k in m.morphs else np.zeros_like(m.vertices)
                 accepted.morphs[k] = encode(a+strength*(dense(n,k)-a))
-        info[phase] = dict(strength=strength,limited_by=reason)
+        entry = dict(strength=strength,limited_by=reason)
+        if limiting_edge is not None:
+            entry['limiting_edge'] = limiting_edge
+        info[phase] = entry
     peak,local = 0.,0.
     base_peak,base_local = 0.,0.
+    preexisting_over = False
+    over_reduced = False
+    over_preserved = False
     for label,w,p,b in posed:
         q = accepted.pose(w)
-        p_seam = lengths(p,split).max(initial=0)
-        b_seam = lengths(b,split).max(initial=0) if b is not None else p_seam
-        q_seam = lengths(q,split).max(initial=0)
-        if not np.isfinite(q).all() or q_seam>p_seam+.0001 or q_seam>b_seam+.0001:
-            return m,dict(fallback='seam or nonfinite at '+label)
-        prev_excess = np.maximum(0,lengths(p,pairs)-2*rest)
-        after = np.maximum(0,lengths(q,pairs)-2*rest)
-        peak = max(peak,float(after.max()-prev_excess.max()))
-        local = max(local,float(np.max(after-prev_excess)))
+        if not np.isfinite(q).all():
+            return m,dict(fallback='nonfinite at '+label,limiting_pose=label)
+        # Element-wise seam comparison so a newly opened seam cannot hide behind a larger one.
+        if len(split):
+            p_seams = lengths(p,split)
+            b_seams = lengths(b,split) if b is not None else p_seams
+            q_seams = lengths(q,split)
+            seam_pre = (b is not None) & (p_seams>b_seams+.0001)
+            seam_bad = ((seam_pre & (q_seams>p_seams+.0001)) |
+                        ((~seam_pre) & (q_seams>np.minimum(p_seams,b_seams)+.0001)))
+            if seam_bad.any():
+                bad_i = int(np.flatnonzero(seam_bad)[0])
+                return m,dict(fallback='seam at '+label,limiting_pose=label,
+                              limiting_seam=split[bad_i].tolist())
+        prev_len = lengths(p,pairs)
+        base_len = lengths(b,pairs) if b is not None else None
+        q_len = lengths(q,pairs)
+        ref_excess,ref_peak,cap = edge_budget(rest,prev_len,base_len)
+        prev_excess = np.maximum(0.,prev_len-2.*rest)
+        after = np.maximum(0.,q_len-2.*rest)
+        peak = max(peak,float(after.max(initial=0.)-prev_excess.max(initial=0.)))
+        local = max(local,float(np.max(after-prev_excess,initial=0.)))
         if b is not None:
-            base_excess = np.maximum(0,lengths(b,pairs)-2*rest)
-            ref_excess = np.minimum(base_excess,prev_excess)
-            ref_peak = min(float(base_excess.max()),float(prev_excess.max()))
-            base_peak = max(base_peak,float(after.max()-base_excess.max()))
-            base_local = max(base_local,float(np.max(after-base_excess)))
-        else:
-            ref_excess = prev_excess
-            ref_peak = float(prev_excess.max())
-        if after.max()>ref_peak*1.12+.5001 or np.max(after-ref_excess)>3.0001:
-            return m,dict(fallback='edge growth at '+label)
+            base_excess = np.maximum(0.,base_len-2.*rest)
+            base_peak = max(base_peak,float(after.max(initial=0.)-base_excess.max(initial=0.)))
+            base_local = max(base_local,float(np.max(after-base_excess,initial=0.)))
+        pre = prev_len>cap+.0001
+        if pre.any():
+            preexisting_over = True
+            if np.any(q_len[pre]>prev_len[pre]+.0001):
+                bad_i = int(np.flatnonzero(pre)[np.argmax(q_len[pre]-prev_len[pre])])
+                return m,dict(fallback='edge growth at '+label,limiting_pose=label,
+                              limiting_edge=pairs[bad_i].tolist())
+            if np.any(q_len[pre]<prev_len[pre]-.0001):
+                over_reduced = True
+            else:
+                over_preserved = True
+        fresh_bad = (~pre) & (q_len>cap+.0001)
+        if fresh_bad.any():
+            bad_i = int(np.flatnonzero(fresh_bad)[np.argmax(q_len[fresh_bad]-cap[fresh_bad])])
+            return m,dict(fallback='edge growth at '+label,limiting_pose=label,
+                          limiting_edge=pairs[bad_i].tolist())
+        peak_cap = ref_peak*1.12+.5001
+        prev_peak_val = float(prev_excess.max(initial=0.))
+        after_peak_val = float(after.max(initial=0.))
+        if prev_peak_val>peak_cap:
+            preexisting_over = True
+            if after_peak_val>prev_peak_val+.0001:
+                return m,dict(fallback='edge growth at '+label,limiting_pose=label)
+        elif after_peak_val>peak_cap:
+            return m,dict(fallback='edge growth at '+label,limiting_pose=label)
     result = dict(fallback=None,peak_increase=peak,local_increase=local,**info)
     if baseline is not None:
         result['baseline_peak_increase'] = base_peak
         result['baseline_local_increase'] = base_local
+    if preexisting_over:
+        result['preexisting_over_budget'] = True
+        result['over_budget_reduced'] = over_reduced
+        result['over_budget_preserved'] = over_preserved and not over_reduced
     return accepted,result
 
 
@@ -306,8 +363,16 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
         tunic=False,diagnostics=None):
     body = baseline[0]
     originals = {m.name:m for m in baseline[1:]}
+    guard_cache = {}
+    def piece_cache(m):
+        entry = guard_cache.get(m.name)
+        if entry is None:
+            pairs = edges(m.faces[m.active])
+            entry = dict(pairs=pairs,rest=lengths(m.vertices,pairs),split=seam_pairs(seams(m.vertices)))
+            guard_cache[m.name] = entry
+        return entry
     def dual_guard(m,trial,pose_tests):
-        return guard(m,trial,pose_tests,baseline=originals.get(m.name))
+        return guard(m,trial,pose_tests,baseline=originals.get(m.name),cache=piece_cache(m))
 
     poses = calibration(cfg,defaults)
     surfaces = [skin_surface(body,w) for w in poses]
@@ -323,12 +388,12 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
             output.append(m)
             continue
         n = fit_piece(m,poses,surfaces,rest_tree,body.morphs.keys())
-        selected,stats = guard(m,n,tests)
+        selected,stats = guard(m,n,tests,cache=piece_cache(m))
         if not stats['fallback']:
             selected,band = repair(body,selected,frame,drivers,SIDES,tests)
             if band:
                 stats['bridge'] = band
-            A = average(m.vertices,edges(m.faces[m.active]))
+            A = average(m.vertices,piece_cache(m)['pairs'])
             candidate,contacts = propose(body,selected,poses,posed,drivers-set(SIDES),A)
             if contacts:
                 selected,limit = dual_guard(selected,candidate,tests)
@@ -346,7 +411,7 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
     xl_case = preset_case(cfg,'xl') or cfg['cases'][0]
     winter_case = preset_case(cfg,'winter') or cfg['cases'][2]
     plus_case = preset_case(cfg,'plus') or cfg['cases'][3]
-    primary_cases = [c for c in (xl_case,preset_case(cfg,'baphomet_xl'),winter_case,plus_case) if c is not None]
+    primary_cases = _primary_cases(cfg)
     sweep = [weights(c,a,1,defaults) for c in primary_cases for a in (.25,.5,.75)]
     layered,belts = fit_belts(body,layered,poses,drivers-set(SIDES),tests,dual_guard,sweep)
     for name,info in belts.items():
@@ -402,42 +467,52 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
                                        drivers-set(SIDES),tests,VIEWS,name in double,average,dual_guard)
         if panel:
             log[name]['panel'] = panel
-    # Non-blocking per-component gating: unrelated fallback or inner_band pieces are excluded
-    # from the eligible subset rather than cancelling safe corrections on the rest of the outfit.
-    rear_eligible = {k:m for k,m in layered.items()
-                     if not log.get(k,{}).get('fallback') and 'inner_band' not in log.get(k,{})}
-    if len(rear_eligible)>=2:
+    # Keep excluded/protected pieces physically present as fixed occluders while
+    # preventing downstream passes from modifying them.
+    visible_parts = {m.name:layered.get(m.name,m) for m in output[1:] if m.name in visible}
+    rear_fixed = {k for k in visible_parts if log.get(k,{}).get('fallback') or 'inner_band' in log.get(k,{})}
+    if len(visible_parts)>=2:
         rear_diag = {}
-        updated,details = fit_rear_stack(rear_eligible,winter,base,tests,average,dual_guard,
-                                         xl=xl_pose,body=body,transparent=transparent,diagnostics=rear_diag)
-        layered.update(updated)
+        updated,details = fit_rear_stack(visible_parts,winter,base,tests,average,dual_guard,
+                                         xl=xl_pose,body=body,transparent=transparent,
+                                         fixed_names=rear_fixed,diagnostics=rear_diag)
+        for k,m in updated.items():
+            if k not in rear_fixed and m is not visible_parts[k]:
+                layered[k] = m
+                visible_parts[k] = m
         for name,detail in details.items():
             log[name]['rear_stack'] = detail
         if diagnostics is not None and rear_diag:
             diagnostics['rear_stack'] = rear_diag
-    prey_eligible = {k:m for k,m in layered.items()
-                     if not log.get(k,{}).get('fallback') and 'inner_band' not in log.get(k,{})
-                     and 'belly_front' not in log.get(k,{}) and 'panel' not in log.get(k,{})}
-    if prey_eligible:
+    prey_fixed = {k for k in visible_parts
+                  if log.get(k,{}).get('fallback') or 'inner_band' in log.get(k,{})
+                  or 'belly_front' in log.get(k,{}) or 'panel' in log.get(k,{})}
+    if visible_parts:
         prey_diag = {}
-        updated,details = fit_prey(body,prey_eligible,base,tests,VIEWS,double,transparent,
-                                   dual_guard,average,diagnostics=prey_diag)
-        layered.update(updated)
+        updated,details = fit_prey(body,visible_parts,base,tests,VIEWS,double,transparent,
+                                   dual_guard,average,originals=originals,
+                                   fixed_names=prey_fixed,diagnostics=prey_diag)
+        for k,m in updated.items():
+            if k not in prey_fixed and m is not visible_parts[k]:
+                layered[k] = m
+                visible_parts[k] = m
         for name,detail in details.items():
             log[name]['prey_clearance'] = detail
         if diagnostics is not None and prey_diag:
             diagnostics['prey_clearance'] = prey_diag
-    bust_eligible = {k:m for k,m in layered.items()
-                     if not log.get(k,{}).get('fallback') and 'inner_band' not in log.get(k,{})}
-    if bust_eligible:
+    bust_fixed = {k for k in visible_parts if log.get(k,{}).get('fallback') or 'inner_band' in log.get(k,{})}
+    if visible_parts:
         winter_mid = [weights(winter_case,a,1,defaults) for a in (.25,.5,.75)]
         plus_mid = [weights(plus_case,a,1,defaults) for a in (.25,.5,.75)]
         bust_poses = [*winter_mid,winter,*plus_mid,base]
         underbust_diag = {}
-        updated,details = fit_underbust(body,bust_eligible,bust_poses,tests,average,dual_guard,
+        updated,details = fit_underbust(body,visible_parts,bust_poses,tests,average,dual_guard,
                                         originals=originals,obody_corners=obody_corners,
-                                        transparent=transparent,diagnostics=underbust_diag)
-        layered.update(updated)
+                                        transparent=transparent,fixed_names=bust_fixed,
+                                        diagnostics=underbust_diag)
+        for k,m in updated.items():
+            if k not in bust_fixed and m is not visible_parts[k]:
+                layered[k] = m
         for name,detail in details.items():
             log[name]['underbust'] = detail
         if diagnostics is not None and underbust_diag:

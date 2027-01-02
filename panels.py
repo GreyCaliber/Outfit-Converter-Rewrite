@@ -9,7 +9,7 @@ from scipy.spatial import cKDTree
 from assets import ROOT
 from cassandra import pack
 from exterior import solve
-from geometry import edges, lengths
+from geometry import edge_budget, edges, lengths
 from imperial import correction, dense, encode, seams, skin_surface
 from stage3 import PREY, SIDES
 
@@ -153,32 +153,66 @@ def clearance(body,m,key,base,A):
     return A@(delta*np.minimum(1.,limit/np.maximum(1.e-9,np.linalg.norm(delta,axis=1,keepdims=True))))
 
 
-def limit_edges(original,m,n,tests,A,groups):
-    """Retain the transfer edge budget across passes. Taper locally at tight edges."""
-    pairs = edges(m.faces[m.active])
-    rest = lengths(m.vertices,pairs)
-    changed = [k for k,v in n.morphs.items() if v is not m.morphs[k]]
-    for _ in range(6):
+def limit_edges(original,m,n,tests,A,groups,*,pairs=None,rest=None,
+                rounds=6,smooth_steps=2,diagnostics=None):
+    """Retain the shared transfer edge budget across passes without mutating ``n``.
+
+    Tapers locally around constrained edges and handles already-over-budget
+    edges by capping them at ``before`` so safe corrective movement is not
+    rejected merely because earlier distortion cannot vanish in one pass.
+    """
+    if pairs is None:
+        pairs = edges(m.faces[m.active])
+    if rest is None:
+        rest = lengths(m.vertices,pairs)
+    changed = [k for k,v in n.morphs.items() if v is not m.morphs.get(k)]
+    if not changed:
+        return n
+    out = replace(n,morphs=n.morphs.copy())
+    out.active = n.active.copy()
+    base_fields = {k:(dense(m,k) if k in m.morphs else np.zeros_like(m.vertices)) for k in changed}
+    pose_limits = []
+    for label,w in tests:
+        before = lengths(m.pose(w),pairs)
+        base_len = lengths(original.pose(w),pairs) if original is not m else None
+        _,_,cap = edge_budget(rest,before,base_len)
+        pose_limits.append((label,w,before,np.maximum(before,cap)))
+    worst = None
+    for _ in range(rounds):
         mask = np.ones(len(m.vertices))
-        for _,w in tests:
-            base = np.maximum(0,lengths(original.pose(w),pairs)-2*rest)
-            before = lengths(m.pose(w),pairs)
-            limit = np.maximum(before,2*rest+np.minimum(base+3.,base.max()*1.12+.5))
-            after = lengths(n.pose(w),pairs)
+        for label,w,before,limit in pose_limits:
+            after = lengths(out.pose(w),pairs)
             bad = after>limit+.00005
             if bad.any():
-                fraction = (limit[bad]-before[bad])/(after[bad]-before[bad])
-                for col in pairs[bad].T:
-                    np.minimum.at(mask,col,fraction*.98)
+                bad_idx = np.flatnonzero(bad)
+                overflow = after[bad]-limit[bad]
+                local_top = int(np.argmax(overflow))
+                if worst is None or overflow[local_top]>worst[0]:
+                    worst = (float(overflow[local_top]),label,pairs[bad_idx[local_top]].tolist())
+                denom = after[bad]-before[bad]
+                growing = denom>0
+                if growing.any():
+                    use = bad_idx[growing]
+                    fraction = np.clip((limit[use]-before[use])/denom[growing],0.,1.)
+                    for col in pairs[use].T:
+                        np.minimum.at(mask,col,fraction*.98)
         if mask.min()==1:
-            return n
-        for _ in range(2):
+            if diagnostics is not None:
+                diagnostics.update(converged=True,smooth_steps=smooth_steps)
+            return out
+        for _ in range(smooth_steps):
             mask = np.minimum(mask,A@mask)
         for g in groups:
             mask[g] = mask[g].min()
+        if mask.max()<1e-4:
+            break
         for k in changed:
-            field = dense(m,k)
-            n.morphs[k] = encode(field+mask[:,None]*(dense(n,k)-field))
+            field = base_fields[k]
+            out.morphs[k] = encode(field+mask[:,None]*(dense(out,k)-field))
+    if diagnostics is not None:
+        diagnostics.update(converged=False,smooth_steps=smooth_steps)
+        if worst is not None:
+            diagnostics.update(limiting_pose=worst[1],limiting_edge=worst[2],overflow=round(worst[0],4))
     return m
 
 

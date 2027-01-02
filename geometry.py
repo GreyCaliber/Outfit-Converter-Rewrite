@@ -98,3 +98,28 @@ def stretch(pairs, rest, posed):
     i = int(np.argmax(score))
     return dict(edge=pairs[i].tolist(), rest=float(rest[i]), posed=float(posed[i]),
                 excess=float(score[i]), flagged=int(np.count_nonzero(score > 1.0)))
+
+
+def edge_budget(rest, prev_lengths, base_lengths=None):
+    """Return (ref_excess, ref_peak, cap_lengths) shared by limit_edges() and guard().
+
+    When base_lengths is supplied, anchors allowances to the tighter of the
+    original transfer and previously accepted fit so successive passes cannot
+    compound edge budgets or silently undo earlier tension relief, while
+    preserving legitimate deformation required by extreme body sizes.
+    """
+    prev_excess = np.maximum(0.0, prev_lengths - 2.0 * rest)
+    if base_lengths is not None:
+        base_excess = np.maximum(0.0, base_lengths - 2.0 * rest)
+        ref_excess = np.minimum(base_excess, prev_excess)
+        ref_peak = min(float(base_excess.max(initial=0.0)), float(prev_excess.max(initial=0.0)))
+    else:
+        ref_excess = prev_excess
+        ref_peak = float(prev_excess.max(initial=0.0))
+    cap = 2.0 * rest + np.minimum(ref_excess + 3.0, ref_peak * 1.12 + 0.5)
+    return ref_excess, ref_peak, cap
+
+
+def seam_pairs(groups):
+    """Flatten coincident seam groups into pairwise index links for element-wise checks."""
+    return np.array([(g[0], i) for g in groups for i in g[1:]], int).reshape(-1, 2)
