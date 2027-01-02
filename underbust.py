@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from geometry import edges, lengths
+from geometry import edges, field_fingerprint, lengths
 from imperial import dense, encode, seams
 from layers import surface
 from panels import limit_edges
@@ -46,10 +46,11 @@ def measure(body,m,w,angle,step=.45):
     """Fit only shallow front breakthroughs; ignore intentional or moving openings.
 
     Posed rays with no garment hit (``NaN``) represent openings or necklines
-    that may shift under large deformation, and hits deeper than 8 units often
-    strike a back panel seen through a front opening. During candidate scoring,
-    losing coverage where ``m`` originally covered skin is still penalized so
-    edits cannot hide clipping by pulling a panel aside.
+    that may shift under large deformation, and baseline hits deeper than 8
+    units often strike a back panel seen through a front opening so they stay
+    advisory. During candidate scoring, baseline shallow or covered rays remain
+    counted if exposed at any depth (including ``>= 8``) or missing, so pushing
+    fabric deeper or pulling a panel aside never scores as an improvement.
     """
     c,s = np.cos(np.deg2rad(angle)),np.sin(np.deg2rad(angle))
     rotation = np.array([[1,0,0],[0,c,s],[0,-s,c]])
@@ -64,17 +65,19 @@ def measure(body,m,w,angle,step=.45):
         return m.faces[:0],skin,0,lambda n:0
     cover,index = surface(m.pose(w)@rotation,m.faces,grid,2)
     gap = skin-cover
-    # Only count shallow front garment penetrations; absent rays can be moving
+    # Only target shallow front garment penetrations; absent rays can be moving
     # intentional openings and deep hits (>=8) can be back panels behind openings.
     contact = (gap>0)&(gap<8)
-    was_covered = np.isfinite(cover)&(gap<8)
+    was_bad_or_covered = np.isfinite(cover)&(gap<8)
     faces = m.faces[index[contact]]
     centers = m.vertices[faces].mean(1)
     local = (centers[:,1]>4)&(centers[:,2]>78)&(centers[:,2]<95)
     def score(n):
         h = front(n.pose(w)@rotation,n.faces,grid)
         d = skin-h
-        return int(np.count_nonzero(((d>0)&(d<8))|(was_covered&np.isnan(h))))
+        regressed_or_unfixed = was_bad_or_covered&((d>0)|np.isnan(h))
+        new_open_hit = np.isnan(cover)&(d>0)&(d<8)
+        return int(np.count_nonzero(regressed_or_unfixed|new_open_hit))
     return faces[local],gap[contact][local],int(contact.sum()),score
 
 
@@ -194,6 +197,8 @@ def fit_underbust(body,parts,sweep,tests,average,guard,*,
         trial = replace(m,morphs=changes)
         moved,info = guard(m,trial,all_tests)
         tapered = False
+        used_limit = False
+        taper_meta = {}
         if (info['fallback'] or info['regular']['strength']<.8) and taper_steps:
             t_diag = {}
             limited = limit_edges(orig,m,trial,all_tests,A,groups,
@@ -202,15 +207,20 @@ def fit_underbust(body,parts,sweep,tests,average,guard,*,
             if limited is not m:
                 t_moved,t_info = guard(m,limited,all_tests)
                 if not t_info['fallback'] and t_info['regular']['strength']>=.5:
-                    moved,info,tapered = t_moved,t_info,True
-        min_strength = .8 if label=='primary/1.0' and not tapered else .3
+                    moved,info = t_moved,t_info
+                    used_limit = True
+                    tapered = bool(t_diag.get('taper_applied',limited is not trial))
+                    taper_meta = {k:t_diag[k] for k in ('taper_applied','affected_vertices',
+                                                         'minimum_scale','rounds_used') if k in t_diag}
+        min_strength = .8 if label=='primary/1.0' and not used_limit else .3
         if info['fallback'] or info['regular']['strength']<min_strength:
             last_reason = info['fallback'] or f"strength {info['regular']['strength']:.2f}"
             last_meta = {k:info[k] for k in ('limiting_pose','limiting_edge') if k in info}
             attempts_tried.append(dict(attempt=label,status='guard_rejected',tapered=tapered,
-                                       reason=last_reason))
+                                       reason=last_reason,**taper_meta))
             continue
-        fp = round(float(np.linalg.norm(dense(moved,'Breasts')-dense(m,'Breasts'))),3)
+        fp = field_fingerprint(dense(moved,'Breasts')-dense(m,'Breasts'),
+                               dense(moved,'BreastGravity2')-dense(m,'BreastGravity2'))
         if fp in seen_fps:
             attempts_tried.append(dict(attempt=label,status='duplicate_skipped'))
             continue
@@ -225,7 +235,7 @@ def fit_underbust(body,parts,sweep,tests,average,guard,*,
         if reduction<required or any(b>a+4 for a,b in scores):
             last_reason = 'primary angle regression or weak reduction'
             attempts_tried.append(dict(attempt=label,status='primary_rejected',
-                                       tapered=tapered,reduction=int(reduction),scores=scores))
+                                       tapered=tapered,reduction=int(reduction),scores=scores,**taper_meta))
             continue
         checks = {}
         ok = True
@@ -237,7 +247,7 @@ def fit_underbust(body,parts,sweep,tests,average,guard,*,
             if sum(a-b for a,b in rows)<0 or any(b>a+5 for a,b in rows):
                 last_reason = f'holdout angle {angle} regression'
                 attempts_tried.append(dict(attempt=label,status='holdout_rejected',
-                                           angle=angle,tapered=tapered,rows=rows))
+                                           angle=angle,tapered=tapered,rows=rows,**taper_meta))
                 ok = False
                 break
             checks[str(angle)] = rows
@@ -245,7 +255,7 @@ def fit_underbust(body,parts,sweep,tests,average,guard,*,
             continue
         entry = dict(guard=info,scores=scores,contacts=hits,checks=checks,
                      gravity_ratio=ratio,attempt=label,tapered=tapered,
-                     attempts_tried=attempts_tried)
+                     attempts_tried=attempts_tried,**taper_meta)
         if m.name in transparent:
             entry['alpha_unscored'] = True
         if audit:

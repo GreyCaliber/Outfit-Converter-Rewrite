@@ -14,7 +14,7 @@ from assets import ROOT, Mesh, fixture, preset_case
 from batch_review import brief, build
 from cassandra import pack
 from exterior import hits
-from geometry import edge_budget, edges, lengths
+from geometry import edge_budget, edges, field_fingerprint, lengths
 from imperial import dense, encode, seams
 from layers import check_lining, fit_rear_stack, rear_crossings, refine_lining, waist_step
 from panels import limit_edges
@@ -565,6 +565,209 @@ class SafeguardTests(unittest.TestCase):
             html = (root / 'index.html').read_text(encoding='utf8')
             self.assertIn('Deep occlusion (reporting only)', html)
             self.assertIn('+4.50 pp', html)
+
+    def test_underbust_shallow_pushed_deeper_is_not_improvement(self):
+        # Baseline fabric sits 7.9 units behind skin (shallow breakthrough);
+        # pushing it further to 8.1 units behind skin must NOT score as improvement.
+        body_v = np.array([[-3., 10., 80.], [3., 10., 80.], [3., 10., 90.], [-3., 10., 90.]])
+        f = np.array([[0, 1, 2], [0, 2, 3]])
+        body = Mesh('body', body_v, f)
+        shallow = Mesh('cloth', body_v - [0., 7.9, 0.], f)
+        deeper = Mesh('cloth', body_v - [0., 8.1, 0.], f)
+        covered = Mesh('cloth', body_v + [0., 1.0, 0.], f)
+        missing = Mesh('cloth', body_v + [20., 1.0, 0.], f)
+        _, _, exposed, score = underbust_measure(body, shallow, {}, 0, step=.5)
+        self.assertGreater(exposed, 0)
+        self.assertEqual(score(shallow), exposed)
+        self.assertEqual(score(deeper), exposed)
+        self.assertEqual(score(missing), exposed)
+        self.assertEqual(score(covered), 0)
+
+    def test_underbust_deep_moving_shallow_is_not_new_exposure(self):
+        # Baseline fabric already deeper than 8 units (advisory only).
+        # Moving closer to skin (still behind skin) must NOT count as newly exposed.
+        body_v = np.array([[-3., 10., 80.], [3., 10., 80.], [3., 10., 90.], [-3., 10., 90.]])
+        f = np.array([[0, 1, 2], [0, 2, 3]])
+        body = Mesh('body', body_v, f)
+        deep = Mesh('cloth', body_v - [0., 8.5, 0.], f)
+        shallower = Mesh('cloth', body_v - [0., 4.0, 0.], f)
+        still_deep = Mesh('cloth', body_v - [0., 9.5, 0.], f)
+        _, _, exposed, score = underbust_measure(body, deep, {}, 0, step=.5)
+        self.assertEqual(exposed, 0)
+        self.assertEqual(score(deep), 0)
+        self.assertEqual(score(shallower), 0)
+        self.assertEqual(score(still_deep), 0)
+
+    def test_underbust_covered_becoming_exposed_regresses(self):
+        body_v = np.array([[-3., 10., 80.], [3., 10., 80.], [3., 10., 90.], [-3., 10., 90.]])
+        f = np.array([[0, 1, 2], [0, 2, 3]])
+        body = Mesh('body', body_v, f)
+        covered = Mesh('cloth', body_v + [0., 1.0, 0.], f)
+        shallow_reg = Mesh('cloth', body_v - [0., 1.0, 0.], f)
+        deep_reg = Mesh('cloth', body_v - [0., 9.0, 0.], f)
+        missing_reg = Mesh('cloth', body_v + [20., 1.0, 0.], f)
+        _, _, exposed, score = underbust_measure(body, covered, {}, 0, step=.5)
+        self.assertEqual(exposed, 0)
+        self.assertEqual(score(covered), 0)
+        self.assertGreater(score(shallow_reg), 0)
+        self.assertEqual(score(deep_reg), score(shallow_reg))
+        self.assertEqual(score(missing_reg), score(shallow_reg))
+
+    def test_field_fingerprint_distinguishes_direction_and_distribution(self):
+        # Identical magnitudes with different directions must NOT collide.
+        dx = np.array([[1., 0., 0.], [0., 0., 0.]])
+        dy = np.array([[0., 1., 0.], [0., 0., 0.]])
+        self.assertNotEqual(field_fingerprint(dx), field_fingerprint(dy))
+        # Identical magnitudes with different spatial distributions must NOT collide.
+        d0 = np.array([[1., 0., 0.], [0., 0., 0.]])
+        d1 = np.array([[0., 0., 0.], [1., 0., 0.]])
+        self.assertNotEqual(field_fingerprint(d0), field_fingerprint(d1))
+        # Identical fields (including -0.0 vs +0.0) MUST collide.
+        neg_zero = np.array([[1., -0., 0.], [-0., 0., 0.]])
+        self.assertEqual(field_fingerprint(d0), field_fingerprint(neg_zero))
+        # Multi-field digests distinguish which field carries the delta.
+        self.assertNotEqual(field_fingerprint(dx, dy), field_fingerprint(dy, dx))
+
+    def test_waist_step_does_not_deduplicate_equal_norm_directions(self):
+        outer_v = np.array([[-8., -5., 75.], [8., -5., 75.], [0., -5., 85.]])
+        inner = Mesh('inner', outer_v + [0., -1., 0.], self.f)
+        outer = Mesh('outer', outer_v, self.f, {'AppleCheeks': encode(np.zeros_like(outer_v))})
+        seen_steps = []
+
+        def fake_check(inner_, orig_, outer_, changes_, *args, **kwargs):
+            seen_steps.append(dense(replace(outer_, morphs=changes_), 'AppleCheeks'))
+            return outer_, None
+
+        # Construct base_delta so primary/0.5 and lateral/0.6 share the exact
+        # same two-vertex L2 norm (0.594) yet have distinct directions.
+        def fake_edges(*args, **kwargs):
+            return np.array([[-1., -np.sqrt(0.2261 / 0.0475), 0.],
+                             [1., -np.sqrt(0.2261 / 0.0475), 0.],
+                             [0., -1., 0.]])
+
+        with patch('layers.lining_edges', side_effect=fake_edges):
+            with patch('layers.rear_crossings', return_value={0: [30]}):
+                with patch('layers.check_lining', side_effect=fake_check):
+                    waist_step(inner, outer, outer, {'xl': {}, 'winter': {}, 'plus': {}},
+                               [], lambda v, p: np.eye(len(v)),
+                               lambda m, n, t: (n, {'fallback': None}), False)
+        # All 4 primary scales + lateral/0.6 should be evaluated (none collided).
+        self.assertEqual(len(seen_steps), 5)
+        self.assertEqual(round(float(np.linalg.norm(seen_steps[2])), 3),
+                         round(float(np.linalg.norm(seen_steps[4])), 3))
+
+    def test_underbust_does_not_deduplicate_equal_norm_directions(self):
+        v = np.array([
+            [-4., 5., 80.], [0., 5., 80.], [4., 5., 80.],
+            [-4., 5., 85.], [0., 5., 85.], [4., 5., 85.],
+            [-4., 5., 90.], [0., 5., 90.], [4., 5., 90.],
+        ])
+        f = np.array([
+            [0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4],
+            [3, 4, 7], [3, 7, 6], [4, 5, 8], [4, 8, 7],
+        ])
+        cloth = Mesh('top', v, f, {
+            'Breasts': encode(np.zeros_like(v)),
+            'BreastGravity2': encode(np.zeros_like(v)),
+        })
+        body = Mesh('body', v, f)
+        sweep = [
+            {'Breasts': 1.0, 'BreastGravity2': 0.5},
+            {'Breasts': 1.0, 'BreastGravity2': 1.0},
+        ]
+        diag = {}
+        fake_faces = np.repeat(np.array([[1, 4, 5]]), 61, axis=0)
+        fake_gaps = np.full(61, 0.4)
+        with patch('underbust.panel', return_value=cloth):
+            with patch('underbust.measure', return_value=(fake_faces, fake_gaps, 100, lambda n: 95)):
+                fit_underbust(body, {'top': cloth}, sweep, [],
+                              lambda v_, p_: np.eye(len(v_)),
+                              lambda m, n, t: (n, {'fallback': None, 'regular': {'strength': 1.0}}),
+                              diagnostics=diag)
+        statuses = {row['attempt']: row['status'] for row in diag['attempts_tried']}
+        self.assertNotEqual(statuses.get('forward/0.8'), 'duplicate_skipped')
+        self.assertNotEqual(statuses.get('downward/0.8'), 'duplicate_skipped')
+
+    def test_limit_edges_reports_taper_applied_vs_unmodified_copy(self):
+        xs = np.array([0., 1., 2., 3., 4.])
+        v = np.array([[x, 0., z] for x in xs for z in (0., 1.)])
+        f = np.array([[2 * i, 2 * i + 2, 2 * i + 1] for i in range(len(xs) - 1)] +
+                     [[2 * i + 1, 2 * i + 2, 2 * i + 3] for i in range(len(xs) - 1)])
+        pairs = edges(f)
+        rest = lengths(v, pairs)
+        A = average(v, pairs)
+        groups = seams(v)
+        baseline = Mesh('strip', v, f, {PREY: encode(np.zeros_like(v))})
+        tests = [('growth/prey/1.5', {PREY: 1.5})]
+        # Unconstrained candidate returns a fresh copy with taper_applied=False.
+        mild_field = np.zeros_like(v)
+        mild_field[:, 1] = 0.5
+        mild_trial = replace(baseline, morphs={PREY: encode(mild_field)})
+        diag_mild = {}
+        out_mild = limit_edges(baseline, baseline, mild_trial, tests, A, groups,
+                               pairs=pairs, rest=rest, rounds=6, smooth_steps=1, diagnostics=diag_mild)
+        self.assertIsNot(out_mild, mild_trial)
+        self.assertTrue(diag_mild['converged'])
+        self.assertFalse(diag_mild['taper_applied'])
+        self.assertEqual(diag_mild['affected_vertices'], 0)
+        self.assertEqual(diag_mild['minimum_scale'], 1.0)
+        self.assertEqual(diag_mild['rounds_used'], 0)
+        # Constrained candidate actually attenuates vertices and reports taper_applied=True.
+        tight_field = np.zeros_like(v)
+        tight_field[:, 1] = 1.0
+        tight_field[0, 0] = -4.0
+        tight_trial = replace(baseline, morphs={PREY: encode(tight_field)})
+        diag_tight = {}
+        out_tight = limit_edges(baseline, baseline, tight_trial, tests, A, groups,
+                                pairs=pairs, rest=rest, rounds=8, smooth_steps=1, diagnostics=diag_tight)
+        self.assertIsNot(out_tight, baseline)
+        self.assertTrue(diag_tight['converged'])
+        self.assertTrue(diag_tight['taper_applied'])
+        self.assertGreater(diag_tight['affected_vertices'], 0)
+        self.assertLess(diag_tight['minimum_scale'], 1.0)
+        self.assertGreaterEqual(diag_tight['rounds_used'], 1)
+        # Input trial morph must remain untouched.
+        np.testing.assert_array_equal(dense(tight_trial, PREY), tight_field)
+
+    def test_prey_fit_reports_unmodified_copy_as_not_tapered_and_preserves_inputs(self):
+        v = np.array([[0., 30., 60.], [2., 30., 60.], [0., 30., 70.]])
+        prey_vec = np.tile([0., 40., 0.], (3, 1))
+        body = Mesh('body', v, self.f, {PREY: encode(prey_vec)})
+        moving = Mesh('dress', v, self.f, {PREY: encode(prey_vec)})
+        orig_bytes = moving.morphs[PREY].tobytes()
+
+        def copy_without_taper(orig, m, tr, *args, **kwargs):
+            d = kwargs.get('diagnostics')
+            if d is not None:
+                d.update(converged=True, taper_applied=False, affected_vertices=0,
+                         minimum_scale=1.0, rounds_used=0, smooth_steps=2)
+            return replace(tr, morphs=tr.morphs.copy())
+
+        def fake_measure(body_, parts_, *args, **kwargs):
+            if len(args) < 5:
+                return {'1.0': {'front': {'old': {
+                    'dress': {'blocked': 300, 'covered': 3000, 'area': 4000, 'near': 10, 'visible': 3000},
+                }}}}
+            return {
+                lv: {'front': {
+                    'old': {'dress': {'blocked': 300, 'covered': 3000, 'area': 4000, 'near': 10, 'visible': 3000}},
+                    'new': {'dress': {'blocked': 50, 'covered': 3000, 'area': 4000, 'near': 5, 'visible': 3050}},
+                }}
+                for lv in ('0.4', '1.0', '1.5')
+            }
+
+        with patch('prey_fit.measure', side_effect=fake_measure):
+            with patch('prey_fit.limit_edges', side_effect=copy_without_taper):
+                with patch('prey_fit.np.count_nonzero', return_value=20):
+                    out, log = fit_prey(body, {'dress': moving}, {},
+                                        [('growth/p/1.5', {PREY: 1.5})], {'front': (0, 0)},
+                                        set(), set(),
+                                        lambda m, tr, t: (tr, {'fallback': None, 'growth': {'strength': 1.0}}),
+                                        lambda v_, p_: np.eye(len(v_)))
+        self.assertIn('dress', log)
+        self.assertFalse(log['dress']['tapered'])
+        self.assertEqual(moving.morphs[PREY].tobytes(), orig_bytes)
+        self.assertIsNot(out['dress'], moving)
 
 
 if __name__ == '__main__':

@@ -1,4 +1,5 @@
 """Static triangle crossings and edge extension. All lengths are in NIF units."""
+import hashlib
 from itertools import chain
 import numpy as np
 from scipy.spatial import cKDTree
@@ -123,3 +124,15 @@ def edge_budget(rest, prev_lengths, base_lengths=None):
 def seam_pairs(groups):
     """Flatten coincident seam groups into pairwise index links for element-wise checks."""
     return np.array([(g[0], i) for g in groups for i in g[1:]], int).reshape(-1, 2)
+
+
+def field_fingerprint(*deltas, decimals=3):
+    """Deterministic digest of quantized displacement fields (direction + distribution sensitive)."""
+    h = hashlib.blake2b(digest_size=16)
+    for d in deltas:
+        arr = np.ascontiguousarray(np.round(np.asarray(d, dtype=np.float64), decimals), dtype=np.float32)
+        arr[arr == 0.0] = 0.0
+        h.update(str(arr.shape).encode('ascii'))
+        h.update(arr.tobytes())
+    return h.digest()
+

@@ -6,7 +6,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from exterior import hits, solve
-from geometry import edges
+from geometry import edges, field_fingerprint
 from imperial import dense, encode, seams
 from panels import limit_edges
 
@@ -315,10 +315,12 @@ def waist_step(inner,original,outer,poses,tests,average,guard,residual,*,body=No
     seen = set()
     for label,delta,scale in attempts:
         step = scale*delta
-        norm = round(float(np.linalg.norm(step)),3)
-        if norm in seen:
+        if not np.any(step):
             continue
-        seen.add(norm)
+        fp = field_fingerprint(step)
+        if fp in seen:
+            continue
+        seen.add(fp)
         changes = outer.morphs.copy()
         changes['AppleCheeks'] = encode(dense(outer,'AppleCheeks')+step)
         moved,info = check_lining(inner,original,outer,changes,winter,plus,tests,guard,
@@ -351,14 +353,19 @@ def check_lining(inner,original,outer,changes,winter,plus,tests,guard,*,
     trial = replace(original,morphs=changes)
     moved,info = guard(original,trial,tests)
     tapered = False
+    taper_meta = {}
     if (info['fallback'] or info['regular']['strength']<1.) and average is not None:
+        t_diag = {}
         limited = limit_edges(original,outer,replace(outer,morphs=changes.copy()),
                               tests,average(outer.vertices,edges(outer.faces[outer.active])),
-                              seams(outer.vertices))
+                              seams(outer.vertices),diagnostics=t_diag)
         if limited is not outer:
             taper_moved,taper_info = guard(original,limited,tests)
             if not taper_info['fallback']:
-                moved,info,tapered = taper_moved,taper_info,True
+                moved,info = taper_moved,taper_info
+                tapered = bool(t_diag.get('taper_applied',limited is not outer))
+                taper_meta = {k:t_diag[k] for k in ('taper_applied','affected_vertices',
+                                                     'minimum_scale','rounds_used') if k in t_diag}
     if info['fallback'] or info['regular']['strength']<.3:
         return outer,None
     peak = 0.
@@ -378,8 +385,8 @@ def check_lining(inner,original,outer,changes,winter,plus,tests,guard,*,
     before,after = np.sum(list(scores.values()),axis=0)
     if require_gain and (before<50 or after>.6*before):
         return outer,None
-    if tapered:
-        info = {**info,'tapered':True}
+    if tapered or taper_meta:
+        info = {**info,'tapered':tapered,**taper_meta}
     return moved,dict(scores=scores,guard=info,peak_motion=peak)
 
 

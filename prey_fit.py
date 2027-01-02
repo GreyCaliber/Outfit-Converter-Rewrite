@@ -7,7 +7,7 @@ import numpy as np
 
 from assets import ROOT
 from cassandra import pack
-from geometry import edges, lengths
+from geometry import edges, field_fingerprint, lengths
 from imperial import dense, encode, seams
 from panels import limit_edges
 from stage3 import PREY
@@ -109,10 +109,6 @@ def _scale_delta(m, orig_field, target_field, scale):
     if scale==1.:
         return replace(m,morphs={**m.morphs,PREY:encode(target_field)})
     return replace(m,morphs={**m.morphs,PREY:encode(orig_field+scale*(target_field-orig_field))})
-
-
-def _fingerprint(deltas):
-    return tuple(round(float(np.linalg.norm(d)),3) for d in deltas)
 
 
 def totals(views, variant, key):
@@ -225,7 +221,7 @@ def fit_prey(body, parts, base, tests, views, double, transparent, guard, averag
                               pairs=c['pairs'],rest=c['rest'],
                               rounds=rounds,smooth_steps=smooth_steps,
                               diagnostics=taper_diag)
-        tapered = limited is not trial and limited is not m
+        tapered = bool(taper_diag.get('taper_applied',False))
         if limited is m:
             return None,None,dict(status='taper_failed',reason=f'edge limit failed on {k}',
                                   tapered=False,**taper_diag)
@@ -240,7 +236,7 @@ def fit_prey(body, parts, base, tests, views, double, transparent, guard, averag
                                 diagnostics=r_diag)
             if r_lim is not m:
                 limited = r_lim
-                tapered = True
+                tapered = bool(r_diag.get('taper_applied',False))
                 taper_diag = r_diag
         n,info = guard(m,limited,checks)
         strength = info.get('growth',{}).get('strength',0.)
@@ -288,7 +284,7 @@ def fit_prey(body, parts, base, tests, views, double, transparent, guard, averag
         if max((float(np.linalg.norm(d)) for d in deltas),default=0.)<1e-5:
             attempts_tried.append(dict(attempt=label,status='zero_delta_skipped'))
             continue
-        fp = _fingerprint(deltas)
+        fp = field_fingerprint(*deltas)
         if fp in seen_fingerprints:
             attempts_tried.append(dict(attempt=label,status='duplicate_skipped'))
             continue
@@ -317,7 +313,7 @@ def fit_prey(body, parts, base, tests, views, double, transparent, guard, averag
             log[k] = dict(guard=info,tapered=meta['tapered'])
             labels[k] = lbl
             deltas.append(dense(n,PREY)-cache[k]['orig_field'])
-        fp = _fingerprint(deltas)
+        fp = field_fingerprint(*deltas)
         if fp not in seen_fingerprints:
             seen_fingerprints.add(fp)
             scores = measure(body,parts,double,base,[.4,1.,1.5],angles,output)

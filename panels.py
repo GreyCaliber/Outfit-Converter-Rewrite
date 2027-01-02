@@ -167,6 +167,9 @@ def limit_edges(original,m,n,tests,A,groups,*,pairs=None,rest=None,
         rest = lengths(m.vertices,pairs)
     changed = [k for k,v in n.morphs.items() if v is not m.morphs.get(k)]
     if not changed:
+        if diagnostics is not None:
+            diagnostics.update(converged=True,taper_applied=False,affected_vertices=0,
+                               minimum_scale=1.0,rounds_used=0,smooth_steps=smooth_steps)
         return n
     out = replace(n,morphs=n.morphs.copy())
     out.active = n.active.copy()
@@ -178,6 +181,10 @@ def limit_edges(original,m,n,tests,A,groups,*,pairs=None,rest=None,
         _,_,cap = edge_budget(rest,before,base_len)
         pose_limits.append((label,w,before,np.maximum(before,cap)))
     worst = None
+    taper_applied = False
+    affected = np.zeros(len(m.vertices),dtype=bool)
+    min_scale = 1.0
+    rounds_used = 0
     for _ in range(rounds):
         mask = np.ones(len(m.vertices))
         for label,w,before,limit in pose_limits:
@@ -198,19 +205,29 @@ def limit_edges(original,m,n,tests,A,groups,*,pairs=None,rest=None,
                         np.minimum.at(mask,col,fraction*.98)
         if mask.min()==1:
             if diagnostics is not None:
-                diagnostics.update(converged=True,smooth_steps=smooth_steps)
+                diagnostics.update(converged=True,taper_applied=taper_applied,
+                                   affected_vertices=int(affected.sum()),
+                                   minimum_scale=round(min_scale,4),
+                                   rounds_used=rounds_used,smooth_steps=smooth_steps)
             return out
         for _ in range(smooth_steps):
             mask = np.minimum(mask,A@mask)
         for g in groups:
             mask[g] = mask[g].min()
+        taper_applied = True
+        affected |= mask<(1.-1e-6)
+        min_scale = min(min_scale,float(mask.min()))
+        rounds_used += 1
         if mask.max()<1e-4:
             break
         for k in changed:
             field = base_fields[k]
             out.morphs[k] = encode(field+mask[:,None]*(dense(out,k)-field))
     if diagnostics is not None:
-        diagnostics.update(converged=False,smooth_steps=smooth_steps)
+        diagnostics.update(converged=False,taper_applied=taper_applied,
+                           affected_vertices=int(affected.sum()),
+                           minimum_scale=round(min_scale,4),
+                           rounds_used=rounds_used,smooth_steps=smooth_steps)
         if worst is not None:
             diagnostics.update(limiting_pose=worst[1],limiting_edge=worst[2],overflow=round(worst[0],4))
     return m
