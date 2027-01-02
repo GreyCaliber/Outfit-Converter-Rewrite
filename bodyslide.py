@@ -8,17 +8,23 @@ import xml.etree.ElementTree as ET
 SELECTION = Path('CalienteTools/BodySlide/BuildSelection.xml')
 
 
+def profile_dir(mods):
+    """Active MO2 profile folder for a portable instance."""
+    instance = mods.parent
+    ini = (instance/'ModOrganizer.ini').read_text(encoding='utf-8-sig')
+    match = re.search(r'^selected_profile=(?:@ByteArray\()?([^)\r\n]+?)\)?\s*$', ini, re.M)
+    if not match:
+        raise ValueError('Cannot resolve active MO2 profile')
+    return instance/'profiles'/match[1]
+
+
 def profile_file(mods, relative):
     """Portable JOJ instance. MO2 writes highest priority first in modlist.txt."""
     instance = mods.parent
     overwrite = instance / 'overwrite' / relative
     if overwrite.is_file():
         return overwrite
-    ini = (instance/'ModOrganizer.ini').read_text(encoding='utf-8-sig')
-    match = re.search(r'^selected_profile=@ByteArray\((.+)\)\s*$', ini, re.M)
-    if not match:
-        raise ValueError('Cannot resolve active MO2 profile')
-    profile = instance/'profiles'/match[1]/'modlist.txt'
+    profile = profile_dir(mods)/'modlist.txt'
     for line in profile.read_text(encoding='utf-8-sig').splitlines():
         if line.startswith('+'):
             path = mods/line[1:]/relative

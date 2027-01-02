@@ -166,3 +166,37 @@ def follow_layers(body,originals,parts,fixed,locked,tests,average,guard,double):
                 parts = versions[entry['kept']]
         log[o] = entry
     return parts,log
+
+
+def review_order(body,rest,fitted,poses,double,*,body_shown=True):
+    """Score rest-order inversions for transfer vs. fit on ordinary poses."""
+    if len(rest)<2 or not poses:
+        return None
+    names = list(rest)
+    job = dict(span=192,views=VIEWS,bodyShown=body_shown,
+               bodyFaces=pack(body.faces[body.active],'<u2'),
+               pieces=[dict(faces=pack(rest[n].faces[rest[n].active],'<u2'),
+                            rest=pack(rest[n].vertices),double=n in double) for n in names],
+               frames={label:dict(body=pack(body.pose(w)),
+                                  g={k:[pack(g[n].pose(w)) for n in names]
+                                     for k,g in (('transfer',rest),('fit',fitted))})
+                       for label,w in poses})
+    raw = json.loads(subprocess.check_output(['node',str(Path(__file__).with_name('layer_order.cjs'))],
+                                             input=json.dumps(job).encode()))
+    rows = []
+    for pose,views in raw.items():
+        for view,r in views.items():
+            t = 100*r['transfer']['inv']/max(1,r['transfer']['tot'])
+            f = 100*r['fit']['inv']/max(1,r['fit']['tot'])
+            rows.append(dict(pose=pose,view=view,transfer=round(t,3),fit=round(f,3),delta=round(f-t,3)))
+    if not rows:
+        return None
+    worst = max(rows,key=lambda x:(x['fit'],x['delta']))
+    worst_delta = max(rows,key=lambda x:(x['delta'],x['fit']))
+    return dict(
+        body_shown=body_shown,
+        mean=dict(transfer=round(float(np.mean([x['transfer'] for x in rows])),3),
+                  fit=round(float(np.mean([x['fit'] for x in rows])),3)),
+        worst=worst,
+        worst_delta=worst_delta,
+    )

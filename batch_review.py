@@ -7,6 +7,7 @@ from geometry import stress_pose
 from pathlib import Path
 from assets import ROOT, fixture, pose_defaults, project, source_identity, weights
 from cassandra import pack
+from shared_fit import review_findings
 from stage1 import files
 
 
@@ -123,21 +124,22 @@ def build(out,source=None,views=None):
         else:
             link = escape(name)
         metrics = item['review']
-        flags = inspection(item)+item['flags']
+        flags,notes = review_findings(item,out/item['review_file'])
+        info = inspection(item)+notes
         for r in item['fit'].values():
             band = r.get('bridge',{})
             if band and 'skipped' not in band:
                 scores = band['front_percent'].values()
-                flags.append('Strap · minimum front visibility %.1f%% → %.1f%%' %
-                             tuple(map(min,zip(*scores))))
-        if metrics['preset'][2]>1:
-            flags.append('Preset coverage')
-        if metrics['growth'][2]>5:
-            flags.append('Growth coverage')
+                info.append('Strap · minimum front visibility %.1f%% → %.1f%%' %
+                            tuple(map(min,zip(*scores))))
+        if 'layer_review' in item:
+            lr = item['layer_review']
+            info.append(f"Layer order · mean {lr['mean']['transfer']:.2f}% → {lr['mean']['fit']:.2f}%, "
+                        f"worst {lr['worst']['pose']} {lr['worst']['view']} ({lr['worst']['fit']:.1f}%)")
         peak,pose = worst_case(out/item['review_file'])
-        if peak>5:
-            flags.append(f'Peak {peak:.1f}% · {pose}')
         status = '<br>'.join(map(escape,flags)) or 'Spot check'
+        if info:
+            status += '<details><summary>Info</summary>'+('<br>'.join(map(escape,info)))+'</details>'
         if 'geometry_file' in item:
             status += '<details><summary>Geometry peaks</summary>'
             status += f'<a href="{escape(item["geometry_file"])}">Per-pose measurements</a>'
@@ -161,7 +163,7 @@ def build(out,source=None,views=None):
         cells = ''.join(f'<td>{metrics[key][0]:.2f} → <b>{metrics[key][2]:.2f}</b></td>'
                         for key in ('preset','loss','growth'))
         row = f'<tr><td>#{i} · {link}</td>{cells}<td>{status}</td></tr>'
-        rows.append((bool(flags),peak,row))
+        rows.append((bool(flags),0. if item.get('body_state')=='hidden' else peak,row))
     html = """<!doctype html><html lang="en"><meta charset="utf-8">
 <title>Batch review</title><style>
 body{font:16px/1.5 Segoe UI,sans-serif;background:#edf2f5;color:#173247;margin:4% auto;width:92%;max-width:1280px}
@@ -173,7 +175,7 @@ p{max-width:84ch}input{padding:9px;width:24em;border:1px solid #bccfda;border-ra
 </style><h1>Batch review</h1>
 <p>Each pair shows transfer → shared fit. Lower percentages mean less projected garment area covered by skin within two mesh units. Check the silhouette as well. Buried pieces can score well.</p>
 <p>Strap visibility compares the center section before and after the strap pass across full-gain presets. Higher is better. These front views check skin occlusion at any depth. Open a project for the saved comparison when available.</p>
-<p>Review flags come first, then higher single-view scores. Inspect preset averages above 1% and growth averages or individual views above 5%. A change in one view is measured in percentage points (pp).</p>
+<p>Review flags come first, then higher single-view scores. Outfits are flagged only when the fit is worse than transfer, unfitted, or out of layer order (more than 5% or 2 pp worse than transfer). Armors whose active plugins hide the body in game skip skin flags. High scores that did not worsen and process notes appear under Info. A change in one view is measured in percentage points (pp).</p>
 <p>Growth labels use fractions of 100%. Preset labels list the profile index starting at zero, actor weight and gain. For growth checks, use PlusOnBaphomet at full weight and gain in BodySlide. The offline previews cover preset blends only.</p>
 <p>Geometry details are advisory. Peaks show edge excess beyond the allowance and seam gap increases in mesh units, or counts of newly folded and stretched triangles for a single piece and pose. Stress covers growth above 100% and combination checks. Check exposure before deciding whether to change a fit.</p>
 <p>Deep occlusion deltas (skin more than 2 mesh units in front of garment) are reporting-only and never trigger corrections or review queue entries.</p>
@@ -185,7 +187,7 @@ p{max-width:84ch}input{padding:9px;width:24em;border:1px solid #bccfda;border-ra
 
 def triage(item,path):
     """Rank actionable signals separately from visual reminders."""
-    reasons = [s for s in item['flags'] if s!='Texture transparency not scored']
+    reasons,_ = review_findings(item,path)
     fixes = []
     for name,detail in item['fit'].items():
         for kind,events in [('upper strap',detail.get('upper_bands',[])),
@@ -193,20 +195,14 @@ def triage(item,path):
             for event in events:
                 if event['accepted']:
                     fixes.append(kind)
-                else:
-                    reasons.append(f'{kind} retained ({name})')
-    for category,limit in [('preset',1),('growth',5)]:
-        value = item['review'][category][2]
-        if value>limit:
-            reasons.append(f'{category} {value:.1f}%')
     (peak,pose,piece),(extreme,stress,stress_piece) = peaks(path)
-    if peak>5:
-        reasons.append(f'{pose.replace(" · "," ")} {peak:.1f}% ({piece})')
-    extra = f'{stress} {extreme:.1f}% ({stress_piece})' if extreme>5 else None
+    extra = f'{stress} {extreme:.1f}% ({stress_piece})' if extreme>5 and item.get('body_state')!='hidden' else None
     return reasons,fixes,peak,extra
 
 
 def reason_group(reason):
+    if reason.startswith('Layer order '):
+        return 'Layer order'
     if reason.startswith('growth/'):
         return reason.split('/')[1]
     if reason.startswith(('preset/','loss/')):
@@ -224,15 +220,22 @@ def brief(out,limit=5,select=None):
     errors = json.loads((out/'errors.json').read_text())
     rows,fixes,groups = [],Counter(),Counter()
     alpha = 0
+    states = Counter()
     for i,(name,item) in enumerate(projects.items(),1):
         if 'review' not in item:
             raise ValueError('Brief review requires a fitted run')
         reasons,edits,peak,stress = triage(item,out/item['review_file'])
-        alpha += 'Texture transparency not scored' in item['flags']
+        _,notes = review_findings(item,out/item['review_file'])
+        has_alpha = 'Texture transparency not scored' in notes or 'Texture transparency not scored' in item.get('flags',())
+        alpha += has_alpha
+        state = item.get('body_state','unknown')
+        states[state] += 1
         fixes.update(edits)
         groups.update(sorted({reason_group(r) for r in reasons}))
-        rows.append(dict(id=i,name=name,reasons=reasons,repairs=edits,peak=round(peak,3),
-                         stress=stress,alpha='Texture transparency not scored' in item['flags']))
+        rows.append(dict(id=i,name=name,reasons=reasons,notes=notes,repairs=edits,peak=round(peak,3),
+                         stress=stress,alpha=has_alpha,body_state=state))
+        if 'layer_review' in item:
+            rows[-1]['layer_review'] = item['layer_review']
         if 'geometry' in item:
             rows[-1].update(geometry=item['geometry'],geometry_file=item['geometry_file'])
         if 'review_deep' in item:
@@ -248,7 +251,8 @@ def brief(out,limit=5,select=None):
     entries = [projects[rows[i-1]['name']]['source'] for i in selected]
     manifest.write_text(json.dumps(dict(outfits=entries),indent=2))
     stress_only = sum(bool(r['stress']) and not r['reasons'] for r in rows)
-    print(f'{len(rows)} fitted | {len(errors)} errors | {len(queue)} review | {stress_only} stress only | {alpha} with unscored alpha')
+    unused_note = f" | {states['unused']} unused" if states['unused'] else ''
+    print(f'{len(rows)} fitted | {len(errors)} errors | {len(queue)} review | {stress_only} stress only | {alpha} with unscored alpha{unused_note}')
     if fixes:
         print('Local repairs  '+', '.join(f'{k} {n}' for k,n in fixes.most_common()))
     if groups:

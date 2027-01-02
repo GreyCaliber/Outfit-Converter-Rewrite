@@ -569,6 +569,16 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
     return [body]+[layered.get(m.name,m) for m in output[1:]],log
 
 
+def _layer_review_poses(cfg,defaults):
+    specs = [('xl',1,1),('xl',1,0),('winter',.5,1),('winter',1,1),('plus',.5,1),('plus',1,1)]
+    out = []
+    for role,a,g in specs:
+        case = preset_case(cfg,role)
+        if case is not None:
+            out.append((f'{role}/{a}/{g}',weights(case,a,g,defaults)))
+    return out
+
+
 def review(cfg,baseline,output,item,path):
     body = baseline[0]
     parts = [m for m in baseline[1:] if m.name in item['visible']]
@@ -612,38 +622,95 @@ def review(cfg,baseline,output,item,path):
         k:[round(float(t),3),round(float(f),3),round(float(f-t),3)]
         for k,(t,f) in ((cat,np.mean(rows,axis=0)) for cat,rows in deep_summary.items())
     }
+    if len(parts)>=2:
+        from layer_order import review_order
+        rest_map = {m.name:m for m in parts}
+        fit_map = {m.name:m for m in output[1:] if m.name in rest_map}
+        double_names = {m.name for m in parts if shapes[m.name]['double']}
+        layer_poses = _layer_review_poses(cfg,item['pose_defaults'])
+        layer_rev = review_order(body,rest_map,fit_map,layer_poses,double_names,
+                                 body_shown=item.get('body_state','unknown')!='hidden')
+        if layer_rev:
+            item['layer_review'] = layer_rev
     return {k:np.mean(rows,axis=0).round(3).tolist() for k,rows in summary.items()}
+
+
+LAYER_VIEW_LIMIT = 5.
+LAYER_REGRESSION_LIMIT = 2.
+
+
+def review_findings(item,path=None):
+    """Classify an outfit into (flags, notes). Single source of truth for flags(), triage(), and build()."""
+    reasons,notes = [],[]
+    state = item.get('body_state','unknown')
+    hidden = state=='hidden'
+    if any(item.get('shapes',{}).get(k,{}).get('alpha') for k in item.get('visible',())):
+        notes.append('Texture transparency not scored')
+    if hidden:
+        notes.append('Body hidden in game, skin not scored')
+    elif state=='unused':
+        notes.append('Mesh not used by any active armor')
+    fit_data = item.get('fit',{})
+    if any(r.get('fallback') for r in fit_data.values()):
+        reasons.append('Unfitted piece')
+    if any('skipped' in r.get('bridge',{}) for r in fit_data.values()):
+        notes.append('Inspect center strap')
+    if any(r.get('exterior',{}).get('guard',{}).get('fallback') for r in fit_data.values()):
+        notes.append('Exterior correction skipped')
+    if any(r.get('regular',{}).get('strength',1)<.5 for r in fit_data.values()):
+        notes.append('Limited ordinary fit')
+    for name,detail in fit_data.items():
+        for kind,events in [('upper strap',detail.get('upper_bands',[])),
+                             ('overhang',[detail['overhang']] if 'overhang' in detail else [])]:
+            for event in events:
+                if not event['accepted']:
+                    notes.append(f'{kind} retained ({name})')
+    metrics = item.get('review',{})
+    if not hidden:
+        for category,(old,coverage,new,visible) in metrics.items():
+            if category=='stress':
+                continue
+            if new>old+.1 or visible<coverage-.5:
+                reasons.append('Average regression on '+category)
+        for category,limit in [('preset',1),('growth',5)]:
+            if category in metrics and metrics[category][2]>limit:
+                notes.append(f'{category} {metrics[category][2]:.1f}%')
+        if path is not None and path.exists():
+            worst = (0.,'')
+            peak = (0.,'','')
+            for pose,row in json.loads(path.read_text()).items():
+                if stress_pose(pose):
+                    continue
+                for view,variants in row.items():
+                    def ratio(key,metric):
+                        pieces = list(variants[key].values())
+                        return 100*sum(v[metric] for v in pieces)/max(1,sum(v['area'] for v in pieces))
+                    loss = max(ratio('transfer','visible')-ratio('fit','visible'),
+                               ratio('fit','near')-ratio('transfer','near'))
+                    worst = max(worst,(loss,pose+' '+view))
+                    fit_pieces = list(variants['fit'].values())
+                    pct = 100*sum(v['near'] for v in fit_pieces)/max(1,sum(v['area'] for v in fit_pieces))
+                    if pct>peak[0]:
+                        piece = max(variants['fit'],key=lambda k:variants['fit'][k]['near'])
+                        peak = (pct,pose+' '+view,piece)
+            if worst[0]>2:
+                reasons.append(f'Inspect {worst[1]} ({worst[0]:.1f} pp)')
+            if peak[0]>5:
+                notes.append(f'{peak[1]} {peak[0]:.1f}% ({peak[2]})')
+    layer_rev = item.get('layer_review')
+    if layer_rev:
+        w_view = layer_rev.get('worst') or {}
+        w_fit = w_view.get('fit',0.)
+        w_delta = w_view.get('delta',w_fit-w_view.get('transfer',0.))
+        if w_fit>LAYER_VIEW_LIMIT or w_delta>LAYER_REGRESSION_LIMIT:
+            reasons.append(f"Layer order {w_view.get('pose','')} {w_view.get('view','')} ({w_fit:.1f}%)")
+        else:
+            wd = layer_rev.get('worst_delta') or {}
+            if wd.get('delta',0.)>LAYER_REGRESSION_LIMIT:
+                reasons.append(f"Layer order {wd.get('pose','')} {wd.get('view','')} ({wd.get('fit',0.):.1f}%)")
+    return reasons,notes
 
 
 def flags(item,path):
     """Triage only. Never treat low projected clipping as proof of a good fit."""
-    reasons = []
-    if any(item['shapes'][k]['alpha'] for k in item['visible']):
-        reasons.append('Texture transparency not scored')
-    if any(r.get('fallback') for r in item['fit'].values()):
-        reasons.append('Unfitted piece')
-    if any('skipped' in r.get('bridge',{}) for r in item['fit'].values()):
-        reasons.append('Inspect center strap')
-    if any(r.get('exterior',{}).get('guard',{}).get('fallback') for r in item['fit'].values()):
-        reasons.append('Exterior correction skipped')
-    if any(r.get('regular',{}).get('strength',1)<.5 for r in item['fit'].values()):
-        reasons.append('Limited ordinary fit')
-    for category,(old,coverage,new,visible) in item['review'].items():
-        if category == "stress":
-            continue
-        if new>old+.1 or visible<coverage-.5:
-            reasons.append('Average regression on '+category)
-    worst = (0.,'')
-    for pose,row in json.loads(path.read_text()).items():
-        if stress_pose(pose):
-            continue
-        for view,variants in row.items():
-            def ratio(key,metric):
-                pieces = list(variants[key].values())
-                return 100*sum(v[metric] for v in pieces)/max(1,sum(v['area'] for v in pieces))
-            loss = max(ratio('transfer','visible')-ratio('fit','visible'),
-                       ratio('fit','near')-ratio('transfer','near'))
-            worst = max(worst,(loss,pose+' '+view))
-    if worst[0]>2:
-        reasons.append(f'Inspect {worst[1]} ({worst[0]:.1f} pp)')
-    return reasons
+    return review_findings(item,path)[0]

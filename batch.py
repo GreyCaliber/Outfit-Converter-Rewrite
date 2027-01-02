@@ -105,6 +105,10 @@ def run(entries,out,transfer_only=False,brief=False,*,prefix=PREFIX,split_sets=F
     ref,_ = project(cfg['reference'],mods,hashes)
     defaults = {s.get('name'):(s.get('small'),s.get('big'))
                 for s in files(mods,cfg['reference'])[0].findall('Slider')}
+    armor_lookup = None
+    if not transfer_only and any(e.get('body_source') and not e.get('partial_source') for e in entries):
+        from body_visibility import load_armor_table
+        armor_lookup = load_armor_table(mods.parent)
     out.mkdir(parents=True,exist_ok=False)
     for number,entry in enumerate(entries,1):
         start = time.monotonic()
@@ -141,10 +145,14 @@ def run(entries,out,transfer_only=False,brief=False,*,prefix=PREFIX,split_sets=F
                 body = meshes[0]
             item['external_osds'] = {rel.as_posix():path.relative_to(mods.parent).as_posix()
                                      for rel,path in external.items()}
-            if pose_defaults(files(work,saved)[0]) != item['pose_defaults']:
+            out_node = files(work,saved)[0]
+            if pose_defaults(out_node) != item['pose_defaults']:
                 raise ValueError('Exported slider defaults differ from offline poses')
             if not transfer_only:
+                from body_visibility import body_state
                 from shared_fit import review, flags
+                mesh_path = f"{out_node.findtext('OutputPath','')}/{out_node.findtext('OutputFile','')}"
+                item['body_state'] = body_state(entry,mesh_path,armor_lookup)
                 item['review_file'] = f'review{number}.json'
                 item['review'] = review(cfg,baseline,[body,*parts],item,out/item['review_file'])
                 item['flags'] = flags(item,out/item['review_file'])

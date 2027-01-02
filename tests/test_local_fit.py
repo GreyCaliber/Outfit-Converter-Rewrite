@@ -10,7 +10,7 @@ import numpy as np
 from assets import Mesh
 from batch_review import brief, triage, worst_case
 from imperial import encode
-from shared_fit import best_strength, flags
+from shared_fit import best_strength, flags, review_findings
 from stage3 import PREY
 from local_fit import sag, tips, upper_bands
 
@@ -71,9 +71,10 @@ class LocalTests(unittest.TestCase):
             (root/'review.json').write_text(json.dumps(raw))
             base = dict(flags=[],fit={},review_file='review.json',
                         review={'preset':[0]*4,'growth':[0]*4})
-            projects = dict(one=dict(base,source={'slider_set':'one'}),
+            projects = dict(one=dict(base,source={'slider_set':'one'},
+                                     fit={'part':{'overhang':{'accepted':False}}}),
                             two=dict(base,source={'slider_set':'two'},
-                                     fit={'part':{'overhang':{'accepted':False}}}))
+                                     fit={'part':{'fallback':'seam'}}))
             (root/'progress.json').write_text(json.dumps(projects))
             (root/'errors.json').write_text(json.dumps({'broken':'error'}))
             output = StringIO()
@@ -89,7 +90,98 @@ class LocalTests(unittest.TestCase):
                 self.assertEqual(data['outfits'],[{'slider_set':expected}])
             detail = json.loads((root/'triage.json').read_text())
             self.assertIn('1.5',detail['projects'][0]['stress'])
+            self.assertIn('overhang retained (part)',detail['projects'][0]['notes'])
             self.assertEqual(detail['errors'],{'broken':'error'})
+
+    def test_review_findings_hidden_body_regression_notes_and_layers(self):
+        def make_view(t_near, f_near):
+            def side(n):
+                return {'cloth': dict(area=100, near=n, visible=100 - n)}
+            return {'front': dict(transfer=side(t_near), fit=side(f_near))}
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'review.json'
+            path.write_text(json.dumps({'preset/xl/1/1': make_view(12, 16)}))
+            high_regressing = dict(
+                body_state='hidden',
+                visible=['cloth'],
+                shapes={'cloth': {'alpha': False}},
+                fit={},
+                review={'preset': [12., 88., 16., 84.], 'growth': [6., 94., 8., 92.]},
+            )
+            reasons, notes = review_findings(high_regressing, path)
+            self.assertEqual(reasons, [])
+            self.assertIn('Body hidden in game, skin not scored', notes)
+
+            # Same scores when body is shown (or missing/unknown) flag regressions vs transfer.
+            for state in ('shown', 'unknown', None):
+                item = dict(high_regressing)
+                if state is None:
+                    item.pop('body_state')
+                else:
+                    item['body_state'] = state
+                r, n = review_findings(item, path)
+                self.assertIn('Average regression on preset', r)
+                self.assertIn('Average regression on growth', r)
+                self.assertIn('Inspect preset/xl/1/1 front (4.0 pp)', r)
+                self.assertNotIn('Body hidden in game, skin not scored', n)
+
+            # High score that improved over transfer goes to notes only, never flags.
+            path.write_text(json.dumps({'preset/xl/1/1': make_view(20, 8)}))
+            improved = dict(
+                body_state='shown',
+                visible=['cloth'],
+                shapes={'cloth': {'alpha': True}},
+                fit={},
+                review={'preset': [20., 80., 8., 92.], 'growth': [10., 90., 6., 94.]},
+            )
+            r, n = review_findings(improved, path)
+            self.assertEqual(r, [])
+            self.assertIn('preset 8.0%', n)
+            self.assertIn('growth 6.0%', n)
+            self.assertIn('Texture transparency not scored', n)
+
+            # Skipped/limited/retained passes alone produce notes, not flags.
+            skipped = dict(
+                body_state='shown',
+                visible=[],
+                shapes={},
+                fit={
+                    'p': {
+                        'bridge': {'skipped': 'no_support'},
+                        'exterior': {'guard': {'fallback': 'edge'}},
+                        'regular': {'strength': 0.25},
+                        'overhang': {'accepted': False},
+                        'upper_bands': [{'accepted': False}],
+                    }
+                },
+                review={'preset': [0., 100., 0., 100.]},
+            )
+            r, n = review_findings(skipped)
+            self.assertEqual(r, [])
+            for expected in ('Inspect center strap', 'Exterior correction skipped',
+                             'Limited ordinary fit', 'upper strap retained (p)',
+                             'overhang retained (p)'):
+                self.assertIn(expected, n)
+
+            # Unfitted piece still flags even when the body is hidden.
+            unfitted = dict(high_regressing, fit={'p': {'fallback': 'seam'}})
+            self.assertEqual(flags(unfitted, path), ['Unfitted piece'])
+
+            # Layer-order flags trigger on >5% worst view or >2 pp regression (even when hidden).
+            layer_abs = dict(
+                high_regressing,
+                layer_review={'worst': {'pose': 'winter/1/1', 'view': 'back', 'transfer': 4.0, 'fit': 5.5, 'delta': 1.5}},
+            )
+            self.assertEqual(flags(layer_abs, path), ['Layer order winter/1/1 back (5.5%)'])
+            layer_reg = dict(
+                high_regressing,
+                layer_review={
+                    'worst': {'pose': 'plus/1/1', 'view': 'side', 'transfer': 3.0, 'fit': 4.0, 'delta': 1.0},
+                    'worst_delta': {'pose': 'winter/0.5/1', 'view': 'back', 'transfer': 1.0, 'fit': 3.5, 'delta': 2.5},
+                },
+            )
+            self.assertEqual(flags(layer_reg, path), ['Layer order winter/0.5/1 back (3.5%)'])
 
     def _plane(self, name, y, morphs=None):
         # Front-facing (+Y) winding centered at z=80 to match robe_visibility.cjs culling/camera.
