@@ -1,0 +1,11 @@
+{
+  "name": "devourment-3ba-garment-inspection",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -c server.js",
+    "lint": "node -c server.js"
+  }
+}
