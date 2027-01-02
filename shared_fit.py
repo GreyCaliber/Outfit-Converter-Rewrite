@@ -359,6 +359,42 @@ def guard(m,n,tests,*,baseline=None,cache=None):
     return accepted,result
 
 
+def best_strength(body,m,n,tests,double,steps=(1.,.75,.5,.25)):
+    """Keep the share of an accepted edit with the lowest ordinary near-occlusion, or none of it."""
+    if n is m or not steps:
+        return m,dict(kept=0.)
+    changed = [k for k,rec in n.morphs.items() if rec is not m.morphs.get(k)]
+    poses = [(label,w) for label,w in tests if label.startswith(('preset','loss'))]
+    if not changed or not poses:
+        return m,dict(kept=0.)
+    options = {}
+    for t in steps:
+        if t==1:
+            options[str(t)] = n
+            continue
+        o = replace(m,morphs=m.morphs.copy())
+        o.active = m.active.copy()
+        for k in changed:
+            start = dense(m,k) if k in m.morphs else np.zeros_like(m.vertices)
+            o.morphs[k] = encode(start+t*(dense(n,k)-start))
+        options[str(t)] = o
+    options['0'] = m
+    job = dict(body=pack(body.faces[body.active],'<u2'),size=384,span=192,views=VIEWS,
+               pieces=[dict(name='p',faces=pack(m.faces[m.active],'<u2'),double=double)],
+               frames={label:dict(body=pack(body.pose(w)),garments={k:dict(p=pack(o.pose(w)))
+                       for k,o in options.items()}) for label,w in poses})
+    raw = json.loads(subprocess.check_output(['node',str(ROOT/'robe_visibility.cjs')],
+                                             input=json.dumps(job).encode()))
+    near = {k:float(np.mean([100*row[k]['p']['near']/max(1,row[k]['p']['area'])
+                             for views in raw.values() for row in views.values()])) for k in options}
+    hidden = {k:float(np.mean([100*(row[k]['p']['near']+row[k]['p'].get('deep',0))/max(1,row[k]['p']['area'])
+                               for views in raw.values() for row in views.values()])) for k in options}
+    best = min((k for k in options if k!='0'),key=near.get)
+    if near[best]>near['0']-.01:
+        best = '0'
+    return options[best],dict(kept=float(best),near=near,hidden=hidden)
+
+
 def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,accessories=False,
         tunic=False,diagnostics=None):
     body = baseline[0]
@@ -399,8 +435,9 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
             A = average(m.vertices,piece_cache(m)['pairs'])
             candidate,contacts = propose(body,selected,poses,posed,drivers-set(SIDES),A)
             if contacts:
-                selected,limit = dual_guard(selected,candidate,tests)
-                stats['exterior'] = dict(contacts=contacts,guard=limit)
+                trial,limit = dual_guard(selected,candidate,tests)
+                selected,coverage = best_strength(body,selected,trial,tests,m.name in double)
+                stats['exterior'] = dict(contacts=contacts,guard=limit,coverage=coverage)
         output.append(selected)
         log[m.name] = stats
     layered,details = fit_layers(body,{m.name:m for m in output[1:] if m.name in visible

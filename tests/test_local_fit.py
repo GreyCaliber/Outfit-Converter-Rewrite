@@ -9,7 +9,9 @@ import numpy as np
 
 from assets import Mesh
 from batch_review import brief, triage, worst_case
-from shared_fit import flags
+from imperial import encode
+from shared_fit import best_strength, flags
+from stage3 import PREY
 from local_fit import sag, tips, upper_bands
 
 
@@ -88,3 +90,83 @@ class LocalTests(unittest.TestCase):
             detail = json.loads((root/'triage.json').read_text())
             self.assertIn('1.5',detail['projects'][0]['stress'])
             self.assertEqual(detail['errors'],{'broken':'error'})
+
+    def _plane(self, name, y, morphs=None):
+        # Front-facing (+Y) winding centered at z=80 to match robe_visibility.cjs culling/camera.
+        v = np.array([[-6., y, 74.], [6., y, 74.], [6., y, 86.], [-6., y, 86.]])
+        f = np.array([[0, 2, 1], [0, 3, 2]])
+        return Mesh(name, v, f, morphs or {})
+
+    def _shift(self, dy):
+        return encode(np.tile([0., dy, 0.], (4, 1)))
+
+    def test_exterior_scoring_keeps_full_strength_when_coverage_improves(self):
+        body = self._plane('body', 0.)
+        m = self._plane('cloth', -1., {'A': self._shift(0.)})
+        n = self._plane('cloth', -1., {'A': self._shift(1.2)})
+        tests = [('preset/0/1/1', {'A': 1.}), ('growth/test/1.5', {'A': -2.})]
+        out, info = best_strength(body, m, n, tests, True)
+        self.assertIs(out, n)
+        self.assertEqual(info['kept'], 1.0)
+        self.assertLess(info['near']['1.0'], info['near']['0'] - .01)
+        self.assertEqual(set(info['hidden']), set(info['near']))
+        # Same-object short-circuit keeps original without scoring.
+        same, same_info = best_strength(body, m, m, tests, True)
+        self.assertIs(same, m)
+        self.assertEqual(same_info, {'kept': 0.})
+
+    def test_exterior_scoring_rejects_edit_that_worsens_coverage(self):
+        body = self._plane('body', 0.)
+        m = self._plane('cloth', 1., {'A': self._shift(0.)})
+        n = self._plane('cloth', 1., {'A': self._shift(-2.)})
+        tests = [('preset/0/1/1', {'A': 1.})]
+        out, info = best_strength(body, m, n, tests, True)
+        self.assertIs(out, m)
+        self.assertEqual(info['kept'], 0.0)
+        self.assertGreater(info['near']['1.0'], info['near']['0'])
+
+    def test_exterior_scoring_keeps_partial_strength_on_overshoot(self):
+        body = self._plane('body', 0.)
+        m = self._plane('cloth', -1., {'A': self._shift(0.), 'B': self._shift(1.8)})
+        n = self._plane('cloth', -1., {'A': self._shift(4.), 'B': self._shift(0.3)})
+        tests = [('preset/0/1/1', {'A': 1.}), ('preset/1/1/1', {'B': 1.})]
+        out, info = best_strength(body, m, n, tests, True)
+        self.assertEqual(info['kept'], 0.5)
+        self.assertIsNot(out, m)
+        self.assertIsNot(out, n)
+        self.assertLess(info['near']['0.5'], info['near']['0'])
+        self.assertLess(info['near']['0.5'], info['near']['1.0'])
+
+    def test_exterior_scoring_rejects_edit_bad_only_at_intermediate_weight(self):
+        body = self._plane('body', 0.)
+        # A and B cancel at 100% weight and are zero at 0%, but A leads at 50% weight.
+        m = self._plane('cloth', 0.5, {'A': self._shift(0.), 'B': self._shift(0.)})
+        n = self._plane('cloth', 0.5, {'A': self._shift(-1.5), 'B': self._shift(1.5)})
+        tests = [
+            ('preset/0/0/1', {'A': 0., 'B': 0.}),
+            ('preset_mid/winter/0.5/1', {'A': 1., 'B': 0.}),
+            ('preset/0/1/1', {'A': 1., 'B': 1.}),
+        ]
+        out, info = best_strength(body, m, n, tests, True)
+        self.assertIs(out, m)
+        self.assertEqual(info['kept'], 0.0)
+        self.assertGreater(info['near']['1.0'], info['near']['0'])
+
+    def test_exterior_scoring_preserves_inputs_and_growth_records(self):
+        body = self._plane('body', 0.)
+        growth_rec = self._shift(5.)
+        growth_bytes = growth_rec.tobytes()
+        m = self._plane('cloth', -1., {'A': self._shift(0.), 'B': self._shift(1.8), PREY: growth_rec})
+        n = self._plane('cloth', -1., {'A': self._shift(4.), 'B': self._shift(0.3), PREY: growth_rec})
+        m_a_bytes, n_a_bytes = m.morphs['A'].tobytes(), n.morphs['A'].tobytes()
+        m_active, n_active = m.active.copy(), n.active.copy()
+        tests = [('preset/0/1/1', {'A': 1.}), ('preset/1/1/1', {'B': 1.})]
+        out, info = best_strength(body, m, n, tests, True)
+        self.assertEqual(info['kept'], 0.5)
+        self.assertIs(out.morphs[PREY], growth_rec)
+        self.assertEqual(growth_rec.tobytes(), growth_bytes)
+        self.assertEqual(m.morphs['A'].tobytes(), m_a_bytes)
+        self.assertEqual(n.morphs['A'].tobytes(), n_a_bytes)
+        np.testing.assert_array_equal(m.active, m_active)
+        np.testing.assert_array_equal(n.active, n_active)
+
