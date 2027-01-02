@@ -2,6 +2,12 @@
 
 Use [Large packs](README.md#large-packs) for commands and [pilot/inputs.json](pilot/inputs.json) for the reference and presets. Convert original BodySlide sources to Devourment 3BA. Keep the sibling pipeline and DV Bench separate. Their outputs are comparison material only.
 
+## Ordinary fit priority after 5ba28b5
+
+The [11-outfit offline comparison](reports/review_normal_refine/REVIEW.md) uses matched inputs, zaps and transfer pixels, 25 ordinary poses × nine angles per outfit. Mean near-occlusion fell from 1.3529% to 1.2246%. Dawnstar and Elite Whitrun account for most of the improvement. Blind Moth, Warlock and Farm 3 improved slightly. Five outputs have identical slider records. Beggar worsened by 0.088 percentage points on average, peaking at +1.344 from behind at Winter 50% weight, full gain. Check that angle in BodySlide before drawing conclusions about visibility. Its exterior correction strength rose from 0.158 to 0.780 when BVoreL 150 stopped limiting it.
+
+Use the full matrix for the initial mixed fit, bridge, panel and dedicated Prey corrections. Relaxing the initial fit in the rejected review_normal_priority run lost Elven's Prey correction. Ordinary refinements exclude growth_combo and single growth above 100%. These remain measured separately as stress. Elven retained forward_bias/0.8 and both guards retained taper_std/1.0. All 146 tests passed. No MO2 deployment.
+
 ## Stabilization pass (local, uncommitted — post-Codex review of c8e410a)
 
 Targeted stabilization fixing three demonstrated defects without adding new correction systems, fallback stages, drivers, or outfit-specific rules.

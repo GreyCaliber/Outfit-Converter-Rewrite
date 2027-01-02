@@ -17,7 +17,7 @@ from local_fit import straighten, tuck
 from panels import fit_calves, fit_panel, accessory_fit
 from prey_fit import fit_prey
 from underbust import fit_underbust
-from geometry import edge_budget, edges, lengths, seam_pairs
+from geometry import stress_pose, edge_budget, edges, lengths, seam_pairs
 from imperial import dense, encode, seams, skin_surface, correction
 from stage3 import GIANT, PREY, SIDES
 
@@ -377,7 +377,10 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
     poses = calibration(cfg,defaults)
     surfaces = [skin_surface(body,w) for w in poses]
     rest_tree = cKDTree(body.vertices)
-    tests = list(checks(cfg,defaults))
+    all_tests = list(checks(cfg,defaults))
+    # Passes that fit growth fields keep the full matrix. Ordinary refinements
+    # need only the preset and single-slider checks through 100%.
+    tests = [(label,w) for label,w in all_tests if not stress_pose(label)]
     obody_corners = synthetic_obody_checks(defaults)
     frame = anchors(body,SIDES)
     drivers = ((set().union(*poses)-LOCKED)|set(SIDES)) & body.morphs.keys()
@@ -388,9 +391,9 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
             output.append(m)
             continue
         n = fit_piece(m,poses,surfaces,rest_tree,body.morphs.keys())
-        selected,stats = guard(m,n,tests,cache=piece_cache(m))
+        selected,stats = guard(m,n,all_tests,cache=piece_cache(m))
         if not stats['fallback']:
-            selected,band = repair(body,selected,frame,drivers,SIDES,tests)
+            selected,band = repair(body,selected,frame,drivers,SIDES,all_tests)
             if band:
                 stats['bridge'] = band
             A = average(m.vertices,piece_cache(m)['pairs'])
@@ -444,7 +447,7 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
         layered,details = cover_rear(layered,poses,drivers-set(SIDES),tests,average,dual_guard,transparent)
         for name,detail in details.items():
             log[name]['outer_tunic'] = detail
-            layered[name],front = belly_front(body,layered[name],PREY,base,tests,average,dual_guard)
+            layered[name],front = belly_front(body,layered[name],PREY,base,all_tests,average,dual_guard)
             if front:
                 log[name]['belly_front'] = front
     if calves:
@@ -464,7 +467,7 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
         if name not in layered or name in transparent or 'inner_band' in log[name]:
             continue
         layered[name],panel = fit_panel(body,original,layered[name],layered,base,poses,
-                                       drivers-set(SIDES),tests,VIEWS,name in double,average,dual_guard)
+                                       drivers-set(SIDES),all_tests,VIEWS,name in double,average,dual_guard)
         if panel:
             log[name]['panel'] = panel
     # Keep excluded/protected pieces physically present as fixed occluders while
@@ -489,7 +492,7 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
                   or 'belly_front' in log.get(k,{}) or 'panel' in log.get(k,{})}
     if visible_parts:
         prey_diag = {}
-        updated,details = fit_prey(body,visible_parts,base,tests,VIEWS,double,transparent,
+        updated,details = fit_prey(body,visible_parts,base,all_tests,VIEWS,double,transparent,
                                    dual_guard,average,originals=originals,
                                    fixed_names=prey_fixed,diagnostics=prey_diag)
         for k,m in updated.items():
@@ -547,7 +550,7 @@ def review(cfg,baseline,output,item,path):
     item['geometry_file'] = 'geometry'+path.stem.removeprefix('review')+'.json'
     item['geometry'] = report(parts,output[1:],cases,raw,path.with_name(item['geometry_file']))
     for label,views in raw.items():
-        category = label.split('/')[0]
+        category = 'stress' if stress_pose(label) else label.split('/')[0]
         for view,row in views.items():
             values = []
             deep_values = []
@@ -580,10 +583,14 @@ def flags(item,path):
     if any(r.get('regular',{}).get('strength',1)<.5 for r in item['fit'].values()):
         reasons.append('Limited ordinary fit')
     for category,(old,coverage,new,visible) in item['review'].items():
+        if category == "stress":
+            continue
         if new>old+.1 or visible<coverage-.5:
             reasons.append('Average regression on '+category)
     worst = (0.,'')
     for pose,row in json.loads(path.read_text()).items():
+        if stress_pose(pose):
+            continue
         for view,variants in row.items():
             def ratio(key,metric):
                 pieces = list(variants[key].values())

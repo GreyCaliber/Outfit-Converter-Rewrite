@@ -136,3 +136,8 @@ def field_fingerprint(*deltas, decimals=3):
         h.update(arr.tobytes())
     return h.digest()
 
+
+def stress_pose(label):
+    """Combined growth and single sliders above 100% are stress checks."""
+    return label.startswith('growth_combo/') or (
+        label.startswith('growth/') and float(label.rsplit('/', 1)[1]) > 1)

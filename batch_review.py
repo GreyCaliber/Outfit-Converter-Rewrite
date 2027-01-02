@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 from html import escape
 import json
+from geometry import stress_pose
 from pathlib import Path
 from assets import ROOT, fixture, pose_defaults, project, source_identity, weights
 from cassandra import pack
@@ -13,7 +14,7 @@ def peaks(path):
     """One pass over the saved views. Keep stress peaks separate."""
     highest = [(0.,'',''),(0.,'','')]
     for pose,views in json.loads(path.read_text()).items():
-        stress = int(pose.startswith('growth/') and float(pose.rsplit('/',1)[1])>1)
+        stress = int(stress_pose(pose))
         for angle,versions in views.items():
             parts = list(versions['fit'].values())
             area = sum(p['area'] for p in parts)
@@ -25,7 +26,7 @@ def peaks(path):
 
 
 def worst_case(path):
-    return max(peaks(path))[:2]
+    return peaks(path)[0][:2]
 
 
 def inspection(item):
@@ -174,7 +175,7 @@ p{max-width:84ch}input{padding:9px;width:24em;border:1px solid #bccfda;border-ra
 <p>Strap visibility compares the center section before and after the strap pass across full-gain presets. Higher is better. These front views check skin occlusion at any depth. Open a project for the saved comparison when available.</p>
 <p>Review flags come first, then higher single-view scores. Inspect preset averages above 1% and growth averages or individual views above 5%. A change in one view is measured in percentage points (pp).</p>
 <p>Growth labels use fractions of 100%. Preset labels list the profile index starting at zero, actor weight and gain. For growth checks, use PlusOnBaphomet at full weight and gain in BodySlide. The offline previews cover preset blends only.</p>
-<p>Geometry details are advisory. Peaks show edge excess beyond the allowance and seam gap increases in mesh units, or counts of newly folded and stretched triangles for a single piece and pose. Stress covers growth above 100%. Check exposure before deciding whether to change a fit.</p>
+<p>Geometry details are advisory. Peaks show edge excess beyond the allowance and seam gap increases in mesh units, or counts of newly folded and stretched triangles for a single piece and pose. Stress covers growth above 100% and combination checks. Check exposure before deciding whether to change a fit.</p>
 <p>Deep occlusion deltas (skin more than 2 mesh units in front of garment) are reporting-only and never trigger corrections or review queue entries.</p>
 <input aria-label="Filter projects" placeholder="Filter projects or flags" oninput="for(const r of document.querySelectorAll('tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())">
 <table><thead><tr><th>Project</th><th>Presets (%)</th><th>Loss (%)</th><th>Growth (%)</th><th>Review</th></tr></thead><tbody>"""

@@ -8,11 +8,36 @@ import unittest
 import numpy as np
 
 from assets import Mesh
-from batch_review import brief
+from batch_review import brief, triage, worst_case
+from shared_fit import flags
 from local_fit import sag, tips, upper_bands
 
 
 class LocalTests(unittest.TestCase):
+    def test_stress_is_reported_without_masking_ordinary_regressions(self):
+        def view(n):
+            def parts(x):
+                return {'cloth':dict(area=100,near=x,visible=100-x)}
+            return {'front':dict(transfer=parts(0),fit=parts(n))}
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory)/'review.json'
+            raw = {'growth_combo/both/0.6':view(30),'growth/test/1.5':view(20),
+                   'preset_mid/plus/0.5/1':view(1)}
+            path.write_text(json.dumps(raw))
+            item = dict(visible=[],fit={},review={'preset':[0]*4,'growth':[0]*4,
+                                                 'stress':[0,100,25,75]})
+            item['flags'] = flags(item,path)
+            reasons,_,peak,extra = triage(item,path)
+            self.assertEqual(reasons,[])
+            self.assertEqual(peak,1)
+            self.assertIn('growth_combo',extra)
+            self.assertEqual(worst_case(path)[0],1)
+            raw['growth/test/1.0'] = view(8)
+            path.write_text(json.dumps(raw))
+            self.assertIn('growth/test/1.0',flags(item,path)[0])
+            self.assertEqual(worst_case(path)[0],8)
+
     def test_high_fold_is_independent_of_shape_name_and_zaps(self):
         v = np.array([[x,6.,z] for x in (-5.,-2.,0.,2.,5.) for z in (101.,101.4)])
         f = np.vstack([np.array([[0,1,2],[1,3,2]])+i for i in range(0,8,2)])

@@ -1,5 +1,6 @@
 """Advisory comparisons of serialized garments with their uncorrected transfer."""
 import json
+from geometry import stress_pose
 
 import numpy as np
 
@@ -91,7 +92,7 @@ def report(baseline,output,tests,views,path):
             continue
         details[m.name] = rows
         for label,row in rows.items():
-            stress = label.startswith('growth/') and float(label.rsplit('/',1)[1])>1
+            stress = stress_pose(label)
             group = peaks['stress' if stress else 'normal']
             for key,event in row.items():
                 value = event.get('increase',event['count'])
