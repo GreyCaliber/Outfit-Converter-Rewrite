@@ -2,7 +2,33 @@
 
 Use [Large packs](README.md#large-packs) for commands and [pilot/inputs.json](pilot/inputs.json) for the reference and presets. Convert original BodySlide sources to Devourment 3BA. Keep the sibling pipeline and DV Bench separate. Their outputs are comparison material only.
 
-## Reporting-only visibility, flags & layer order after 5a036c9 (local, uncommitted)
+## Current state · 2027-01-02
+
+Read this first. Where older sections below disagree, this one wins. Windows and in-game results here were reported from the Windows PC and by Grey.
+
+**Working rules**
+
+* Start from the latest `main` and keep the existing sections of this file. `d5fdb3f` dropped a section, probably from a stale copy, and it had to be restored. Check the diff of this file before committing.
+* Normal presets (Winter, Plus, Bustier XL) matter more than Prey. NPCs wear HXR Bustier XL, so it counts as a normal preset. Plain Bustier XL is already tested.
+* Judge by pictures as well as scores. Scores give many false positives, and a score alone also missed the patches on the back of Beggar Clothes that the first layer-order placement caused.
+* Deliver a re-conversion as a new, higher-priority MO2 patch mod holding only the changed files at the same relative paths. Never replace the existing conversion. To roll back, untick the patch and Batch Build again.
+
+**Checked in game**
+
+* Windhelm Soldier Heavy "looked mostly fine for a mobile blob" (Grey). The side of the chest looked fine, so the layer fix holds in game for this armor.
+
+**Full Guards pack**
+
+* 102 of 102 converted.
+* Outfits with more than 5% of their cloth out of layer order from some angle fell from 54 to 4. All four are physics versions of Elite Stormlord and Elite Whiterun (sides of the chest). **Their in-game check is pending.**
+* The review list fell from 82 to 13 with unchanged fits. Nine of the 13 are gloves and boots. The four gloves checked by picture looked clean.
+
+**Known behavior, not being changed**
+
+* Leg clipping while running: trousers follow the legs more closely than the skirt does. The fit and the body's bounce are not the cause. 34 of 77 layered outfits have legwear under a hanging piece, and about 25 clip visibly in a long stride at Bustier XL. Most of those also clip at the original slim shape. Reducing the growth of the hidden part of the trousers cut clipping by only about 15% at Bustier XL, so it was left alone.
+* Some armors hide the body in game, so skin measured under them cannot be seen. At least 15 of 25 sampled Guards armors do. The earlier warning about skin strips at the Windhelm Soldier waist was wrong for this reason.
+
+## Reporting-only visibility, flags & layer order after 5a036c9 (d5fdb3f)
 
 No fitting or correction pass was modified; exported NIF, OSD and OSP files stay byte-identical to `5a036c9`. No outfit-specific rules were added, and active plugins are not added to recorded input hashes (`inputs.json`).
 
@@ -11,7 +37,8 @@ No fitting or correction pass was modified; exported NIF, OSD and OSP files stay
 * **Layer-order review flags (`layer_order.cjs`, `layer_order.py`, `shared_fit.py`, `batch_review.py`)**: Added optional `bodyShown` (default `true`) to `layer_order.cjs`; when `false`, skin rasterization and the skin check are skipped (omitted/`true` stays unchanged). Added `layer_order.review_order()`. For outfits with 2+ visible pieces, `shared_fit.review()` scores transfer vs. fit on ordinary presets (`xl` 1/1 and 1/0, `winter` 0.5/1 and 1/1, `plus` 0.5/1 and 1/1) across `layer_order.VIEWS`, passing `body_shown=False` only for `'hidden'`, and saves `item['layer_review']`. `review_findings()` flags `Layer order <pose> <view> (x%)` when worst view exceeds `5%` or regresses by `> 2` pp vs. transfer.
 * **Tests updated/added**: Added `tests/test_body_visibility.py` (pure stdlib plugin reader tests covering slot 32, gloves, `femalebody` second addon, missing addon, unused path, later-plugin override, compressed records, `active_plugins()`/fallback, plus Node `layer_order.cjs` `bodyShown=false` vs omitted/`true`). Updated `tests/test_local_fit.py` line 74 (`fallback: 'seam'` for `"Unfitted piece"`, project `one` checking `overhang retained` stays in notes) and added `test_review_findings_hidden_body_regression_notes_and_layers`.
 * **Known limits**: Reads the current load order only (does not parse SkyPatcher); `unused` meshes remain listed in `brief()` and notes.
-* **Pending Windows checks (and branch note)**: This Linux container lacks `numpy` and `scipy`, so only `tests/test_body_visibility.py` (including Node `layer_order.cjs`), `node --check layer_order.cjs`, and Python syntax checks ran here. On Windows, put these changes on a branch if desired (left local and uncommitted here) and run `python -B -m unittest discover -s tests`, confirm exported NIF/OSD/OSP byte-identity to `5a036c9` across the 11 test outfits, verify the full Guards pack (expected 47 `hidden`, 32 `shown`, 23 `unused`, queue dropping from 82 to ~9 + 4 layer flags), and visually check every outfit leaving the queue with a large skin score.
+* **Windows result (later)**: 161 tests passed and the 11 outfits were identical to `5a036c9`. See Current state for the Guards pack.
+* **Original pre-check note**: This Linux container lacks `numpy` and `scipy`, so only `tests/test_body_visibility.py` (including Node `layer_order.cjs`), `node --check layer_order.cjs`, and Python syntax checks ran here. On Windows, put these changes on a branch if desired (left local and uncommitted here) and run `python -B -m unittest discover -s tests`, confirm exported NIF/OSD/OSP byte-identity to `5a036c9` across the 11 test outfits, verify the full Guards pack (expected 47 `hidden`, 32 `shown`, 23 `unused`, queue dropping from 82 to ~9 + 4 layer flags), and visually check every outfit leaving the queue with a large skin score.
 
 ## Layer-order pass moved later, after 6a334cb
 
@@ -30,9 +57,9 @@ Per-piece fitting (`fit_piece()` and exterior) clears each garment from the skin
 * **Windows scratch-copy results (reported by user)**: On 77 layered outfits (6 ordinary poses × 6 views), mean out-of-order dropped from `1.80%` (`9ace526`) to `0.35%` (transfer: `0.41%`), outfits with a view over 3% dropped from 32 to 6, and over 5% from 23 to 1 (no outfit got a worse mean). Worst views fell from 23.0%→0.8% (Windhelm Chainmail P), 22.0%→0.9% (Markarth Im), 19.6%→0.7% (Winterhold Light), and 15.3%→2.6% (Windhelm Soldier Heavy). Across the 11 full conversions, mean ordinary near-occlusion fell from `1.2136%` to `1.0175%` (Whitrun `4.914%`→`3.287%`, Dawnstar 1 `6.192%`→`5.670%`, Beggar `0.2757%`→`0.2810%`, other 8 within `0.007` pp). Prey attempts stayed unchanged on 10 of 11; Whitrun picked a different attempt (front visibility `96.6%`→`97.9%` at 100%, `98.9%`→`96.7%` at 150%). All 151 existing + 5 new tests passed with the patched module.
 * **Known limits**: Runtime increased (Windhelm Chainmail 32s→73s; parallel average 16s→32s across mismatched worker counts). Pre-existing skin gaps (e.g., Dawnstar 1a chest sides) are unchanged. Bretonic Trimmed still has a 5.4% view with small hip skin patches at Plus 100%; Elite Solitude still has a 5.0% side view; Windhelm Soldier Heavy shows up to +1.2 pp skin from behind at Winter 50%.
 * **Tests added (`tests/test_layer_order.py`)**: 5 tests covering outer-layer following, unchanged ordered layers (guards scoring step), fixed pieces, preserved growth records/inputs, and single-piece short-circuit.
-* **Pending Windows acceptance**: This Linux container lacks `numpy` and `scipy`, so only Python syntax checks and standalone Node `layer_order.cjs` verification ran here. Run `python -B -m unittest discover -s tests`, the 11-outfit conversion, the 77-outfit layered sample, and visual checks on Windows (Windhelm Chainmail, Markarth, Winterhold from behind; Windhelm Soldier, Dawnstar 1a from the side; Beggar from behind at Winter 50%).
+* **Windows acceptance (done at `6a334cb`)**: 156/156 tests and 11/11 conversions passed, but pictures showed dark patches on the back of Beggar Clothes, fixed by the later move above. The original note follows. This Linux container lacks `numpy` and `scipy`, so only Python syntax checks and standalone Node `layer_order.cjs` verification ran here. Run `python -B -m unittest discover -s tests`, the 11-outfit conversion, the 77-outfit layered sample, and visual checks on Windows (Windhelm Chainmail, Markarth, Winterhold from behind; Windhelm Soldier, Dawnstar 1a from the side; Beggar from behind at Winter 50%).
 
-## Exterior coverage scoring after 8d60cd2 (local, uncommitted)
+## Exterior coverage scoring after 8d60cd2 (9ace526)
 
 `shared_fit.fit()` previously kept whatever `dual_guard()` allowed from `propose()` without scoring coverage, while `propose()` solved only at 0% and 100% actor weight. On Beggar Clothes, removing extreme growth poses from the ordinary guard raised the exterior strength from 0.158 to 0.780, opening a gap beside the rope belt and sinking a cloth strip at Winter 50% from behind.
 
@@ -40,7 +67,7 @@ Per-piece fitting (`fit_piece()` and exterior) clears each garment from the skin
 * **Windows scratch-copy results (reported by user)**: On 120 random outfits with exterior edits, outfits with a piece averaging over 0.05 pp worse than no edit fell from 41 (`8d60cd2`) to 0, and outfits with a view over 1 pp worse fell from 45 to 13. Across the 11 full conversions (25 poses × 9 views), mean ordinary near-occlusion fell from 1.2246% to 1.2136% (Beggar 0.3776% → 0.2757%; Dawnstar 6.1915% → 6.1918%; Whitrun 4.9147% → 4.9143%; Fine Clothes 0.1269% → 0.1347%; Elven 0.2780% → 0.2512%). Prey attempt names (`forward_bias/0.8`, `taper_std/1.0`) and 100/150 front visibility stayed within 0.03 pp. All 146 existing tests passed with the patched module.
 * **Known limits**: Scoring uses mean near-occlusion, so a single bad view can survive if others improve (four Windhelm Soldier variants gained up to +12.8 pp from below at Plus 50% while improving on average; check by picture before adding a per-view veto). `hidden` is logged only (no gate). Adds one scoring render per piece with an exterior edit; runtime under matched load is unmeasured.
 * **Tests added (`tests/test_local_fit.py`)**: Added 5 tests covering full-strength keep (same object, plus `n is m` shortcut and `growth` pose ignored), regression rejection, partial-strength overshoot, intermediate-weight-only regression, and input/growth-record preservation.
-* **Pending Windows acceptance**: This Linux container lacks `numpy` and `scipy`, so only in-memory syntax checks and a standalone Node `robe_visibility.cjs` geometry verification ran here. Rerun `python -B -m unittest discover -s tests` and the 11-outfit offline comparison on Windows, and visually inspect Beggar (Winter 50%, behind) and Windhelm Soldier (Plus 50%, below).
+* **Windows acceptance (passed at `9ace526`)**: 151/151 tests and 11/11 outfits, with Beggar fixed. The original note follows. This Linux container lacks `numpy` and `scipy`, so only in-memory syntax checks and a standalone Node `robe_visibility.cjs` geometry verification ran here. Rerun `python -B -m unittest discover -s tests` and the 11-outfit offline comparison on Windows, and visually inspect Beggar (Winter 50%, behind) and Windhelm Soldier (Plus 50%, below).
 
 ## Ordinary fit priority after 5ba28b5
 
@@ -48,7 +75,7 @@ The [11-outfit offline comparison](reports/review_normal_refine/REVIEW.md) uses 
 
 Use the full matrix for the initial mixed fit, bridge, panel and dedicated Prey corrections. Relaxing the initial fit in the rejected review_normal_priority run lost Elven's Prey correction. Ordinary refinements exclude growth_combo and single growth above 100%. These remain measured separately as stress. Elven retained forward_bias/0.8 and both guards retained taper_std/1.0. All 146 tests passed. No MO2 deployment.
 
-## Stabilization pass (local, uncommitted — post-Codex review of c8e410a)
+## Stabilization pass (post-Codex review of c8e410a)
 
 Targeted stabilization fixing three demonstrated defects without adding new correction systems, fallback stages, drivers, or outfit-specific rules.
 
@@ -60,7 +87,7 @@ Targeted stabilization fixing three demonstrated defects without adding new corr
 * **Tests executed here**: `python3 -B -m py_compile` on all modified Python files (results reported in turn summary). `python -B -m unittest discover -s tests` (including 8 new regression tests in `tests/test_safeguards.py`) and the 11-outfit Windows offline regressions were **not** executed in this container.
 * **Performance & complexity**: Overall complexity slightly decreased/stayed flat (shared `field_fingerprint`, removed `prey_fit._fingerprint`, simplified `underbust.measure()` mask). Expected runtime impact is negligible (microsecond `blake2b` digests over already-computed deltas; slightly fewer false `duplicate_skipped` misses only when equal-norm distinct directions exist).
 
-## Safeguards, expanded validation, filtering & fallbacks (local, uncommitted — post-Codex review of c8a864f)
+## Safeguards, expanded validation, filtering & fallbacks (post-Codex review of c8a864f)
 
 * **Shared edge budget & dual-baseline guard (`geometry.py`, `panels.py`, `shared_fit.py`)**: Extracted `geometry.edge_budget()` and `geometry.seam_pairs()` as the single source of truth shared by `panels.limit_edges()` and `shared_fit.guard()`. `limit_edges()` no longer mutates input `n`/`n.morphs`, accepts cached `pairs`/`rest`, configurable `rounds`/`smooth_steps`, and precomputes per-pose limits outside the round loop. `guard()` now compares individual seam pairs element-wise (preventing a newly opened seam from hiding behind a larger pre-existing seam), distinguishes pre-existing over-budget edges/seams (allows preserving or reducing violations; blocks worsening), accepts cached topology from `fit()`, and records `limiting_pose`, `limiting_edge`, `limiting_seam`, `preexisting_over_budget`, `over_budget_reduced`, and `over_budget_preserved`.
 * **Prey transfer-based local tapering & Elven recovery candidates (`prey_fit.py`)**: Added `originals=` and `fixed_names=` kwargs. Applies transfer-based `limit_edges()` aligned with `dual_guard` for **both mild and severe** candidates (removing the duplicate severe-only `limit_edges(m, m, ...)` call). Added cached per-piece topology/expansions, non-mutating clones, zero-delta/duplicate candidate skipping, a distinct bounded fallback schedule (`taper_std/1.0`, `taper_tight/1.0` with `smooth_steps=1`, `redistribute/1.0` keeping constrained edges pinned, `taper_std/0.7`, `forward_bias/0.8`, `taper_tight/0.5`, plus one `per_layer_best` mixed attempt evaluated on the full visible stack), and detailed `attempts_tried`/limiting geometry diagnostics.
