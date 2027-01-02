@@ -8,6 +8,7 @@ from scipy.spatial import cKDTree
 from exterior import hits, solve
 from geometry import edges
 from imperial import dense, encode, seams
+from panels import limit_edges
 
 
 def samples(axis,step):
@@ -67,17 +68,19 @@ def lift(p,faces,outer,under,axis,A,limit=None):
     return amount
 
 
-def rear_crossings(stack, pose, angles=(-55,-30,0,30,55), step=.75, *, band=None):
+def rear_crossings(stack, pose, angles=(-55,-30,0,30,55), step=.75, *, band=None, body=None):
     """Count exposed reversals in an explicitly ordered inner-to-outer stack.
 
     A ray counts only if the inner piece is frontmost and the intended
     cover is within six units. Transparent triangles are treated as solid.
+    When body is supplied, reversals hidden behind the posed body are masked.
     Compare with the same stack at rest to identify intentional overlaps.
     """
     low,high = band if band is not None else (39,87)
     x,z = np.mgrid[-52:52:step,low:high:step]
     grid = np.c_[x.ravel(),np.zeros(x.size),z.ravel()]
     posed = [(m.pose(pose),m.faces[m.active]) for m in stack]
+    body_posed = (body.pose(pose),body.faces[body.active]) if body is not None and body.active.any() else None
     result = {}
     for angle in angles:
         t = np.deg2rad(angle)
@@ -89,6 +92,9 @@ def rear_crossings(stack, pose, angles=(-55,-30,0,30,55), step=.75, *, band=None
             # At glancing angles the front of the waistband also projects
             # into the frame. Keep only hits behind the body's centre.
             front[-grid[:,0]*s-front*c>=0] = np.nan
+        if body_posed is not None:
+            skin = surface(body_posed[0]@rotation,body_posed[1],grid,-2)[0]
+            front[skin>front] = np.nan
         result[angle] = [int(np.count_nonzero((a==front)&(a>b)&(a-b<6)))
                          for a,b in combinations(heights,2)]
     return result
@@ -230,7 +236,7 @@ def close_lining_order(parts,heights):
     return []
 
 
-def refine_lining(inner, original, outer, winter, plus, tests, average, guard):
+def refine_lining(inner, original, outer, winter, plus, tests, average, guard, *, xl=None, body=None):
     """Keep a covered inner band tucked without shrinking the band itself."""
     if not narrow_lining(inner,original):
         return outer,None
@@ -240,7 +246,8 @@ def refine_lining(inner, original, outer, winter, plus, tests, average, guard):
     key = 'AppleCheeks'
     changes = outer.morphs.copy()
     changes[key] = encode(dense(outer,key)+.44*delta)
-    moved,detail = check_lining(inner,original,outer,changes,winter,plus,tests,guard)
+    moved,detail = check_lining(inner,original,outer,changes,winter,plus,tests,guard,
+                                average=average,body=body)
     if not detail or 'SSBBW3 body' not in moved.morphs:
         return moved,detail
     if sum(pair[1] for pair in detail['scores'].values())<50:
@@ -251,20 +258,22 @@ def refine_lining(inner, original, outer, winter, plus, tests, average, guard):
     changes = moved.morphs.copy()
     for key,scale in [('AppleCheeks',.31),('SSBBW3 body',1.05)]:
         changes[key] = encode(dense(moved,key)+scale*delta)
-    result,extra = check_lining(inner,original,moved,changes,winter,plus,tests,guard)
+    result,extra = check_lining(inner,original,moved,changes,winter,plus,tests,guard,
+                                average=average,body=body)
     if not extra:
         return moved,detail
     detail['edge_scores'] = extra['scores']
     for label,(_,after) in extra['scores'].items():
         detail['scores'][label][1] = after
     detail.update(guard=extra['guard'],peak_motion=extra['peak_motion'])
-    xl = dict(tests).get('preset/0/1/1')
+    if xl is None:
+        xl = dict(tests).get('preset/0/1/1')
     if xl is not None:
         result,waist = refine_waistband(inner,original,result,xl,winter,plus,tests,average,guard)
         if waist:
             detail['waistband'] = waist['band']
             for label,pose in [('winter',winter),('plus',plus)]:
-                counts = rear_crossings([inner,result],pose)
+                counts = rear_crossings([inner,result],pose,body=body)
                 detail['scores'][label][1] = int(np.sum(list(counts.values())))
             detail.update(guard=waist['guard'],peak_motion=waist['peak_motion'])
     return result,detail
@@ -293,30 +302,58 @@ def waist_step(inner,original,outer,poses,tests,average,guard,residual):
     before = samples(outer,xl)
     if not residual and before.sum()<20:
         return outer,None
-    delta = lining_edges(inner,outer,poses.values() if residual else [xl],average)
+    base_delta = lining_edges(inner,outer,poses.values() if residual else [xl],average)
     x,_,z = outer.vertices.T
-    delta *= (np.clip((abs(x)-5)/3,0,1)*np.clip((z-69)/4,0,1))[:,None]
-    changes = outer.morphs.copy()
-    changes['AppleCheeks'] = encode(dense(outer,'AppleCheeks')+(.45 if residual else .35)*delta)
-    moved,info = check_lining(inner,original,outer,changes,winter,plus,tests,guard,
-                             require_gain=False)
-    if not info:
-        return outer,None
-    info['band'] = {}
-    for label,pose in poses.items():
-        old = before if label=='xl' else samples(outer,pose)
-        new = samples(moved,pose)
-        if np.any(new>old+2) or new.sum()>old.sum() or (label=='xl' and new.sum()>.4*old.sum()):
-            return outer,None
-        info['band'][label] = [int(old.sum()),int(new.sum())]
-    return moved,info
+    base_delta *= (np.clip((abs(x)-5)/3,0,1)*np.clip((z-69)/4,0,1))[:,None]
+    # Alternative direction keeps more lateral hip outward bias when glancing angles regress.
+    alt_delta = base_delta.copy()
+    alt_delta[:,1] *= .75
+    alt_delta[:,0] *= 1.15
+    base_scale = .45 if residual else .35
+    attempts = [(f'primary/{s}',base_delta,base_scale*s) for s in (1.,.7,.5,.3)]
+    attempts.append(('lateral/0.6',alt_delta,base_scale*.6))
+    for label,delta,scale in attempts:
+        changes = outer.morphs.copy()
+        changes['AppleCheeks'] = encode(dense(outer,'AppleCheeks')+scale*delta)
+        moved,info = check_lining(inner,original,outer,changes,winter,plus,tests,guard,
+                                  require_gain=False,average=average)
+        if not info:
+            continue
+        band = {}
+        ok = True
+        for name,pose in poses.items():
+            old = before if name=='xl' else samples(outer,pose)
+            new = samples(moved,pose)
+            if np.any(new>old+2) or new.sum()>old.sum() or (name=='xl' and new.sum()>.4*old.sum()):
+                ok = False
+                break
+            band[name] = [int(old.sum()),int(new.sum())]
+        if ok:
+            info['band'] = band
+            info['attempt'] = label
+            return moved,info
+    return outer,None
 
 
-def check_lining(inner,original,outer,changes,winter,plus,tests,guard,*,require_gain=True):
-    """Guard cumulative movement against the original and compare to the last accepted fit."""
+def check_lining(inner,original,outer,changes,winter,plus,tests,guard,*,
+                 require_gain=True,average=None,body=None):
+    """Guard cumulative movement against the original and compare to the last accepted fit.
+
+    Attempts local edge tapering via limit_edges() and reduced strengths when
+    the primary edit exceeds edge budgets, rather than discarding safe partial wins.
+    """
     trial = replace(original,morphs=changes)
     moved,info = guard(original,trial,tests)
-    if info['fallback'] or info['regular']['strength']<1.:
+    tapered = False
+    if (info['fallback'] or info['regular']['strength']<1.) and average is not None:
+        limited = limit_edges(original,outer,replace(outer,morphs=changes.copy()),
+                              tests,average(outer.vertices,edges(outer.faces[outer.active])),
+                              seams(outer.vertices))
+        if limited is not outer:
+            taper_moved,taper_info = guard(original,limited,tests)
+            if not taper_info['fallback']:
+                moved,info,tapered = taper_moved,taper_info,True
+    if info['fallback'] or info['regular']['strength']<.3:
         return outer,None
     peak = 0.
     for _,pose in tests:
@@ -327,7 +364,7 @@ def check_lining(inner,original,outer,changes,winter,plus,tests,guard,*,require_
     for label,pose in [('winter',winter),('plus',plus)]:
         # The standard grid can miss a strip narrower than a single sample.
         step = .75 if require_gain else .35
-        old,new = [np.array(list(rear_crossings([inner,m],pose,step=step).values()))
+        old,new = [np.array(list(rear_crossings([inner,m],pose,step=step,body=body).values()))
                    for m in (outer,moved)]
         if np.any(new>old+5) or new.sum()>old.sum():
             return outer,None
@@ -335,36 +372,45 @@ def check_lining(inner,original,outer,changes,winter,plus,tests,guard,*,require_
     before,after = np.sum(list(scores.values()),axis=0)
     if require_gain and (before<50 or after>.6*before):
         return outer,None
+    if tapered:
+        info = {**info,'tapered':True}
     return moved,dict(scores=scores,guard=info,peak_motion=peak)
 
 
-def fit_rear_stack(parts, winter, plus, tests, average, guard):
+def fit_rear_stack(parts, winter, plus, tests, average, guard, *,
+                   xl=None, body=None, transparent=(), diagnostics=None):
     """Resolve loss of rear coverage as one edit, including outer trim.
 
     Reject incomplete stacks, uncertain neutral order and weak improvements.
-    Alpha panels participate as solid geometry, so keep the edits bounded.
+    Alpha panels participate as solid geometry, so keep the edits bounded and
+    tag any transparent participant as alpha_unscored.
     """
+    def skip(reason):
+        if diagnostics is not None:
+            diagnostics['reason'] = reason
+        return parts,{}
+
     faces = {k:rear_faces(m) for k,m in parts.items()}
     faces = {k:f for k,f in faces.items() if len(f)}
     if not 2<=len(faces)<=6:
-        return parts,{}
+        return skip('stack size outside 2..6')
     coeff = {'AppleCheeks':.20,'SSBBW3 body':1.18}
     for k,f in faces.items():
         m = parts[k]
         if not m.active.all() or not coeff.keys()<=m.morphs.keys():
-            return parts,{}
+            return skip(f'incomplete panel or missing driver on {k}')
         if not all(np.any(dense(m,key)[f]) for key in coeff):
-            return parts,{}
+            return skip(f'zero driver motion on {k}')
     x,z = np.mgrid[-23:23:.4,42:83:.4]
     grid = np.c_[x.ravel(),np.zeros(x.size),z.ravel()]
     heights = {k:surface(parts[k].vertices,f,grid,-2)[0] for k,f in faces.items()}
     names = rear_order(heights)
     if not names:
         names = close_lining_order(parts,heights)
-        if names and any(any(v) for v in rear_crossings([parts[k] for k in names],{}).values()):
-            return parts,{}
+        if names and any(any(v) for v in rear_crossings([parts[k] for k in names],{},body=body).values()):
+            return skip('neutral crossing on close lining')
     if not names:
-        return parts,{}
+        return skip('ambiguous rear order')
     # Estimate how much the first covering panel has sunk behind its lining.
     x,z = np.mgrid[-50:50:.6,40:86:.6]
     grid = np.c_[x.ravel(),np.zeros(x.size),z.ravel()]
@@ -372,60 +418,85 @@ def fit_rear_stack(parts, winter, plus, tests, average, guard):
     gap = under-outer
     overlap = gap[np.isfinite(gap)]
     if len(overlap)<300 or np.mean(overlap>0)<.35:
-        return parts,{}
+        return skip('insufficient rear overlap')
     depth = float(np.clip(np.percentile(overlap,90)+.5,0,3.))
     if depth<.6:
-        return parts,{}
+        return skip('shallow rear gap')
 
     def score(group,pose):
-        views = rear_crossings([group[k] for k in names],pose)
+        views = rear_crossings([group[k] for k in names],pose,body=body)
         return np.array(list(views.values()))
 
     neutral = score(parts,{})
     before = score(parts,plus)
     if before[:,0].sum()<max(100,8*neutral[:,0].sum()):
-        return parts,{}
-    output,log = parts.copy(),{}
-    for rank,key in enumerate(names[1:]):
-        amount = depth*min(.49+.13*rank,.75)
-        shift = depth*min(.52+.30*rank,.9)
-        moved,info = rear_clearance(parts[key],plus,amount,coeff,tests,average,guard,
-                                    lift_back=shift)
-        if info['fallback'] or info['regular']['strength']<.8:
-            return parts,{}
-        # The edge guard cannot detect a whole accessory drifting away.
-        change = {k:dense(moved,k)-dense(parts[key],k) for k in coeff}
-        peak = 0.
-        for _,pose in tests:
-            motion = sum(pose.get(k,0)*d for k,d in change.items())
-            peak = max(peak,float(np.linalg.norm(motion,axis=1).max()))
-        if peak>6.:
-            return parts,{}
-        output[key] = moved
-        log[key] = dict(guard=info,radial=amount,depth=shift,peak_motion=peak)
-
-    scores = {}
-    for label,pose in [('plus',plus),('winter',winter)]:
-        old = before if label=='plus' else score(parts,pose)
-        new = score(output,pose)
-        if (new.sum()>old.sum()+5 or np.any(new.sum(1)>old.sum(1)+10)
-                or np.any(new.sum(0)>old.sum(0)+10)):
-            return parts,{}
-        if label=='plus' and (new.sum()>.55*old.sum() or new[:,0].sum()>.35*old[:,0].sum()):
-            return parts,{}
-        scores[label] = dict(before=old.sum(0).tolist(),after=new.sum(0).tolist())
-    # A final local edit is safe to score independently only when there
-    # is no third layer that it could displace or uncover.
-    if len(names)==2:
-        inner,key = names
-        output[key],detail = refine_lining(parts[inner],parts[key],output[key],
-                                           winter,plus,tests,average,guard)
-        if detail:
-            log[key].update(lining=detail,guard=detail['guard'],peak_motion=detail['peak_motion'])
-            for label,(_,after) in detail['scores'].items():
-                scores[label]['after'] = [after]
-    log[names[1]].update(stack=names,scores=scores)
-    return output,log
+        return skip('insufficient plus crossing gain')
+    alpha_flag = any(k in transparent for k in names)
+    last_reason = 'regression'
+    for scale in (1.,.7,.5):
+        output,log = parts.copy(),{}
+        failed = False
+        for rank,key in enumerate(names[1:]):
+            amount = scale*depth*min(.49+.13*rank,.75)
+            shift = scale*depth*min(.52+.30*rank,.9)
+            moved,info = rear_clearance(parts[key],plus,amount,coeff,tests,average,guard,
+                                        lift_back=shift)
+            if info['fallback'] or info['regular']['strength']<.8:
+                last_reason = info['fallback'] or f'limited strength on {key}'
+                failed = True
+                break
+            # The edge guard cannot detect a whole accessory drifting away.
+            change = {k:dense(moved,k)-dense(parts[key],k) for k in coeff}
+            peak = 0.
+            for _,pose in tests:
+                motion = sum(pose.get(k,0)*d for k,d in change.items())
+                peak = max(peak,float(np.linalg.norm(motion,axis=1).max()))
+            if peak>6.:
+                last_reason = f'peak motion {peak:.2f} on {key}'
+                failed = True
+                break
+            output[key] = moved
+            log[key] = dict(guard=info,radial=amount,depth=shift,peak_motion=peak)
+        if failed:
+            continue
+        scores = {}
+        ok = True
+        for label,pose in [('plus',plus),('winter',winter)]:
+            old = before if label=='plus' else score(parts,pose)
+            new = score(output,pose)
+            if (new.sum()>old.sum()+5 or np.any(new.sum(1)>old.sum(1)+10)
+                    or np.any(new.sum(0)>old.sum(0)+10)):
+                last_reason = f'{label} angle regression'
+                ok = False
+                break
+            if label=='plus' and (new.sum()>.55*old.sum() or new[:,0].sum()>.35*old[:,0].sum()):
+                last_reason = 'insufficient plus reduction'
+                ok = False
+                break
+            scores[label] = dict(before=old.sum(0).tolist(),after=new.sum(0).tolist())
+        if not ok:
+            continue
+        # Score local lining cleanup independently when there is no third layer
+        # overlapping the inner band's height range.
+        inner,key = names[0],names[1]
+        upper_clear = len(names)==2 or all(
+            parts[extra].vertices[:,2].min()>parts[inner].vertices[:,2].max() or
+            parts[extra].vertices[:,2].max()<parts[inner].vertices[:,2].min()
+            for extra in names[2:])
+        if upper_clear:
+            output[key],detail = refine_lining(parts[inner],parts[key],output[key],
+                                               winter,plus,tests,average,guard,
+                                               xl=xl,body=body)
+            if detail:
+                log[key].update(lining=detail,guard=detail['guard'],peak_motion=detail['peak_motion'])
+                for label,(_,after) in detail['scores'].items():
+                    scores[label]['after'] = [after]
+        meta = dict(stack=names,scores=scores,attempt=f'scale/{scale}')
+        if alpha_flag:
+            meta['alpha_unscored'] = True
+        log[names[1]].update(meta)
+        return output,log
+    return skip(last_reason)
 
 
 def cover_rear(parts,poses,drivers,tests,average,guard,transparent):

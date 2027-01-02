@@ -51,28 +51,33 @@
   },
   "cases": [
     {
+      "role": "xl",
       "priority": "primary",
       "profile": "bustier.json",
       "mode": "add_winterweight",
       "delta": "wgxxl_1_1.json"
     },
     {
+      "role": "baphomet_xl",
       "priority": "primary",
       "profile": "baphomet.json",
       "mode": "add_winterweight",
       "delta": "wgxxl_1_1.json"
     },
     {
+      "role": "winter",
       "priority": "stress",
       "profile": "bustier.json",
       "mode": "interpolate_base_to_full"
     },
     {
+      "role": "plus",
       "priority": "stress",
       "profile": "baphomet.json",
       "mode": "interpolate_base_to_full"
     },
     {
+      "role": "experimental_plus",
       "priority": "experimental",
       "profile": "baphomet.json",
       "mode": "add_winterweight",

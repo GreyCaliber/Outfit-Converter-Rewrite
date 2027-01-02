@@ -39,7 +39,13 @@ def hits(tri,points,axis):
     best = np.full(len(q),np.inf)
     np.minimum.at(best,i,depth)
     keep = depth==best[i]
-    return f[keep],i[keep],depth[keep]
+    # Rays hitting a shared triangle edge or vertex tie in depth. Keep one
+    # winning hit per query ray so contact counts and pushes are not inflated.
+    f,i,depth = f[keep],i[keep],depth[keep]
+    if len(i):
+        _,first = np.unique(i,return_index=True)
+        return f[first],i[first],depth[first]
+    return f,i,depth
 
 
 def zones(v):

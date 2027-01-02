@@ -25,6 +25,26 @@ def source_identity(entry):
     return {k:v for k,v in entry.items() if k not in ('calf_fit','accessory_fit','tunic_fit')}
 
 
+def preset_case(cfg, role):
+    """Resolve a configured preset case by role, falling back to profile/mode matching."""
+    cases = cfg.get('cases', [])
+    for case in cases:
+        if case.get('role') == role:
+            return case
+    fallbacks = {
+        'xl': ('bustier.json', 'add_winterweight'),
+        'baphomet_xl': ('baphomet.json', 'add_winterweight'),
+        'winter': ('bustier.json', 'interpolate_base_to_full'),
+        'plus': ('baphomet.json', 'interpolate_base_to_full'),
+    }
+    target = fallbacks.get(role)
+    if target:
+        for case in cases:
+            if (case.get('profile'), case.get('mode')) == target:
+                return case
+    return None
+
+
 def blend(a, b, fraction):
     return {k: a.get(k, 0) * (1 - fraction) + b.get(k, 0) * fraction
             for k in sorted(a.keys() | b.keys())}

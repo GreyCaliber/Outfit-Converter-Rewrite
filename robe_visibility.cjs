@@ -50,7 +50,7 @@ function armor(skin,parts,a,b){
   const c=Math.cos(a),s=Math.sin(a),cp=Math.cos(b),sp=Math.sin(b)
   for(const [i,p] of pieces.entries()){
     const z=raster(parts[p.name],p.faces,a,b,!p.double)
-    scores[p.name]={visible:0,near:0,area:0}
+    scores[p.name]={visible:0,near:0,deep:0,area:0}
     if(job.belly)Object.assign(scores[p.name],{covered:0,blocked:0})
     for(let j=0;j<z.length;j++)if(z[j]>top[j]){top[j]=z[j];owner[j]=i}
   }
@@ -59,6 +59,7 @@ function armor(skin,parts,a,b){
     score.area++
     if(gap<0)score.visible++
     else if(gap<=2)score.near++
+    else score.deep++
     if(job.belly && Number.isFinite(skin[j])){
       // Invert the orthographic projection at the skin hit. Ignore remote
       // back panels visible through an intentional opening.
@@ -87,14 +88,15 @@ for(const [pose,frame] of Object.entries(job.frames)){
         continue
       }
       const shell=raster(coords,robe,a,b)
-      let visible=0,area=0,near=0
+      let visible=0,area=0,near=0,deep=0
       for(let j=0;j<shell.length;j++)if(Number.isFinite(shell[j])){
         area++
         const gap=skin[j]-shell[j]
         if(gap<0)visible++
         else if(gap<=2)near++
+        else deep++
       }
-      scores[key]={visible,area,near,percent:100*visible/area}
+      scores[key]={visible,area,near,deep,percent:100*visible/area}
     }
   }
 }

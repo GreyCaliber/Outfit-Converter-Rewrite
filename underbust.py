@@ -6,6 +6,7 @@ import numpy as np
 from geometry import edges
 from imperial import dense, encode, seams
 from layers import surface
+from panels import limit_edges
 
 
 def front(vertices,faces,grid):
@@ -42,7 +43,7 @@ def panel(parts):
 
 
 def measure(body,m,w,angle,step=.45):
-    """Fit only shallow breakthroughs, but score all exposed skin including gaps."""
+    """Fit only shallow breakthroughs and ignore intentional rest openings."""
     c,s = np.cos(np.deg2rad(angle)),np.sin(np.deg2rad(angle))
     rotation = np.array([[1,0,0],[0,c,s],[0,-s,c]])
     x,z = np.mgrid[-8:8:step,51:115:step]
@@ -54,33 +55,59 @@ def measure(body,m,w,angle,step=.45):
     grid,skin = grid[good],skin[good]
     if not len(grid):
         return m.faces[:0],skin,0,lambda n:0
+    # Pixels already uncovered at rest represent intentional necklines or cutouts.
+    covered_rest = ~np.isnan(front(m.vertices@rotation,m.faces,grid))
     cover,index = surface(m.pose(w)@rotation,m.faces,grid,2)
     gap = skin-cover
-    exposed = (gap>0)|np.isnan(cover)
+    exposed = (gap>0)|(np.isnan(cover)&covered_rest)
     contact = (gap>0)&(gap<8)
     faces = m.faces[index[contact]]
     centers = m.vertices[faces].mean(1)
     local = (centers[:,1]>4)&(centers[:,2]>78)&(centers[:,2]<95)
     def score(n):
         h = front(n.pose(w)@rotation,n.faces,grid)
-        return int(np.count_nonzero((skin>h)|np.isnan(h)))
+        return int(np.count_nonzero((skin>h)|(np.isnan(h)&covered_rest)))
     return faces[local],gap[contact][local],int(exposed.sum()),score
 
 
-def fit_underbust(body,parts,sweep,tests,average,guard):
+def obody_audit(ratio, corner_poses):
+    """Advisory assessment of paired-slider sign inversions and amplification."""
+    if not corner_poses:
+        return {}
+    gains = {}
+    inversions = []
+    amplifications = []
+    for label,w in corner_poses:
+        gain = float(w.get('Breasts',0)-ratio*w.get('BreastGravity2',0))
+        gains[label] = round(gain,4)
+        if gain<0:
+            inversions.append(label)
+        elif gain>2.2:
+            amplifications.append(label)
+    return dict(gains=gains,sign_inversions=inversions,amplifications=amplifications,
+                advisory=True)
+
+
+def fit_underbust(body,parts,sweep,tests,average,guard,*,
+                  originals=None,obody_corners=None,transparent=(),diagnostics=None):
     """Keep the neutral neckline, hem and rear fixed while supporting the front."""
+    def skip(reason):
+        if diagnostics is not None:
+            diagnostics['reason'] = reason
+        return parts,{}
+
     m = panel(parts)
     if m is None or not sweep:
-        return parts,{}
+        return skip('no single eligible underbust panel')
     # Growth checks use full Plus as their base. Project the regular edit
     # onto a pair of sliders whose net displacement there is zero.
     base = sweep[-1]
     gravity = base.get('BreastGravity2',0)
     if gravity<=0:
-        return parts,{}
+        return skip('base BreastGravity2 nonpositive')
     ratio = base.get('Breasts',0)/gravity
     if not 0<ratio<=1.5:
-        return parts,{}
+        return skip(f'gravity ratio {ratio:.3f} outside (0, 1.5]')
     amount = np.zeros(len(m.vertices))
     views = []
     hits = 0
@@ -88,12 +115,13 @@ def fit_underbust(body,parts,sweep,tests,average,guard):
         gain = w.get('Breasts',0)-ratio*w.get('BreastGravity2',0)
         faces,gap,count,score = measure(body,m,w,27)
         views.append((count,score))
-        if gain<.05:
+        # Avoid amplifying tiny breakthroughs when gain sits near zero.
+        if gain<.1:
             continue
         hits += len(faces)
         np.maximum.at(amount,faces,np.minimum(1.35,(gap+.35)/gain)[:,None])
     if hits<60:
-        return parts,{}
+        return skip(f'insufficient contacts ({hits})')
     A = average(m.vertices,edges(m.faces))
     for _ in range(3):
         amount = np.maximum(amount,A@amount)
@@ -113,30 +141,67 @@ def fit_underbust(body,parts,sweep,tests,average,guard):
     amount[np.isin(weld,unique[counts==1])] = 0.
     for group in groups:
         amount[group] = amount[group].mean()
-    # Follow the underside of the bust. Forward motion alone can expose
-    # the stomach as the fabric rotates on high-gain presets.
-    delta = amount[:,None]*np.array([0.,.4,-.85])
-    changes = m.morphs.copy()
-    for key,scale in [('Breasts',1.),('BreastGravity2',-ratio)]:
-        changes[key] = encode(dense(m,key)+scale*delta)
-    trial = replace(m,morphs=changes)
-    moved,info = guard(m,trial,tests+[(f'underbust/{i}',w) for i,w in enumerate(sweep)])
-    if info['fallback'] or info['regular']['strength']<.8:
-        return parts,{}
-    if np.max(np.abs(moved.pose(base)-m.pose(base)))>1e-4:
-        return parts,{}
-    scores = [[count,score(moved)] for count,score in views]
-    reduction = sum(a-b for a,b in scores)
-    if reduction<.2*hits or any(b>a+4 for a,b in scores):
-        return parts,{}
-    checks = {}
-    for angle in (0,43):
-        rows = []
-        for w in sweep:
-            _,_,before,score = measure(body,m,w,angle,.55)
-            rows.append([before,score(moved)])
-        if sum(a-b for a,b in rows)<0 or any(b>a+5 for a,b in rows):
-            return parts,{}
-        checks[str(angle)] = rows
-    return {**parts,m.name:moved},{m.name:dict(guard=info,scores=scores,contacts=hits,
-                                               checks=checks,gravity_ratio=ratio)}
+
+    all_tests = tests+[(f'underbust/{i}',w) for i,w in enumerate(sweep)]
+    orig = originals.get(m.name,m) if originals else m
+    # Bounded fallback schedule: primary direction at full/reduced strengths,
+    # then slightly more forward and slightly more downward support vectors.
+    candidates = [
+        ('primary/1.0',np.array([0.,.4,-.85]),1.,True),
+        ('primary/0.7',np.array([0.,.4,-.85]),.7,False),
+        ('primary/0.5',np.array([0.,.4,-.85]),.5,False),
+        ('primary/0.3',np.array([0.,.4,-.85]),.3,False),
+        ('forward/0.8',np.array([0.,.6,-.80]),.8,False),
+        ('downward/0.8',np.array([0.,.2,-.95]),.8,False),
+    ]
+    audit = obody_audit(ratio,obody_corners)
+    last_reason = 'no candidate passed'
+    for label,direction,scale,try_taper in candidates:
+        delta = (amount*scale)[:,None]*direction
+        changes = m.morphs.copy()
+        for key,factor in [('Breasts',1.),('BreastGravity2',-ratio)]:
+            changes[key] = encode(dense(m,key)+factor*delta)
+        trial = replace(m,morphs=changes)
+        moved,info = guard(m,trial,all_tests)
+        tapered = False
+        if (info['fallback'] or info['regular']['strength']<.8) and try_taper:
+            limited = limit_edges(orig,m,replace(m,morphs=changes.copy()),all_tests,A,groups)
+            if limited is not m:
+                t_moved,t_info = guard(m,limited,all_tests)
+                if not t_info['fallback'] and t_info['regular']['strength']>=.5:
+                    moved,info,tapered = t_moved,t_info,True
+        min_strength = .8 if label=='primary/1.0' and not tapered else .3
+        if info['fallback'] or info['regular']['strength']<min_strength:
+            last_reason = info['fallback'] or f"strength {info['regular']['strength']:.2f}"
+            continue
+        if np.max(np.abs(moved.pose(base)-m.pose(base)))>1e-4:
+            last_reason = 'base cancellation drift'
+            continue
+        scores = [[count,score(moved)] for count,score in views]
+        reduction = sum(a-b for a,b in scores)
+        required = .2*hits if label=='primary/1.0' else max(15.,.1*hits)
+        if reduction<required or any(b>a+4 for a,b in scores):
+            last_reason = 'primary angle regression or weak reduction'
+            continue
+        checks = {}
+        ok = True
+        for angle in (0,43):
+            rows = []
+            for w in sweep:
+                _,_,before,score = measure(body,m,w,angle,.55)
+                rows.append([before,score(moved)])
+            if sum(a-b for a,b in rows)<0 or any(b>a+5 for a,b in rows):
+                last_reason = f'holdout angle {angle} regression'
+                ok = False
+                break
+            checks[str(angle)] = rows
+        if not ok:
+            continue
+        entry = dict(guard=info,scores=scores,contacts=hits,checks=checks,
+                     gravity_ratio=ratio,attempt=label,tapered=tapered)
+        if m.name in transparent:
+            entry['alpha_unscored'] = True
+        if audit:
+            entry['obody_audit'] = audit
+        return {**parts,m.name:moved},{m.name:entry}
+    return skip(last_reason)

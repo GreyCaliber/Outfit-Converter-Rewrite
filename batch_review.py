@@ -146,6 +146,17 @@ def build(out,source=None,views=None):
                     size = f'{value:.3f}u' if key in ('edge','seam') else str(value)
                     status += '<br>'+escape(f"{group} · {key} {size} · {event['piece']} · {event['pose']}")
             status += '</details>'
+        if 'review_deep' in item and item['review_deep']:
+            deep_parts = ', '.join(f'{k} {v[2]:+.2f} pp' for k,v in sorted(item['review_deep'].items()))
+            status += '<details><summary>Deep occlusion (reporting only)</summary>'
+            status += escape(deep_parts)
+            status += '</details>'
+        if 'pass_diagnostics' in item and item['pass_diagnostics']:
+            diag_parts = '; '.join(f"{k}: {v.get('reason','')}" for k,v in sorted(item['pass_diagnostics'].items()) if v.get('reason'))
+            if diag_parts:
+                status += '<details><summary>Pass diagnostics</summary>'
+                status += escape(diag_parts)
+                status += '</details>'
         cells = ''.join(f'<td>{metrics[key][0]:.2f} → <b>{metrics[key][2]:.2f}</b></td>'
                         for key in ('preset','loss','growth'))
         row = f'<tr><td>#{i} · {link}</td>{cells}<td>{status}</td></tr>'
@@ -164,6 +175,7 @@ p{max-width:84ch}input{padding:9px;width:24em;border:1px solid #bccfda;border-ra
 <p>Review flags come first, then higher single-view scores. Inspect preset averages above 1% and growth averages or individual views above 5%. A change in one view is measured in percentage points (pp).</p>
 <p>Growth labels use fractions of 100%. Preset labels list the profile index starting at zero, actor weight and gain. For growth checks, use PlusOnBaphomet at full weight and gain in BodySlide. The offline previews cover preset blends only.</p>
 <p>Geometry details are advisory. Peaks show edge excess beyond the allowance and seam gap increases in mesh units, or counts of newly folded and stretched triangles for a single piece and pose. Stress covers growth above 100%. Check exposure before deciding whether to change a fit.</p>
+<p>Deep occlusion deltas (skin more than 2 mesh units in front of garment) are reporting-only and never trigger corrections or review queue entries.</p>
 <input aria-label="Filter projects" placeholder="Filter projects or flags" oninput="for(const r of document.querySelectorAll('tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())">
 <table><thead><tr><th>Project</th><th>Presets (%)</th><th>Loss (%)</th><th>Growth (%)</th><th>Review</th></tr></thead><tbody>"""
     html += ''.join(r for _,_,r in sorted(rows,reverse=True))
@@ -222,6 +234,10 @@ def brief(out,limit=5,select=None):
                          stress=stress,alpha='Texture transparency not scored' in item['flags']))
         if 'geometry' in item:
             rows[-1].update(geometry=item['geometry'],geometry_file=item['geometry_file'])
+        if 'review_deep' in item:
+            rows[-1]['deep_delta'] = item['review_deep']
+        if 'pass_diagnostics' in item:
+            rows[-1]['pass_diagnostics'] = item['pass_diagnostics']
     queue = sorted((r for r in rows if r['reasons']),key=lambda r:-r['peak'])
     (out/'triage.json').write_text(json.dumps(dict(errors=errors,projects=rows),indent=2))
     selected = [r['id'] for r in queue] if select is None else list(dict.fromkeys(select))

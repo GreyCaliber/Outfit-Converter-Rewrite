@@ -7,7 +7,7 @@ import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.spatial import cKDTree
 
-from assets import ROOT, weights
+from assets import ROOT, preset_case, weights
 from bridge import anchors, repair
 from cassandra import pack
 from exterior import propose
@@ -24,6 +24,8 @@ from stage3 import GIANT, PREY, SIDES
 GROWTH = (GIANT,PREY,*SIDES)
 LOCKED = {'CBPC','NeckSeam','WristSize','AnkleSize','Giant belly up','SSBBW WGBelly',*GROWTH}
 VIEWS = dict(front=(0,0),back=(180,0),side=(85,0),quarter=(-45,8),below=(32,-30))
+# Extra angles are reserved for final candidate verification in review(), keeping inner loops fast.
+REVIEW_VIEWS = {**VIEWS,'opposite':(-85,0),'rear_left':(-135,10),'rear_right':(135,10),'rear_above':(180,28)}
 
 
 def calibration(cfg,defaults):
@@ -42,9 +44,36 @@ def checks(cfg,defaults):
             yield f'preset/{i}/{a}/{g}',weights(c,a,g,defaults)
         if c['mode']=='add_winterweight' and c['priority']=='primary':
             yield f'loss/{i}',weights(c,.5,-1,defaults)
+    plus_case = preset_case(cfg,'plus') or cfg['cases'][3]
+    winter_case = preset_case(cfg,'winter')
+    plus_full = weights(plus_case,1,1,defaults)
     for key in GROWTH:
         for t in (.4,1.,1.5):
-            yield f'growth/{key}/{t}',{**weights(cfg['cases'][3],1,1,defaults),key:t}
+            yield f'growth/{key}/{t}',{**plus_full,key:t}
+    # Intermediate actor weights and targeted regression checkpoints.
+    for role,case in (('winter',winter_case),('plus',plus_case)):
+        if case is None:
+            continue
+        for a in (.25,.5,.75):
+            yield f'preset_mid/{role}/{a}/1',weights(case,a,1,defaults)
+    if plus_case is not None:
+        yield 'preset_plus_28',weights(plus_case,.28,1,defaults)
+        yield 'growth_combo/belly_plus_giant/0.6',{**plus_full,PREY:.6,GIANT:.6}
+        yield 'growth_combo/bvore_both/1.0',{**plus_full,**{k:1. for k in SIDES}}
+    if winter_case is not None:
+        yield 'preset_winter_59',weights(winter_case,.59,1,defaults)
+
+
+def synthetic_obody_checks(defaults):
+    """Advisory-only synthetic OBody slider corner cases. Never used to reject fits."""
+    base = {k:v/100 for k,v in defaults.get('big',{}).items() if v}
+    corners = [
+        ('obody_corner/high_grav_low_bust',{'Breasts':0.,'BreastGravity2':2.}),
+        ('obody_corner/neg_bust_high_grav',{'Breasts':-.5,'BreastGravity2':1.5}),
+        ('obody_corner/high_bust_neg_grav',{'Breasts':2.5,'BreastGravity2':-.8}),
+        ('obody_corner/large_bust_zero_grav',{'Breasts':3.,'BreastGravity2':0.}),
+    ]
+    return [(label,{**base,**overrides}) for label,overrides in corners]
 
 
 def clamp(v,limit):
@@ -183,14 +212,20 @@ def fit_piece(m,poses,surfaces,rest_tree,body_keys):
     return result
 
 
-def guard(m,n,tests):
-    """Scale regular and growth edits separately. Edge length is convex in
-    the edit strength, so linear interpolation bounds the intermediate length.
+def guard(m,n,tests,*,baseline=None):
+    """Scale regular and growth edits separately with dual-baseline protection.
+
+    Edge length is convex in edit strength, so linear interpolation bounds
+    intermediate lengths. When ``baseline`` is supplied, caps are anchored to
+    ``min(baseline, previous)`` so successive passes cannot compound edge
+    budgets or silently undo earlier tension relief, while preserving the
+    original deformation budget required by extreme body sizes.
     """
     pairs = edges(m.faces[m.active])
     rest = lengths(m.vertices,pairs)
     split = np.array([(g[0],i) for g in seams(m.vertices) for i in g[1:]],int).reshape(-1,2)
-    posed = [(label,w,m.pose(w)) for label,w in tests]
+    ref = baseline if baseline is not None else m
+    posed = [(label,w,m.pose(w),ref.pose(w) if ref is not m else None) for label,w in tests]
     accepted = replace(m,morphs=m.morphs.copy())
     accepted.active = m.active.copy()
     info = {}
@@ -202,16 +237,33 @@ def guard(m,n,tests):
         strength = 1.
         reason = None
         trial = replace(accepted,morphs={**accepted.morphs,**changed})
-        for label,w,p in posed:
+        for label,w,p,b in posed:
             if not changed.keys() & w.keys():
                 continue
-            before = np.maximum(0,lengths(p,pairs)-2*rest)
-            cap = 2*rest+np.minimum(before+3.,before.max()*1.12+.5)
+            prev_excess = np.maximum(0,lengths(p,pairs)-2*rest)
+            if b is not None:
+                base_excess = np.maximum(0,lengths(b,pairs)-2*rest)
+                ref_excess = np.minimum(base_excess,prev_excess)
+                ref_peak = min(float(base_excess.max()),float(prev_excess.max()))
+            else:
+                ref_excess = prev_excess
+                ref_peak = float(prev_excess.max())
+            cap = 2*rest+np.minimum(ref_excess+3.,ref_peak*1.12+.5)
             end = lengths(trial.pose(w),pairs)
             over = end>cap
             if over.any():
                 start = lengths(accepted.pose(w),pairs)
-                fraction = float(np.min((cap[over]-start[over])/(end[over]-start[over])))
+                denom = end[over]-start[over]
+                # If start already exceeds the tighter dual cap, stop growth instead of dividing by <=0.
+                growing = denom>0
+                if not np.all(growing):
+                    if np.any(start[over][~growing]>cap[over][~growing]):
+                        strength,reason = 0.,label
+                        break
+                    over_idx = np.flatnonzero(over)[growing]
+                    fraction = float(np.min((cap[over_idx]-start[over_idx])/(end[over_idx]-start[over_idx])))
+                else:
+                    fraction = float(np.min((cap[over]-start[over])/denom))
                 if fraction<strength:
                     strength,reason = max(0.,fraction*.995),label
         for k in changed:
@@ -220,25 +272,48 @@ def guard(m,n,tests):
                 accepted.morphs[k] = encode(a+strength*(dense(n,k)-a))
         info[phase] = dict(strength=strength,limited_by=reason)
     peak,local = 0.,0.
-    for label,w,p in posed:
+    base_peak,base_local = 0.,0.
+    for label,w,p,b in posed:
         q = accepted.pose(w)
-        if not np.isfinite(q).all() or lengths(q,split).max(initial=0) > lengths(p,split).max(initial=0)+.0001:
+        p_seam = lengths(p,split).max(initial=0)
+        b_seam = lengths(b,split).max(initial=0) if b is not None else p_seam
+        q_seam = lengths(q,split).max(initial=0)
+        if not np.isfinite(q).all() or q_seam>p_seam+.0001 or q_seam>b_seam+.0001:
             return m,dict(fallback='seam or nonfinite at '+label)
-        before,after = [np.maximum(0,lengths(v,pairs)-2*rest) for v in (p,q)]
-        peak = max(peak,float(after.max()-before.max()))
-        local = max(local,float(np.max(after-before)))
-        if after.max()>before.max()*1.12+.5001 or np.max(after-before)>3.0001:
+        prev_excess = np.maximum(0,lengths(p,pairs)-2*rest)
+        after = np.maximum(0,lengths(q,pairs)-2*rest)
+        peak = max(peak,float(after.max()-prev_excess.max()))
+        local = max(local,float(np.max(after-prev_excess)))
+        if b is not None:
+            base_excess = np.maximum(0,lengths(b,pairs)-2*rest)
+            ref_excess = np.minimum(base_excess,prev_excess)
+            ref_peak = min(float(base_excess.max()),float(prev_excess.max()))
+            base_peak = max(base_peak,float(after.max()-base_excess.max()))
+            base_local = max(base_local,float(np.max(after-base_excess)))
+        else:
+            ref_excess = prev_excess
+            ref_peak = float(prev_excess.max())
+        if after.max()>ref_peak*1.12+.5001 or np.max(after-ref_excess)>3.0001:
             return m,dict(fallback='edge growth at '+label)
-    return accepted,dict(fallback=None,peak_increase=peak,local_increase=local,**info)
+    result = dict(fallback=None,peak_increase=peak,local_increase=local,**info)
+    if baseline is not None:
+        result['baseline_peak_increase'] = base_peak
+        result['baseline_local_increase'] = base_local
+    return accepted,result
 
 
 def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,accessories=False,
-        tunic=False):
+        tunic=False,diagnostics=None):
     body = baseline[0]
+    originals = {m.name:m for m in baseline[1:]}
+    def dual_guard(m,trial,pose_tests):
+        return guard(m,trial,pose_tests,baseline=originals.get(m.name))
+
     poses = calibration(cfg,defaults)
     surfaces = [skin_surface(body,w) for w in poses]
     rest_tree = cKDTree(body.vertices)
     tests = list(checks(cfg,defaults))
+    obody_corners = synthetic_obody_checks(defaults)
     frame = anchors(body,SIDES)
     drivers = ((set().union(*poses)-LOCKED)|set(SIDES)) & body.morphs.keys()
     posed = [tree.data for tree,_ in surfaces]
@@ -256,60 +331,67 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
             A = average(m.vertices,edges(m.faces[m.active]))
             candidate,contacts = propose(body,selected,poses,posed,drivers-set(SIDES),A)
             if contacts:
-                selected,limit = guard(selected,candidate,tests)
+                selected,limit = dual_guard(selected,candidate,tests)
                 stats['exterior'] = dict(contacts=contacts,guard=limit)
         output.append(selected)
         log[m.name] = stats
     layered,details = fit_layers(body,{m.name:m for m in output[1:] if m.name in visible
                                       and not log[m.name]['fallback']},
-                                poses,drivers-set(SIDES),tests,average,guard)
+                                poses,drivers-set(SIDES),tests,average,dual_guard)
     for name,info in details.items():
         log[name]['layers'] = info
-    layered,waist = fit_waist(body,layered,poses,drivers-set(SIDES),tests,average,guard)
+    layered,waist = fit_waist(body,layered,poses,drivers-set(SIDES),tests,average,dual_guard)
     for name,info in waist.items():
         log[name]['rear_waist'] = info
-    sweep = [weights(c,a,1,defaults) for c in cfg['cases'][:4] for a in (.25,.5,.75)]
-    layered,belts = fit_belts(body,layered,poses,drivers-set(SIDES),tests,guard,sweep)
+    xl_case = preset_case(cfg,'xl') or cfg['cases'][0]
+    winter_case = preset_case(cfg,'winter') or cfg['cases'][2]
+    plus_case = preset_case(cfg,'plus') or cfg['cases'][3]
+    primary_cases = [c for c in (xl_case,preset_case(cfg,'baphomet_xl'),winter_case,plus_case) if c is not None]
+    sweep = [weights(c,a,1,defaults) for c in primary_cases for a in (.25,.5,.75)]
+    layered,belts = fit_belts(body,layered,poses,drivers-set(SIDES),tests,dual_guard,sweep)
     for name,info in belts.items():
         log[name]['rear_belt'] = info
-    primary = [(f'preset/{i}/1/1',weights(c,1,1,defaults)) for i,c in enumerate(cfg['cases'][:4])]
+    primary = [(f'preset/{i}/1/1',weights(c,1,1,defaults)) for i,c in enumerate(primary_cases)]
     for name,m in layered.items():
         layered[name],bands = straighten(body,m,frame,drivers-set(SIDES),tests,primary)
         if bands:
             log[name]['upper_bands'] = bands
-    layered,spots = tuck(body,layered,poses,drivers-set(SIDES),tests,guard,average)
+    layered,spots = tuck(body,layered,poses,drivers-set(SIDES),tests,dual_guard,average)
     for name,info in spots.items():
         log[name]['overhang'] = info
-    layered,restored = restore_inner_bands({m.name:m for m in baseline[1:]},layered,
-                                         poses+[w for _,w in tests],transparent)
+    layered,restored = restore_inner_bands(originals,layered,poses+[w for _,w in tests],transparent)
     for name,info in restored.items():
-        log[name] = dict(fallback=None,inner_band=info)
+        # Preserve diagnostics from earlier passes instead of overwriting log[name].
+        entry = log.setdefault(name,{})
+        entry['fallback'] = None
+        entry['inner_band'] = info
     for name,m in layered.items():
         band = log[name].get('bridge')
         if band and 'skipped' not in band:
             layered,fittings = fit_fittings(m,layered,frame,poses,drivers-set(SIDES),
-                                          tests,guard,transparent)
+                                          tests,dual_guard,transparent)
             for key,info in fittings.items():
                 log[key]['fitting'] = info
-    base = weights(cfg['cases'][3],1,1,defaults)
+    base = weights(plus_case,1,1,defaults)
+    xl_pose = weights(xl_case,1,1,defaults)
+    winter = weights(winter_case,1,1,defaults)
     if tunic:
-        layered,details = cover_rear(layered,poses,drivers-set(SIDES),tests,average,guard,transparent)
+        layered,details = cover_rear(layered,poses,drivers-set(SIDES),tests,average,dual_guard,transparent)
         for name,detail in details.items():
             log[name]['outer_tunic'] = detail
-            layered[name],front = belly_front(body,layered[name],PREY,base,tests,average,guard)
+            layered[name],front = belly_front(body,layered[name],PREY,base,tests,average,dual_guard)
             if front:
                 log[name]['belly_front'] = front
     if calves:
         for name,m in layered.items():
             layered[name],detail = fit_calves(body,m,poses,drivers-set(SIDES),tests,VIEWS,
-                                            name in double,average,guard)
+                                            name in double,average,dual_guard)
             if detail:
                 log[name]['calves'] = detail
     if accessories:
-        original = {m.name:m for m in baseline[1:]}
         for name,m in layered.items():
-            layered[name],detail = accessory_fit(body,original[name],m,poses,drivers-set(SIDES),
-                                                tests,VIEWS,name in double,average,guard)
+            layered[name],detail = accessory_fit(body,originals[name],m,poses,drivers-set(SIDES),
+                                                tests,VIEWS,name in double,average,dual_guard)
             if detail:
                 log[name]['accessory'] = detail
     for original in baseline[1:]:
@@ -317,25 +399,49 @@ def fit(cfg,baseline,visible,defaults,*,transparent=(),double=(),calves=False,ac
         if name not in layered or name in transparent or 'inner_band' in log[name]:
             continue
         layered[name],panel = fit_panel(body,original,layered[name],layered,base,poses,
-                                       drivers-set(SIDES),tests,VIEWS,name in double,average,guard)
+                                       drivers-set(SIDES),tests,VIEWS,name in double,average,dual_guard)
         if panel:
             log[name]['panel'] = panel
-    if len(layered)>=2 and not any('inner_band' in info or info.get('fallback')
-                                   for info in log.values()):
-        winter = weights(cfg['cases'][2],1,1,defaults)
-        layered,details = fit_rear_stack(layered,winter,base,tests,average,guard)
+    # Non-blocking per-component gating: unrelated fallback or inner_band pieces are excluded
+    # from the eligible subset rather than cancelling safe corrections on the rest of the outfit.
+    rear_eligible = {k:m for k,m in layered.items()
+                     if not log.get(k,{}).get('fallback') and 'inner_band' not in log.get(k,{})}
+    if len(rear_eligible)>=2:
+        rear_diag = {}
+        updated,details = fit_rear_stack(rear_eligible,winter,base,tests,average,dual_guard,
+                                         xl=xl_pose,body=body,transparent=transparent,diagnostics=rear_diag)
+        layered.update(updated)
         for name,detail in details.items():
             log[name]['rear_stack'] = detail
-    if layered and not any(info.get('fallback') or 'inner_band' in info
-                           or 'belly_front' in info or 'panel' in info for info in log.values()):
-        layered,details = fit_prey(body,layered,base,tests,VIEWS,double,transparent,guard,average)
+        if diagnostics is not None and rear_diag:
+            diagnostics['rear_stack'] = rear_diag
+    prey_eligible = {k:m for k,m in layered.items()
+                     if not log.get(k,{}).get('fallback') and 'inner_band' not in log.get(k,{})
+                     and 'belly_front' not in log.get(k,{}) and 'panel' not in log.get(k,{})}
+    if prey_eligible:
+        prey_diag = {}
+        updated,details = fit_prey(body,prey_eligible,base,tests,VIEWS,double,transparent,
+                                   dual_guard,average,diagnostics=prey_diag)
+        layered.update(updated)
         for name,detail in details.items():
             log[name]['prey_clearance'] = detail
-    if layered and not any(info.get('fallback') or 'inner_band' in info for info in log.values()):
-        bust_poses = [w for i in (2,3) for w in (*sweep[3*i:3*i+3],primary[i][1])]
-        layered,details = fit_underbust(body,layered,bust_poses,tests,average,guard)
+        if diagnostics is not None and prey_diag:
+            diagnostics['prey_clearance'] = prey_diag
+    bust_eligible = {k:m for k,m in layered.items()
+                     if not log.get(k,{}).get('fallback') and 'inner_band' not in log.get(k,{})}
+    if bust_eligible:
+        winter_mid = [weights(winter_case,a,1,defaults) for a in (.25,.5,.75)]
+        plus_mid = [weights(plus_case,a,1,defaults) for a in (.25,.5,.75)]
+        bust_poses = [*winter_mid,winter,*plus_mid,base]
+        underbust_diag = {}
+        updated,details = fit_underbust(body,bust_eligible,bust_poses,tests,average,dual_guard,
+                                        originals=originals,obody_corners=obody_corners,
+                                        transparent=transparent,diagnostics=underbust_diag)
+        layered.update(updated)
         for name,detail in details.items():
             log[name]['underbust'] = detail
+        if diagnostics is not None and underbust_diag:
+            diagnostics['underbust'] = underbust_diag
     return [body]+[layered.get(m.name,m) for m in output[1:]],log
 
 
@@ -348,6 +454,7 @@ def review(cfg,baseline,output,item,path):
     pieces = [dict(name=m.name,faces=pack(m.faces[m.active],'<u2'),double=shapes[m.name]['double'])
               for m in parts]
     summary = {}
+    deep_summary = {}
     raw = {}
     cases = list(checks(cfg,item['pose_defaults']))
     for start in range(0,len(cases),10):
@@ -357,7 +464,7 @@ def review(cfg,baseline,output,item,path):
                         for k,group in [('transfer',baseline),('fit',output)]}
             frames[label] = dict(body=pack(body.pose(w)),garments=variants)
         job = dict(body=pack(body.faces[body.active],'<u2'),frames=frames,pieces=pieces,
-                   size=384,span=192,views=VIEWS)
+                   size=384,span=192,views=REVIEW_VIEWS)
         raw.update(json.loads(subprocess.check_output(['node',str(ROOT/'robe_visibility.cjs')],
                                                      input=json.dumps(job).encode())))
     path.with_suffix('.json').write_text(json.dumps(raw))
@@ -368,11 +475,19 @@ def review(cfg,baseline,output,item,path):
         category = label.split('/')[0]
         for view,row in views.items():
             values = []
+            deep_values = []
             for version in ('transfer','fit'):
                 entries = list(row[version].values())
                 area = sum(r['area'] for r in entries)
                 values.extend([100*sum(r[k] for r in entries)/max(1,area) for k in ('near','visible')])
+                deep_values.append(100*sum(r.get('deep',0) for r in entries)/max(1,area))
             summary.setdefault(category,[]).append(values)
+            deep_summary.setdefault(category,[]).append(deep_values)
+    # Reporting-only deep occlusion delta (never affects flags() or review_queue.json).
+    item['review_deep'] = {
+        k:[round(float(t),3),round(float(f),3),round(float(f-t),3)]
+        for k,(t,f) in ((cat,np.mean(rows,axis=0)) for cat,rows in deep_summary.items())
+    }
     return {k:np.mean(rows,axis=0).round(3).tolist() for k,rows in summary.items()}
 
 

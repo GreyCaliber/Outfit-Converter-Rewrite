@@ -125,10 +125,13 @@ def run(entries,out,transfer_only=False,brief=False,*,prefix=PREFIX,split_sets=F
                 from shared_fit import fit
                 transparent = {k for k,v in item['shapes'].items() if v['alpha']}
                 double = {k for k,v in item['shapes'].items() if v['double']}
+                pass_diagnostics = {}
                 meshes,item['fit'] = fit(cfg,baseline,item['visible'],item['pose_defaults'],
                                          transparent=transparent,double=double,calves=entry.get('calf_fit',False),
                                          accessories=entry.get('accessory_fit',False),
-                                         tunic=entry.get('tunic_fit',False))
+                                         tunic=entry.get('tunic_fit',False),diagnostics=pass_diagnostics)
+                if pass_diagnostics:
+                    item['pass_diagnostics'] = pass_diagnostics
             serialized = fragments+meshes[1:] if fragments else meshes
             written = meshes[1:] if entry.get('body_source') else serialized
             saved,repairs = export(entry,mods,work,written,prefix=prefix,split_sets=split_sets,
