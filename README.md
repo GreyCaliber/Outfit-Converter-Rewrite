@@ -16,6 +16,10 @@ Each successful folder becomes `[NoDelete] DV <mod name>` at the bottom of the a
 * For a shared game path the launcher keeps each eligible variant as a separate project. Open `variants.json` in the drop report for the output paths and exact project names. Choose **one per path** during Batch Build. The launcher does not choose a default.
 * For supported standalone gauntlets and footwear, the launcher checks hand and foot labels against their neutral position. It preserves matching shapes with their native slider records and zaps while fitting the surrounding clothing. Check the assembled result in BodySlide. Offline scores use the virtual reference, which ends at the wrists and ankles. Pure hand or foot replacers are excluded.
 
+### Updating a pack you already converted
+
+Dropping the original folder again with MO2 closed replaces the managed `[NoDelete] DV <mod name>` output. To keep the old conversion, run the new one with `--offline` (below), then make a new MO2 mod that holds only the changed files at the same relative paths and place it above the old one. The launcher does not build this patch for you. Batch Build again after ticking it. To roll back, untick the patch and Batch Build again.
+
 Optional checks from PowerShell, replacing the example folder as needed.
 
 ```powershell
